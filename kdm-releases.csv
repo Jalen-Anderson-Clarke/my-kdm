@@ -1,0 +1,10 @@
+id,name,contained_in,category,release_date,msrp,currency,material,sculptor,illustrator,designer,scale,edition,status,image_url,description,source_url
+gamblers-chest,Gambler's Chest Expansion,,Box Set,,500,USD,,,,,,,,,"The most ambitious use of the word expansion, the Gambler's Chest is many expansions in one. Change the rules!",
+neko-twilight-knight,Neko Twilight Knight,gamblers-chest,Miniature,,27,USD,Resin; Plastic,Team Death,Lokman Lam,,30 mm,Limited Release; Gambler's Chest Expansion,,,A new presentation of the Pinup Twilight Knight. The Neko Twilight Knight has a slinky pose and new feline fashions.,
+blushing-owl,Blushing Owl,,Miniature,,150,USD,Resin; Photoresin,Thomas David,Caitlin Hackett,,100 mm,Limited Release,,,,
+dragon-slayer,Dragon Slayer,,Miniature,,27,USD,Resin,Team Death,Lokman Lam,,30 mm,Limited Release,,,,
+echoes-1,Echoes of Death,,Box Set,,60,USD,,,,,,General Release; Limited Release,Available,,"Distant, familiar memories, echoes of heroic melodies shape the survivors.",
+echoes-1-thief,Thief Survivor,echoes-1,Miniature,,,,Plastic,Kieran McKay,Lokman Lam,,30 mm,General Release; Limited Release,Available,,,
+echoes-1-mage,Mage Survivor,echoes-1,Miniature,,,,Plastic,Kieran McKay,Lokman Lam,,30 mm,General Release; Limited Release,Available,,,
+echoes-1-necromancer,Necromancer Survivor,echoes-1,Miniature,,,,Plastic,Kieran McKay,Lokman Lam,,30 mm,General Release; Limited Release,Available,,,
+echoes-1-fighter,Fighter Survivor,echoes-1,Miniature,,,,Plastic,Kieran McKay,Lokman Lam,,30 mm,General Release; Limited Release,Available,,,
