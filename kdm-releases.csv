@@ -1,0 +1,4 @@
+name,category,release_date,msrp,currency,material,sculptor,illustrator,designer,scale,edition,status,image_url,description,source_url
+Example Miniature (replace me),Miniature,2020-01-15,49.99,USD,Resin,Sculptor Name,,,28mm,Standard,Available,,"Placeholder row so you can see how the site renders. Delete or overwrite it.",
+Example Art Print (replace me),Art Print,2021-06,25,USD,Paper,,Illustrator One; Illustrator Two,,,Convention Exclusive,Sold Out,,"Multiple people in one cell go separated by semicolons.",
+Example Expansion (replace me),Expansion,2022,129.99,USD,Plastic; Resin,Sculptor A; Sculptor B,Illustrator One,Designer Name,,Standard,Discontinued,,"Dates can be YYYY-MM-DD, YYYY-MM or just YYYY.",

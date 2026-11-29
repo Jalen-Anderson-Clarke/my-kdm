@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KD:M Release Archive</title>
+<style>
+  :root {
+    --bg:#121212; --panel:#1c1c1c; --panel2:#242424; --line:#333; --text:#e8e4dc;
+    --muted:#9a948a; --accent:#c8a45a; --accent2:#8f2f2f;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:28px 16px 12px; text-align:center; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:26px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+  main { max-width:1200px; margin:0 auto; padding:16px; }
+  .controls { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .controls .search { grid-column:1/-1; }
+  label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:3px; }
+  input,select,button { width:100%; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:inherit; }
+  input:focus,select:focus,button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button { cursor:pointer; width:auto; }
+  button:hover { border-color:var(--accent); }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin:14px 0; color:var(--muted); font-size:13px; }
+  .bar .right { display:flex; gap:8px; align-items:center; }
+  .bar select { width:auto; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; transition:border-color .15s, transform .15s; text-align:left; padding:0; width:auto; }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .thumb { aspect-ratio:4/3; background:var(--panel2); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; }
+  .card .body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; }
+  .card h3 { margin:0; font-size:15px; font-weight:600; }
+  .meta { color:var(--muted); font-size:12px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; }
+  .price { color:var(--accent); font-weight:600; }
+  .badge { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .badge.available { color:#7fc98a; border-color:#3d6b45; }
+  .badge.soldout, .badge.sold-out { color:#d98b8b; border-color:#6b3d3d; }
+  .badge.discontinued { color:#d9b36f; border-color:#6b5a3d; }
+  .list .card { flex-direction:row; }
+  .list.grid { grid-template-columns:1fr; }
+  .list .thumb { width:120px; aspect-ratio:auto; flex:none; }
+  .empty { text-align:center; padding:60px 10px; color:var(--muted); }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--accent); border-radius:10px; max-width:640px; width:calc(100% - 24px); padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.7); }
+  .dhead { display:flex; justify-content:space-between; align-items:start; gap:10px; padding:16px 18px 0; }
+  .dhead h2 { margin:0; font-size:20px; color:var(--accent); }
+  .dbody { padding:12px 18px 18px; }
+  .dbody img { max-width:100%; border-radius:6px; margin-bottom:12px; }
+  dl { display:grid; grid-template-columns:130px 1fr; gap:6px 12px; margin:0; }
+  dt { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; padding-top:2px; }
+  dd { margin:0; }
+  .desc { margin-top:14px; white-space:pre-wrap; }
+  a { color:var(--accent); }
+  .notice { background:var(--panel); border:1px solid var(--accent2); border-radius:8px; padding:14px; margin-bottom:14px; font-size:13px; }
+  .notice input[type=file] { margin-top:8px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:24px 10px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KD:M Release Archive</h1>
+  <p>Unofficial fan-made catalogue of Kingdom Death: Monster releases</p>
+</header>
+<main>
+  <div id="notice" class="notice" hidden>
+    Couldn't load <code>kdm-releases.csv</code> automatically (browsers block this when a page is opened straight from disk). Pick the file manually, or host the site on a web server / GitHub Pages.
+    <br><input type="file" id="filePick" accept=".csv,text/csv">
+  </div>
+
+  <section class="controls">
+    <div class="search"><label for="q">Search</label><input id="q" type="search" placeholder="Name, sculptor, illustrator, description…"></div>
+    <div><label for="fCategory">Category</label><select id="fCategory"></select></div>
+    <div><label for="fMaterial">Material</label><select id="fMaterial"></select></div>
+    <div><label for="fStatus">Status</label><select id="fStatus"></select></div>
+    <div><label for="fEdition">Edition</label><select id="fEdition"></select></div>
+    <div><label for="fSculptor">Sculptor</label><select id="fSculptor"></select></div>
+    <div><label for="fIllustrator">Illustrator</label><select id="fIllustrator"></select></div>
+    <div><label for="fYear">Release year</label><select id="fYear"></select></div>
+    <div><label for="pmin">Min MSRP</label><input id="pmin" type="number" min="0" step="any"></div>
+    <div><label for="pmax">Max MSRP</label><input id="pmax" type="number" min="0" step="any"></div>
+    <div style="align-self:end"><button id="reset" type="button">Reset filters</button></div>
+  </section>
+
+  <div class="bar">
+    <span id="count"></span>
+    <span class="right">
+      <label for="sort" style="margin:0">Sort</label>
+      <select id="sort">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="name-asc">Name A–Z</option>
+        <option value="price-asc">MSRP low–high</option>
+        <option value="price-desc">MSRP high–low</option>
+      </select>
+      <button id="view" type="button">List view</button>
+    </span>
+  </div>
+
+  <div id="results" class="grid"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="dhead"><h2 id="dTitle"></h2><button id="dClose" type="button" aria-label="Close">✕</button></div>
+  <div class="dbody" id="dBody"></div>
+</dialog>
+
+<footer>Data lives in <code>kdm-releases.csv</code>. Edit it in Excel or Google Sheets, export as CSV, and refresh.</footer>
+
+<script>
+const CSV_URL = 'kdm-releases.csv';
+const MULTI = ['material','sculptor','illustrator','designer']; // semicolon-separated columns
+const FACETS = { fCategory:'category', fMaterial:'material', fStatus:'status', fEdition:'edition', fSculptor:'sculptor', fIllustrator:'illustrator' };
+const LABELS = { category:'Category', release_date:'Release date', msrp:'MSRP', material:'Material', sculptor:'Sculptor', illustrator:'Art print illustrator', designer:'Designer', scale:'Scale', edition:'Edition', status:'Status' };
+
+let items = [];
+let listView = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- CSV parsing (handles quotes, commas, newlines in cells) ----
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i+1] === '\n') i++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  const header = (rows.shift() || []).map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
+  return rows.filter(r => r.some(v => v.trim() !== '')).map(r => {
+    const o = {}; header.forEach((h, i) => o[h] = (r[i] ?? '').trim()); return o;
+  });
+}
+
+function prepare(rows) {
+  return rows.filter(r => r.name).map((r, i) => {
+    const it = { ...r, _id: i };
+    MULTI.forEach(k => it['_' + k] = (r[k] || '').split(';').map(s => s.trim()).filter(Boolean));
+    it._price = r.msrp === '' || isNaN(parseFloat(r.msrp)) ? null : parseFloat(r.msrp);
+    it._year = (r.release_date || '').slice(0, 4);
+    it._search = Object.values(r).join(' ').toLowerCase();
+    return it;
+  });
+}
+
+function money(it) {
+  if (it._price === null) return '—';
+  const cur = it.currency || 'USD';
+  try { return new Intl.NumberFormat('en-US', { style:'currency', currency:cur }).format(it._price); }
+  catch { return it._price.toFixed(2) + ' ' + cur; }
+}
+const statusClass = s => (s || '').toLowerCase().replace(/\s+/g, '-');
+
+// ---- Filters ----
+function fillSelect(id, values, allLabel) {
+  const el = $(id), cur = el.value;
+  el.innerHTML = `<option value="">${allLabel}</option>` + values.map(v => `<option>${esc(v)}</option>`).join('');
+  if (values.includes(cur)) el.value = cur;
+}
+function buildFacets() {
+  for (const [id, key] of Object.entries(FACETS)) {
+    const set = new Set();
+    items.forEach(it => (MULTI.includes(key) ? it['_' + key] : [it[key]]).forEach(v => v && set.add(v)));
+    fillSelect(id, [...set].sort((a, b) => a.localeCompare(b)), 'Any');
+  }
+  const years = [...new Set(items.map(i => i._year).filter(Boolean))].sort().reverse();
+  fillSelect('fYear', years, 'Any');
+}
+
+function matches(it) {
+  const q = $('q').value.trim().toLowerCase();
+  if (q && !q.split(/\s+/).every(w => it._search.includes(w))) return false;
+  for (const [id, key] of Object.entries(FACETS)) {
+    const v = $(id).value; if (!v) continue;
+    const have = MULTI.includes(key) ? it['_' + key] : [it[key]];
+    if (!have.includes(v)) return false;
+  }
+  const y = $('fYear').value; if (y && it._year !== y) return false;
+  const min = parseFloat($('pmin').value), max = parseFloat($('pmax').value);
+  if (!isNaN(min) && (it._price === null || it._price < min)) return false;
+  if (!isNaN(max) && (it._price === null || it._price > max)) return false;
+  return true;
+}
+
+function sorted(list) {
+  const s = $('sort').value;
+  const byDate = (a, b) => (a.release_date || '').localeCompare(b.release_date || '');
+  const cmp = {
+    'date-desc': (a, b) => byDate(b, a),
+    'date-asc': byDate,
+    'name-asc': (a, b) => a.name.localeCompare(b.name),
+    'price-asc': (a, b) => (a._price ?? Infinity) - (b._price ?? Infinity),
+    'price-desc': (a, b) => (b._price ?? -Infinity) - (a._price ?? -Infinity),
+  }[s];
+  return list.slice().sort(cmp);
+}
+
+// ---- Rendering ----
+function render() {
+  const list = sorted(items.filter(matches));
+  $('count').textContent = `${list.length} of ${items.length} items`;
+  const res = $('results');
+  res.className = 'grid' + (listView ? ' list' : '');
+  if (!list.length) { res.innerHTML = '<div class="empty">No items match your filters.</div>'; return; }
+  res.innerHTML = list.map(it => `
+    <button class="card" data-id="${it._id}" type="button">
+      <div class="thumb">${it.image_url ? `<img loading="lazy" src="${esc(it.image_url)}" alt="">` : 'No image'}</div>
+      <div class="body">
+        <h3>${esc(it.name)}</h3>
+        <div class="meta">${esc([it.category, it.release_date].filter(Boolean).join(' · '))}</div>
+        <div class="meta">${esc([it._sculptor.join(', ') && 'Sculpt: ' + it._sculptor.join(', '), it._illustrator.join(', ') && 'Art: ' + it._illustrator.join(', ')].filter(Boolean).join(' | '))}</div>
+        <div class="row"><span class="price">${esc(money(it))}</span>${it.status ? `<span class="badge ${statusClass(it.status)}">${esc(it.status)}</span>` : ''}</div>
+      </div>
+    </button>`).join('');
+}
+
+function openDetail(id) {
+  const it = items.find(i => i._id === id); if (!it) return;
+  $('dTitle').textContent = it.name;
+  const fields = [
+    ['category', it.category], ['release_date', it.release_date], ['msrp', it._price === null ? '' : money(it)],
+    ['material', it._material.join(', ')], ['sculptor', it._sculptor.join(', ')], ['illustrator', it._illustrator.join(', ')],
+    ['designer', it._designer.join(', ')], ['scale', it.scale], ['edition', it.edition], ['status', it.status],
+  ].filter(([, v]) => v);
+  const src = /^https?:\/\//i.test(it.source_url) ? `<div class="desc"><a href="${esc(it.source_url)}" target="_blank" rel="noopener">Source ↗</a></div>` : '';
+  $('dBody').innerHTML =
+    (it.image_url ? `<img src="${esc(it.image_url)}" alt="${esc(it.name)}">` : '') +
+    `<dl>${fields.map(([k, v]) => `<dt>${LABELS[k]}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` +
+    (it.description ? `<div class="desc">${esc(it.description)}</div>` : '') + src;
+  $('dlg').showModal();
+}
+
+// ---- Wiring ----
+function load(rows) {
+  items = prepare(rows); buildFacets(); render();
+}
+['q','pmin','pmax','sort',...Object.keys(FACETS),'fYear'].forEach(id => $(id).addEventListener('input', render));
+$('reset').onclick = () => {
+  ['q','pmin','pmax'].forEach(id => $(id).value = '');
+  [...Object.keys(FACETS), 'fYear'].forEach(id => $(id).value = ''); render();
+};
+$('view').onclick = () => { listView = !listView; $('view').textContent = listView ? 'Grid view' : 'List view'; render(); };
+$('results').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openDetail(+c.dataset.id); });
+$('dClose').onclick = () => $('dlg').close();
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+$('filePick').onchange = async e => { const f = e.target.files[0]; if (f) { load(parseCSV(await f.text())); $('notice').hidden = true; } };
+
+fetch(CSV_URL, { cache:'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => load(parseCSV(t)))
+  .catch(() => { $('notice').hidden = false; render(); });
+</script>
+</body>
+</html>
