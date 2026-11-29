@@ -274,6 +274,22 @@
   .hicons { align-items:center; }
   .linkbtn { background:none; border:0; padding:0; color:var(--accent); cursor:pointer; font-size:13px; font-weight:500; }
   .linkbtn:hover { text-decoration:underline; }
+  .dact { display:flex; align-items:center; gap:10px; flex:none; }
+  .dedit[hidden], #addListing[hidden] { display:none; }
+  .dedit { padding:8px 14px; font-size:14px; }
+  .eform { padding:0; }
+  .eform .eid { color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .egrid { display:grid; grid-template-columns:1fr 1fr; gap:16px 20px; }
+  .fld { display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .fld.wide { grid-column:1 / -1; }
+  .fld > span { font-weight:600; color:var(--ink); font-size:14px; }
+  .fld small { color:var(--muted); font-size:12.5px; }
+  .fld input, .fld textarea { width:100%; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:15px; }
+  .fld textarea { min-height:110px; resize:vertical; }
+  .fld input:focus, .fld textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
+  .eactions { display:flex; gap:12px; align-items:center; margin-top:24px; flex-wrap:wrap; }
+  .editnote { color:var(--muted); font-size:13px; margin-top:8px; }
+  @media (max-width:700px) { .egrid { grid-template-columns:1fr; } }
   .panelmsg { background:var(--err-bg); border:1px solid var(--err-line); color:var(--err-ink); border-radius:10px; padding:8px 12px; font-size:14px; }
   .frtag { color:var(--amber); font-weight:500; }
   .edchips { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
@@ -379,6 +395,7 @@
           <option value="price-desc">Sort by: MSRP high–low</option>
         </select>
       </label>
+      <button class="btn" id="addListing" type="button" hidden>+ Add listing</button>
     </div>
 
     <div id="results" class="grid"></div>
@@ -396,7 +413,10 @@
       <button class="dback" id="dBack" type="button" hidden>← Back to <span id="dBackName"></span></button>
       <h2 id="dTitle"></h2>
     </div>
+    <div class="dact">
+    <button class="btn dedit" id="dEdit" type="button" hidden><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit listing</button>
     <button class="dclose" id="dClose" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
   </div>
   <div class="dbody" id="dBody"></div>
 </dialog>
@@ -425,8 +445,8 @@ const HEART = '<svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-
 
 // Hobby progress: each owned item has exactly one status (sets don't have one)
 const STATUSES = [['box', 'In Box', 'Box'], ['assembled', 'Assembled', 'Built'], ['primed', 'Primed', 'Primed'], ['painted', 'Painted', 'Painted']];
-// Swatch colours for the material selector. Keys are lower-case with spaces and punctuation removed, so
-// "Death Grey", "Deathgrey" and "death-grey" all match. Add or recolour materials here.
+// Swatch colours for the material selector. Keys are lower-case with spaces and punctuation removed.
+// Spelling, case, spaces and hyphens are ignored when matching ("Deathgrey", "death-grey"). Add or recolour materials here.
 const MATERIAL_COLORS = { photoresin:'#dcc07e', deathgrey:'#7d8087', deathpink:'#e6a1bb', plastic:'#ece9e1', resin:'#b7b0a2' };
 const normMat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const matColor = m => MATERIAL_COLORS[normMat(m)] || '#9ca3af';
@@ -503,8 +523,20 @@ function parsePrices(raw) {
   return { map, def, min: all.length ? Math.min(...all) : null, varies: new Set(all).size > 1 };
 }
 const defaultMat = it => it._material[0] || '';
-const defaultEd = it => it._editions[0]?.key || '';           // 'firstrun' / 'encore' / '' (an item with no editions)
-const numbered = (it, ed) => it._firstRun > 0 && ed === 'firstrun';   // only First Run copies carry numbers
+// first_run: "500" (every material), or per material "Photoresin|500; Deathgrey|250" (a bare number is the default for materials not listed)
+function parseRuns(raw) {
+  const map = {}, labels = {}; let def = 0;
+  String(raw || '').split(';').map(t => t.trim()).filter(Boolean).forEach(tok => {
+    const i = tok.indexOf('|'), n = parseInt(i >= 0 ? tok.slice(i + 1) : tok, 10);
+    if (!(n > 0)) return;
+    if (i >= 0) { const k = normMat(tok.slice(0, i)); map[k] = n; labels[k] = tok.slice(0, i).trim(); } else def = n;
+  });
+  return { map, labels, def, max: Math.max(def, ...Object.values(map)) };
+}
+const runFor = (it, m) => { const k = normMat(m); return k in it._runs.map ? it._runs.map[k] : it._runs.def; };   // First Run size for a material; 0 = none
+const editionsFor = (it, m) => [...(runFor(it, m) > 0 ? [{ key:'firstrun', label:'First Run' }] : []), ...(it._encore ? [{ key:'encore', label:'Encore' }] : [])];
+const defaultEd = it => editionsFor(it, defaultMat(it))[0]?.key || '';   // 'firstrun' / 'encore' / '' (no editions for that material)
+const numbered = (it, ed, m) => ed === 'firstrun' && runFor(it, m) > 0;   // only First Run copies carry numbers
 function priceFor(it, m, ed) {   // an edition tag wins over a material tag, then the plain price
   const p = it._priceInfo, ke = ed || '', km = normMat(m);
   if (ke && ke in p.map) return p.map[ke];
@@ -531,11 +563,10 @@ function prepare(rows) {
       return i > 0 ? { mat: normMat(s.slice(0, i)), url: s.slice(i + 1).trim() } : { mat: '', url: s };
     }).filter(x => x.url);
     it._images = it._imgs.map(x => x.url);
-    const fr = parseInt(r.first_run, 10);
-    it._firstRun = fr > 0 ? fr : 0;                // run size; 0 = not a First Run item
+    it._runs = parseRuns(r.first_run);
+    it._firstRun = Math.max(0, it._runs.max);      // largest run size; 0 = not a First Run item
     const enc = String(r.encore || '').trim().toLowerCase();
     it._encore = enc !== '' && !['no', 'n', 'false', '0'].includes(enc);   // any other value = there is an Encore run
-    it._editions = [...(it._firstRun ? [{ key:'firstrun', label:'First Run' }] : []), ...(it._encore ? [{ key:'encore', label:'Encore' }] : [])];
     it._year = (r.release_date || '').slice(0, 4);
     it._search = Object.values(r).join(' ').toLowerCase();
     return it;
@@ -644,15 +675,15 @@ const clampN = n => Math.max(0, Math.min(999, n));
 function ensureEntry(it) { return coll[it.id] || (coll[it.id] = { lines: [] }); }
 function addCopyOf(it, material, edition, num = null) {   // new copies start In Box, with every extra present
   const e = ensureEntry(it);
-  if (numbered(it, edition)) { e.lines.push({ material, edition, status:'box', count:1, num, missing:[] }); return; }   // numbered copies never stack
+  if (numbered(it, edition, material)) { e.lines.push({ material, edition, status:'box', count:1, num, missing:[] }); return; }   // numbered copies never stack
   const l = e.lines.find(x => x.material === material && x.edition === edition);
   if (l) l.count = clampN(l.count + 1); else e.lines.push({ material, edition, status:'box', count:1, num:null, missing:[] });
 }
 function removeCopyOf(it, material, edition, strict) {   // removes one copy; numbered editions lose an unnumbered copy first
   const e = coll[it.id]; if (!e) return;
   let i = -1;
-  if (numbered(it, edition)) {
-    const same = e.lines.map((l, n) => n).filter(n => e.lines[n].edition === edition);
+  if (numbered(it, edition, material)) {
+    const same = e.lines.map((l, n) => n).filter(n => e.lines[n].edition === edition && e.lines[n].material === material);
     i = same.find(n => e.lines[n].num === null) ?? same[same.length - 1] ?? -1;
   } else i = e.lines.findIndex(l => l.material === material && l.edition === edition);
   if (i < 0 && !strict) i = e.lines.length - 1;
@@ -683,7 +714,11 @@ function extrasLine(it, line) {   // read-only summary on collection cards
   const miss = it._extras.filter(x => line.missing.includes(normMat(x)));
   return miss.length ? `<div class="meta warn">Missing: ${esc(miss.join(', '))}</div>` : `<div class="meta okline">✓ ${esc(it._extras.join(' + '))}</div>`;
 }
-const runText = it => [it._firstRun ? `First Run · ${it._firstRun} copies` : '', it._encore ? 'Encore' : ''].filter(Boolean).join(' · ');
+function runText(it) {
+  const r = it._runs, tags = Object.keys(r.map).map(k => `${r.labels[k]} ${r.map[k]}`);
+  const size = r.def && tags.length ? `${r.def} copies (${tags.join(', ')})` : r.def ? `${r.def} copies` : tags.join(', ');
+  return [it._firstRun ? `First Run · ${size}` : '', it._encore ? 'Encore' : ''].filter(Boolean).join(' · ');
+}
 function fmtMoney(v, cur) {
   try { return new Intl.NumberFormat('en-US', { style:'currency', currency:cur }).format(v); }
   catch { return v.toFixed(2) + ' ' + cur; }
@@ -695,17 +730,17 @@ function cardHTML(it, line, idx) {
   const w = favs.has(favKey(it)), total = ownedOf(it), dm = defaultMat(it), de = defaultEd(it), multiMat = it._material.length > 1;
   let own;
   if (line) {
-    own = numbered(it, line.edition)
+    own = numbered(it, line.edition, line.material)
       ? `<div class="own"><span>${line.num == null ? 'Number not set' : 'Copy no. ' + line.num}</span><button class="linkbtn" type="button" data-fr-del data-i="${it._id}" data-l="${idx}">Remove</button></div>`
       : `<div class="own"><span>Owned</span>${stepper(it, line.material, line.edition, line.count)}</div>`;
     if (!it._isSet) own += statusSeg(it, idx, true);
   } else if (it._firstRun || multiMat) {
-    own = `<div class="own"><span>Owned: <b>${total}</b></span><button class="linkbtn" type="button" data-pop data-i="${it._id}">${it._firstRun ? (it._encore ? 'Choose edition' : 'Add copy') : 'Choose material'}</button></div>`;
+    own = `<div class="own"><span>Owned: <b>${total}</b></span><button class="linkbtn" type="button" data-pop data-i="${it._id}">${multiMat ? (it._firstRun || it._encore ? 'Choose options' : 'Choose material') : it._firstRun ? (it._encore ? 'Choose edition' : 'Add copy') : 'Choose material'}</button></div>`;
   } else {
     const i = lineIdx(it, dm, de), n = i >= 0 ? linesOf(it)[i].count : 0;
     own = `<div class="own"><span>Owned</span>${stepper(it, dm, de, n)}</div>` + (n && !it._isSet ? statusSeg(it, i, true) : '');
   }
-  const title = line && numbered(it, line.edition) ? `${it.name} ${line.num == null ? '?' : line.num}/${it._firstRun}`
+  const title = line && numbered(it, line.edition, line.material) ? `${it.name} ${line.num == null ? '?' : line.num}/${runFor(it, line.material)}`
     : line && line.edition === 'encore' ? `${it.name} (Encore)` : it.name;
   const pr = line ? money(it, line.material, line.edition) : (it._priceInfo.varies ? 'From ' : '') + money(it);
   return `
@@ -757,8 +792,9 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
   if (!$('dlg').open) detailStack = [];          // fresh open from a card: no history
   currentDetail = id;
   selMat = mat !== undefined && it._material.includes(mat) ? mat : defaultMat(it);
-  selEd = ed !== undefined && it._editions.some(x => x.key === ed) ? ed : defaultEd(it);
+  selEd = ed !== undefined && editionsFor(it, selMat).some(x => x.key === ed) ? ed : (editionsFor(it, selMat)[0]?.key || '');
   $('dTitle').textContent = it.name;
+  editingId = null; $('dEdit').hidden = !editToolsOn();
   const prev = detailStack.length ? items.find(i => i._id === detailStack[detailStack.length - 1]) : null;
   $('dBack').hidden = !prev;
   if (prev) $('dBackName').textContent = prev.name;
@@ -769,12 +805,14 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
     ['Design', it._designer.join(', ')],     ['MSRP', priceFor(it, selMat, selEd) === null ? '' : money(it, selMat, selEd)],
     ['Material', it._material.length > 1 ? selMat : it._material.join(', ')],   ['Release date', it.release_date],
     ['Base size', it.scale],                 ['Status', it.status],
-    ['Edition', it._editions.length > 1 ? (it._editions.find(x => x.key === selEd)?.label || '') : ''],
-    ['First run', it._firstRun ? `${it._firstRun} copies` : ''],
+    ['Edition', editionsFor(it, selMat).length > 1 ? (editionsFor(it, selMat).find(x => x.key === selEd)?.label || '') : ''],
+    ['First run', runFor(it, selMat) ? `${runFor(it, selMat)} copies` : ''],
     ['Includes', it._extras.join(', ')],
   ].filter(([, v]) => v);
   const tags = [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : []), ...it._edition, ...it._category];
-  const src = /^https?:\/\//i.test(it.source_url) ? `<div class="srcline"><a href="${esc(it.source_url)}" target="_blank" rel="noopener">Source ↗</a></div>` : '';
+  const src = (/^https?:\/\//i.test(it.source_url) ? `<div class="srcline"><a href="${esc(it.source_url)}" target="_blank" rel="noopener">Source ↗</a></div>` : '')
+    + (isAdded(it.id) ? `<div class="srcline">Added in this browser · not in your CSV until you download it</div>` : '')
+    + (edits[it.id] ? `<div class="srcline">Edited in this browser · <button class="linkbtn" type="button" data-edit-act="revert">Revert to CSV</button></div>` : '');
 
   const contents = it._children.length ? `
       <div class="sec">
@@ -836,9 +874,9 @@ function renderMatPicker(it) {   // coloured circles, one per material the item 
 
 function renderEdPicker(it) {   // First Run / Encore chips, only for items that have both
   const el = $('edPicker'); if (!el) return;
-  const multi = it._editions.length > 1;
+  const eds = editionsFor(it, selMat), multi = eds.length > 1;
   el.hidden = !multi;
-  el.innerHTML = !multi ? '' : `<div class="cp-l">Select edition</div><div class="edchips">${it._editions.map(x => {
+  el.innerHTML = !multi ? '' : `<div class="cp-l">Select edition</div><div class="edchips">${eds.map(x => {
     const n = ownedWhere(it, l => l.edition === x.key);
     return `<button type="button" class="edb${x.key === selEd ? ' on' : ''}" data-ed="${x.key}" aria-pressed="${x.key === selEd}">${esc(x.label)}${n ? `<i class="swn">${n}</i>` : ''}</button>`;
   }).join('')}</div>`;
@@ -852,21 +890,21 @@ function renderCollPanel(it) {
   const msg = panelMsg; panelMsg = '';
   const wish = `<button class="btn ${w ? 'on' : ''}" type="button" data-wish="${it._id}">${HEART} ${w ? 'On wishlist' : 'Add to wishlist'}</button>`;
   let body;
-  if (numbered(it, selEd)) {
-    // First Run: every copy is tracked on its own, with its number
-    const rows = linesOf(it).map((line, idx) => ({ line, idx })).filter(r => r.line.edition === selEd).sort((a, b) => (a.line.num ?? 1e9) - (b.line.num ?? 1e9));
+  if (numbered(it, selEd, selMat)) {
+    // First Run: every copy is tracked on its own, with its number. Each material has its own run size and numbering.
+    const N = runFor(it, selMat);
+    const rows = linesOf(it).map((line, idx) => ({ line, idx })).filter(r => r.line.edition === selEd && r.line.material === selMat).sort((a, b) => (a.line.num ?? 1e9) - (b.line.num ?? 1e9));
     body = `
-      <div class="cp-row"><span class="cp-l">Owned</span><b>${rows.length}</b><span class="muted">of ${it._firstRun} numbered copies</span>${wish}</div>
+      <div class="cp-row"><span class="cp-l">Owned</span><b>${rows.length}</b><span class="muted">of ${N} numbered copies${multiMat ? ` (${esc(selMat)})` : ''}</span>${wish}</div>
       <div class="cp-row">
         <label class="cp-l" for="frNum">Add a copy · No.</label>
-        <input id="frNum" class="numin" type="number" min="1" max="${it._firstRun}" step="1" placeholder="?"><span class="muted">/ ${it._firstRun}</span>
+        <input id="frNum" class="numin" type="number" min="1" max="${N}" step="1" placeholder="?"><span class="muted">/ ${N}</span>
         <button class="btn primary" type="button" data-fr-add data-i="${it._id}">Add copy</button>
       </div>
       <div class="muted">Leave the number blank if you don't know it yet, and fill it in later.</div>
       ${rows.length ? `<div class="copies">${rows.map(({ line, idx }) => `
         <div class="copyrow">
-          <input class="numin" type="number" min="1" max="${it._firstRun}" step="1" placeholder="?" value="${line.num ?? ''}" data-fr-num data-i="${it._id}" data-l="${idx}" aria-label="Copy number"><span class="muted">/ ${it._firstRun}</span>
-          ${multiMat && line.material ? `<span class="tag">${esc(line.material)}</span>` : ''}
+          <input class="numin" type="number" min="1" max="${N}" step="1" placeholder="?" value="${line.num ?? ''}" data-fr-num data-i="${it._id}" data-l="${idx}" aria-label="Copy number"><span class="muted">/ ${N}</span>
           ${it._isSet ? '' : statusSeg(it, idx, true)}
           ${extrasChips(it, idx)}
           <button class="linkbtn" type="button" data-fr-del data-i="${it._id}" data-l="${idx}">Remove</button>
@@ -880,24 +918,27 @@ function renderCollPanel(it) {
         ${wish}
       </div>
       ${n && it._extras.length ? `<div class="cp-row"><span class="cp-l">Includes</span>${extrasChips(it, i)}</div>` : ''}
-      ${(multiMat || it._editions.length > 1) && total > n ? `<div class="muted">You own ${total} in total across materials and editions.</div>` : ''}`;
+      ${(multiMat || editionsFor(it, selMat).length > 1) && total > n ? `<div class="muted">You own ${total} in total across materials and editions.</div>` : ''}`;
   }
   const note = kids.length ? `<div class="muted">Adding this set also adds its ${kids.length} ${kids.length === 1 ? 'item' : 'items'}, and removing it takes one of each back out. You can still adjust each item on its own, including its status (In Box, Assembled, Primed or Painted).</div>` : '';
   el.innerHTML = (msg ? `<div class="panelmsg" role="alert">${esc(msg)}</div>` : '') + body + note;
 }
 
 // ---- Wiring ----
-function load(rows) {
-  items = prepare(rows); migrateColl(); buildSidebar(); render(); renderArtists();
+function load(rows) { baseRows = rows; rebuild(); }
+function rebuild() {
+  items = prepare(effectiveRows()); migrateColl(); buildSidebar(); render(); renderArtists();
   if (currentView() === 'collection') renderCollection();
 }
 function migrateColl() {   // once items are known: give older unlabelled lines their item's material, merge duplicates
   items.forEach(it => {
     const e = coll[it.id]; if (!e) return;
-    e.lines.forEach(l => { if (!l.material) l.material = defaultMat(it); if (!l.edition) l.edition = defaultEd(it); });
+    e.lines.forEach(l => { const same = it._material.find(m => normMat(m) === normMat(l.material)); if (same) l.material = same;   // spelling changes in the CSV (a renamed material) keep owned copies attached
+      if (!l.material) l.material = defaultMat(it); if (!l.edition) l.edition = editionsFor(it, l.material)[0]?.key || ''; });
     const merged = [];   // numbered First Run copies stay separate; everything else stacks per material + edition
     e.lines.forEach(l => {
-      const m = !numbered(it, l.edition) && merged.find(x => !numbered(it, x.edition) && x.material === l.material && x.edition === l.edition);
+      const isNum = x => x.num != null || numbered(it, x.edition, x.material);
+      const m = !isNum(l) && merged.find(x => !isNum(x) && x.material === l.material && x.edition === l.edition);
       if (m) m.count = clampN(m.count + l.count); else merged.push(l);
     });
     e.lines = merged;
@@ -941,6 +982,139 @@ $('artistsView').addEventListener('click', e => {
   if (location.hash === '#/' ) route(); else location.hash = '#/';
 });
 
+// ---- Listing edits: kept in this browser, applied over the CSV. Download the CSV to make them permanent. ----
+let baseRows = [], edits = {}, added = [], editingId = null, discardAsk = false, deleteAsk = false;
+try { edits = JSON.parse(localStorage.getItem('kdmEdits') || '{}') || {}; } catch {}
+try { added = JSON.parse(localStorage.getItem('kdmAdded') || '[]') || []; if (!Array.isArray(added)) added = []; } catch {}
+const saveAdded = () => { try { localStorage.setItem('kdmAdded', JSON.stringify(added)); } catch {} };
+const isAdded = id => added.some(r => rowKey(r) === id);
+const saveEdits = () => { try { localStorage.setItem('kdmEdits', JSON.stringify(edits)); } catch {} };
+const rowKey = r => String(r.id || '').trim() || slug(r.name || '');
+function effectiveRows() { return [...baseRows.map(r => edits[rowKey(r)] ? { ...r, ...edits[rowKey(r)] } : r), ...added]; }
+const editCount = () => baseRows.filter(r => edits[rowKey(r)]).length;
+const countText = () => [editCount() && `${editCount()} listing${editCount() === 1 ? '' : 's'} edited`, added.length && `${added.length} listing${added.length === 1 ? '' : 's'} added`].filter(Boolean).join(' · ');
+const editToolsOn = () => settings.editTools !== false;   // later: admin only
+const EDIT_FIELDS = [
+  { k:'name', label:'Name', wide:true },
+  { k:'category', label:'Category', hint:'Several allowed, separated by ;  e.g. Miniature; Pinup' },
+  { k:'contained_in', label:'Set', hint:'Id of the set it comes in; blank if none', list:'dlSets' },
+  { k:'release_date', label:'Release date', hint:'YYYY-MM-DD (year or year-month also work)' },
+  { k:'msrp', label:'MSRP', hint:'27.00, or per material/edition: Photoresin|32.00; Deathgrey|37.00' },
+  { k:'currency', label:'Currency', hint:'e.g. USD' },
+  { k:'material', label:'Material', hint:'Several allowed, separated by ;' },
+  { k:'scale', label:'Base size', hint:'e.g. 30 mm' },
+  { k:'sculptor', label:'Sculptor', hint:'Several allowed, separated by ;' },
+  { k:'illustrator', label:'Illustrator', hint:'Several allowed, separated by ;' },
+  { k:'designer', label:'Designer', hint:'Several allowed, separated by ;' },
+  { k:'edition', label:'Edition tags', hint:'e.g. Limited Release; several separated by ;' },
+  { k:'first_run', label:'First Run size', hint:'Copies in the run, e.g. 500; per material: 500; Deathgrey|250. Blank if none' },
+  { k:'encore', label:'Encore run', hint:'yes if there was an Encore run; blank if not' },
+  { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
+  { k:'status', label:'Status', hint:'e.g. Available, Sold out' },
+  { k:'image_url', label:'Image URLs', hint:'Separated by ;  Per material: Resin|https://…', wide:true },
+  { k:'source_url', label:'Source URL', wide:true },
+  { k:'description', label:'Description', area:true, wide:true },
+];
+function formHTML(it) {   // it === null: a new listing
+  const sets = items.filter(i => i._isSet);
+  const val = k => it ? (it[k] ?? '') : (k === 'currency' ? 'USD' : '');
+  return `<form class="eform" id="eform" autocomplete="off">
+    ${it ? `<p class="eid">Id: <code>${esc(it.id)}</code> (fixed, because your collection and sets refer to it)</p>`
+         : `<div class="egrid" style="margin-bottom:16px"><label class="fld wide"><span>Id</span><input data-f="id" placeholder="Built from the name if left blank">
+              <small>Letters, numbers and hyphens. Fixed once saved, because your collection and sets refer to it.</small></label></div>`}
+    <div class="egrid">${EDIT_FIELDS.map(f => `
+      <label class="fld ${f.wide ? 'wide' : ''}"><span>${f.label}</span>
+        ${f.area ? `<textarea data-f="${f.k}">${esc(val(f.k))}</textarea>`
+                 : `<input data-f="${f.k}" value="${esc(val(f.k))}" ${f.list ? `list="${f.list}"` : ''}>`}
+        ${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`).join('')}</div>
+    <datalist id="dlSets">${sets.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</datalist>
+    <div class="panelmsg" id="editMsg" hidden style="margin-top:18px"></div>
+    <div class="eactions">
+      <button class="btn primary" type="button" data-edit-act="save">${it ? 'Save changes' : 'Add listing'}</button>
+      <button class="btn" type="button" data-edit-act="cancel">Cancel</button>
+      ${it && edits[it.id] ? '<button class="linkbtn" type="button" data-edit-act="revert">Revert to CSV values</button>' : ''}
+      ${it && isAdded(it.id) ? `<button class="linkbtn" type="button" data-edit-act="delete">${deleteAsk ? 'Click again to delete this listing' : 'Delete listing'}</button>` : ''}
+    </div>
+    <p class="editnote">${it ? 'Changes are saved in this browser.' : 'New listings are saved in this browser.'} Use Settings → Download updated CSV to put them in your spreadsheet.</p></form>`;
+}
+function openEdit(id) {
+  const it = items.find(i => i._id === id); if (!it) return;
+  editingId = id; $('dTitle').textContent = 'Edit: ' + it.name; $('dBack').hidden = true; $('dEdit').hidden = true;
+  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = formHTML(it); $('dlg').scrollTop = 0;
+}
+function openAdd() {
+  editingId = 'new'; currentDetail = null; detailStack = []; deleteAsk = false;
+  $('dTitle').textContent = 'Add listing'; $('dBack').hidden = true; $('dEdit').hidden = true;
+  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = formHTML(null);
+  if (!$('dlg').open) $('dlg').showModal();
+  $('dlg').scrollTop = 0; document.querySelector('#eform [data-f="name"]').focus();
+}
+function saveEdit() {
+  const adding = editingId === 'new';
+  const it = adding ? null : items.find(i => i._id === editingId); if (!adding && !it) return;
+  const base = (it && baseRows.find(r => rowKey(r) === it.id)) || {};
+  const v = {}; document.querySelectorAll('#eform [data-f]').forEach(el => { v[el.dataset.f] = el.value.trim(); });
+  const err = [];
+  if (!v.name) err.push('Name is required.');
+  if (v.first_run && !v.first_run.split(';').every(t => /^\s*([^|;]+\|)?\s*\d+\s*$/.test(t))) err.push('First Run size should be a number like 500, or per material like 500; Deathgrey|250.');
+  if (v.release_date && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(v.release_date)) err.push('Release date should look like 2024-08-01.');
+  const known = new Set(items.map(i => i.id));
+  let newId = '';
+  if (adding) {
+    newId = (v.id || '').trim() || slug(v.name || '');
+    if (v.id && !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(newId)) err.push('Id can only use letters, numbers, hyphens and underscores.');
+    else if (!newId) err.push('Give the listing a name or an id.');
+    else if (known.has(newId)) err.push(`The id "${newId}" is already used; type a different id.`);
+  }
+  const bad = v.contained_in.split(';').map(x => x.trim()).filter(x => x && (!known.has(x) || x === (adding ? newId : it.id)));
+  if (bad.length) err.push('Unknown set id: ' + bad.join(', ') + '.');
+  if (err.length) { const m = $('editMsg'); m.textContent = err.join(' '); m.hidden = false; m.scrollIntoView({ block:'nearest' }); return; }
+  if (adding || isAdded(it.id)) {   // added listings are stored whole
+    const id = adding ? newId : it.id, row = { id }; EDIT_FIELDS.forEach(f => { row[f.k] = v[f.k]; });
+    const at = added.findIndex(r => rowKey(r) === id); if (at >= 0) added[at] = row; else added.push(row);
+    saveAdded(); reopenAfterChange(id); return;
+  }
+  const d = {}; EDIT_FIELDS.forEach(f => { if (v[f.k] !== String(base[f.k] ?? '')) d[f.k] = v[f.k]; });
+  if (Object.keys(d).length) { if (!base.id) d.id = it.id; edits[it.id] = d; } else delete edits[it.id];
+  saveEdits(); reopenAfterChange(it.id);
+}
+function deleteAdded(id) {
+  added = added.filter(r => rowKey(r) !== id);
+  const unlink = c => c.split(';').map(x => x.trim()).filter(x => x && x !== id).join('; ');
+  added.forEach(r => { if (r.contained_in) r.contained_in = unlink(r.contained_in); });
+  Object.values(edits).forEach(e => { if (typeof e.contained_in === 'string') e.contained_in = unlink(e.contained_in); });
+  saveAdded(); saveEdits(); deleteAsk = false; editingId = null; rebuild(); $('dlg').close();
+}
+function revertEdit(id) { delete edits[id]; saveEdits(); reopenAfterChange(id); }
+function reopenAfterChange(id) {
+  editingId = null; deleteAsk = false; rebuild();
+  const n = items.find(i => i.id === id); if (n) openDetail(n._id, undefined, true);
+}
+$('addListing').onclick = openAdd;
+const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); };
+$('dEdit').onclick = () => { if (currentDetail !== null) openEdit(currentDetail); };
+$('dBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-edit-act]'); if (!b) return;
+  const act = b.dataset.editAct, it = items.find(i => i._id === (editingId === 'new' ? null : (editingId ?? currentDetail)));
+  if (act === 'save') saveEdit();
+  if (act === 'cancel') { if (editingId === 'new') { editingId = null; $('dlg').close(); } else if (it) { editingId = null; deleteAsk = false; openDetail(it._id, undefined, true); } }
+  if (act === 'delete' && it) { if (deleteAsk) deleteAdded(it.id); else { deleteAsk = true; openEdit(it._id); } }
+  if (act === 'revert' && it) revertEdit(it.id);
+});
+$('dBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eform input')) { e.preventDefault(); saveEdit(); } });
+function toCSV(rows, cols) {
+  const q = v => { v = String(v ?? ''); return /[",\n\r]|^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [cols.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n') + '\n';
+}
+function downloadCSV() {
+  const rows = effectiveRows().map(r => ({ ...r, id: rowKey(r) }));
+  const cols = [...new Set(['id', ...Object.keys(baseRows[0] || {}), ...EDIT_FIELDS.map(f => f.k)])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toCSV(rows, cols)], { type:'text/csv;charset=utf-8' }));
+  a.download = 'kdm-releases.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
 // ---- Settings (stored as one object so more options can be added later) ----
 let settings = {};
 try { settings = JSON.parse(localStorage.getItem('kdmSettings') || '{}') || {}; } catch {}
@@ -969,6 +1143,25 @@ function renderSettings() {
           <span>Adds an “items owned” tile, like 1 / 5, to the Collection page.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${showProgress()}" aria-labelledby="progLabel" data-set="progress"></button>
       </div>
+    </div>
+    <div class="sgroup">
+      <h2>Catalogue data</h2>
+      <div class="srow">
+        <div class="stext"><b id="editLabel">Show edit tools</b>
+          <span>Adds an “Edit listing” button to every item and set. This will become admin-only later.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${editToolsOn()}" aria-labelledby="editLabel" data-set="editTools"></button>
+      </div>
+      <div class="srow">
+        <div class="stext"><b>Download updated CSV</b>
+          <span>${countText() ? countText() + ' in this browser.' : 'No edits yet.'}
+          Edits live only in this browser. Download the CSV and replace <code>kdm-releases.csv</code> on your site to make them permanent.</span></div>
+        <button class="btn" type="button" data-set="export" ${baseRows.length ? '' : 'disabled'}>Download CSV</button>
+      </div>
+      ${countText() ? `<div class="srow">
+        <div class="stext"><b>Discard all edits</b><span>${discardAsk ? `This puts edited listings back to the CSV values and removes added listings (${countText()}).` : 'Puts every listing back to the values in the CSV and removes added listings.'}</span></div>
+        ${discardAsk ? '<button class="btn primary" type="button" data-set="discard-yes">Yes, discard</button><button class="btn" type="button" data-set="discard-no">Cancel</button>'
+                     : '<button class="btn" type="button" data-set="discard">Discard edits</button>'}
+      </div>` : ''}
     </div>`;
 }
 $('settingsView').addEventListener('click', e => {
@@ -976,6 +1169,11 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'theme') settings.theme = isDark() ? 'light' : 'dark';
   if (b.dataset.set === 'theme-reset') delete settings.theme;
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
+  if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
+  if (b.dataset.set === 'export') { downloadCSV(); return; }
+  if (b.dataset.set === 'discard') discardAsk = true;
+  if (b.dataset.set === 'discard-no') discardAsk = false;
+  if (b.dataset.set === 'discard-yes') { edits = {}; added = []; saveEdits(); saveAdded(); discardAsk = false; rebuild(); }
   saveSettings(); applyTheme(); renderSettings();
 });
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!settings.theme) { applyTheme(); if (currentView() === 'settings') renderSettings(); } });
@@ -992,7 +1190,7 @@ function route() {
   $('collectionView').hidden = v !== 'collection';
   $('settingsView').hidden = v !== 'settings';
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === v));
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); syncEditUI();
   if (v === 'home') render();
   if (v === 'collection') renderCollection();
   if (v === 'settings') renderSettings();
@@ -1026,16 +1224,16 @@ function changeStatus(it, idx, st) {
   saveColl(); refreshViews();
 }
 // First Run copies: a number from 1 to the run size, never used twice for the same item (blank = not known yet)
-function checkNumber(it, raw, exceptIdx) {
+function checkNumber(it, raw, exceptIdx, material) {   // numbers are per material: each material has its own run
   const s = String(raw ?? '').trim();
   if (s === '') return { ok:true, num:null };
-  const n = Number(s);
-  if (!Number.isInteger(n) || n < 1 || n > it._firstRun) return { ok:false, err:`Enter a whole number from 1 to ${it._firstRun}.` };
-  if (linesOf(it).some((l, i) => i !== exceptIdx && l.num === n)) return { ok:false, err:`You already have copy ${n} of ${it.name}.` };
+  const n = Number(s), N = runFor(it, material);
+  if (!Number.isInteger(n) || n < 1 || n > N) return { ok:false, err:`Enter a whole number from 1 to ${N}.` };
+  if (linesOf(it).some((l, i) => i !== exceptIdx && l.num === n && l.material === material)) return { ok:false, err:`You already have copy ${n} of ${it.name}${it._material.length > 1 ? ' in ' + material : ''}.` };
   return { ok:true, num:n };
 }
 function frAdd(it) {
-  const inp = $('frNum'), chk = checkNumber(it, inp ? inp.value : '', -1);
+  const inp = $('frNum'), chk = checkNumber(it, inp ? inp.value : '', -1, selMat);
   if (!chk.ok) { panelMsg = chk.err; return refreshViews(); }
   addCopyOf(it, selMat, selEd, chk.num);
   if (it._isSet) descendants(it).forEach(k => addCopyOf(k, defaultMat(k), defaultEd(k)));
@@ -1050,7 +1248,7 @@ function frDel(it, idx) {
 }
 function frSetNum(it, idx, raw) {
   const e = coll[it.id]; if (!e || !e.lines[idx]) return;
-  const chk = checkNumber(it, raw, idx);
+  const chk = checkNumber(it, raw, idx, e.lines[idx].material);
   if (chk.ok) e.lines[idx].num = chk.num; else panelMsg = chk.err;
   saveColl(); refreshViews();
 }
