@@ -130,11 +130,6 @@
   .card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .thumb { aspect-ratio:4/5; background:#fff; display:grid; place-items:center; color:var(--muted); font-size:14px; overflow:hidden; }
   .thumb img { width:100%; height:100%; object-fit:cover; }
-  .badge { position:absolute; top:10px; left:10px; background:var(--green); color:#fff; font-size:12px; font-weight:600; padding:3px 11px; border-radius:0; }
-  .badge.red { background:var(--red); }
-  .badge.grey { background:#4b5563; }
-  .badge.amber { background:#b45309; }
-  .tbadge { display:inline-block; vertical-align:middle; margin-left:10px; background:#b45309; color:#fff; font-size:12px; font-weight:600; padding:3px 11px; border-radius:0; }
   .heart { position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:0; border:0; background:var(--surface-a); display:grid; place-items:center; cursor:pointer; color:var(--ink); padding:0; }
   .heart:hover { color:var(--accent-text); }
   .heart.on { color:var(--accent-text); }
@@ -149,7 +144,6 @@
   .list .card { flex-direction:row; }
   .list .thumb { width:150px; aspect-ratio:auto; min-height:130px; flex:none; }
   .list .cbody { padding:16px 22px; }
-  .list .badge { top:10px; left:10px; }
   .list .price { margin-top:4px; padding-top:4px; }
 
   .empty { text-align:center; padding:80px 10px; color:var(--muted); grid-column:1/-1; }
@@ -202,6 +196,8 @@
   a { color:var(--accent-text); }
 
   /* ---------- sets: contents grid & links ---------- */
+  .badge { position:absolute; top:10px; left:10px; background:#b45309; color:#fff; z-index:1; }
+  .tbadge { display:inline-block; vertical-align:middle; margin-left:12px; background:#b45309; color:#fff; }
   .tag.link { border:0; cursor:pointer; font-family:inherit; }
   .tag.link:hover { background:var(--accent); color:#fff; }
   .setline { color:var(--accent-text); font-weight:500; }
@@ -346,7 +342,7 @@
     .grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
     .grid.list { grid-template-columns:1fr; }
     .cbody { padding:14px; } .cbody h3 { font-size:16px; } .price { font-size:17px; }
-    .heart { width:38px; height:38px; top:10px; right:10px; } .badge { top:10px; left:10px; }
+    .heart { width:38px; height:38px; top:10px; right:10px; }
     .dhead { padding:20px 20px 0; } .dhead h2 { font-size:26px; }
     .dbody { grid-template-columns:1fr; padding:18px 20px 28px; gap:26px; }
     .info-grid { grid-template-columns:1fr; }
@@ -387,6 +383,8 @@
   .opt input { border-radius:2px; }
 
   header { background:var(--surface); border-bottom:0; border-top:4px solid var(--accent); border-bottom:1px solid var(--line); box-shadow:none; }
+  .badge, .tbadge { text-transform:uppercase; letter-spacing:.06em; font-size:11px; font-weight:700; padding:3px 8px; border-radius:2px; }
+  .tbadge { font-family:var(--display); vertical-align:middle; position:relative; top:-4px; }
   .logo { color:var(--head); font-size:21px; font-weight:800; line-height:1; letter-spacing:-.02em; text-transform:uppercase; }
   .links a { font-family:var(--display); text-transform:uppercase; letter-spacing:.06em; font-size:13px; font-weight:700; padding:6px 0; color:var(--ink); }
   .links a.on { color:var(--accent-text); box-shadow:inset 0 -2px 0 var(--accent); }
@@ -405,7 +403,6 @@
   .card:hover { transform:none; box-shadow:none; border-color:var(--ink); }
   .card.owned, .card.owned:hover { border-color:var(--owned); box-shadow:0 0 0 1px var(--owned); }
   .thumb { border-bottom:0; }
-  .badge, .tbadge { text-transform:uppercase; letter-spacing:.06em; font-size:11px; font-weight:700; padding:3px 8px; border-radius:2px; }
   .heart { border:1px solid var(--rule); box-shadow:none; }
   .heart.on { border-color:var(--owned); }
   .cbody h3 { font-weight:600; font-size:17px; }
@@ -605,12 +602,10 @@ const FACETS = [
   { key:'extras',      label:'Includes' },
   { key:'included',    label:'Set' },
   { key:'material',    label:'Material' },
-  { key:'status',      label:'Status' },
   { key:'sculptor',    label:'Sculptor' },
   { key:'illustrator', label:'Illustrator' },
   { key:'year',        label:'Release Year' },
 ];
-const NEW_DAYS = 90; // items released in the last N days get a NEW badge
 const HEART = '<svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
 
 // Hobby progress: each owned item has exactly one status (sets don't have one)
@@ -768,6 +763,7 @@ function prepare(rows) {
   return list;
 }
 
+const isPreorder = it => /^(yes|y|true|1)$/i.test((it.preorder || '').trim());
 function money(it, m, ed) {   // with a material / edition: that price; otherwise the lowest price
   const v = m === undefined ? it._price : priceFor(it, m, ed);
   return v === null || v === undefined ? '—' : fmtMoney(v, it.currency || 'USD');
@@ -783,22 +779,6 @@ function valuesFor(it, key) {
   if (key === 'run') return [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : [])];
   if (MULTI.includes(key)) return it['_' + key];
   return it[key] ? [it[key]] : [];
-}
-function isNew(it) {
-  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(it.release_date || '');
-  if (!m) return false;
-  const d = new Date(+m[1], (+m[2] || 1) - 1, +m[3] || 1);
-  const age = (Date.now() - d.getTime()) / 86400000;
-  return age >= 0 && age <= NEW_DAYS;
-}
-function isPreorder(it) { return /^pre-?order$/i.test((it.status || '').trim()); }
-function badgeFor(it) {
-  const s = (it.status || '').toLowerCase();
-  if (s === 'sold out') return '<span class="badge red">Sold Out</span>';
-  if (s === 'discontinued') return '<span class="badge grey">Discontinued</span>';
-  if (isPreorder(it)) return '<span class="badge amber">Preorder</span>';
-  if (isNew(it)) return '<span class="badge">NEW</span>';
-  return '';
 }
 
 // ---- Sidebar ----
@@ -937,7 +917,7 @@ function cardHTML(it, line, idx) {
   return `
     <div class="card${total ? ' owned' : ''}" data-id="${it._id}" tabindex="0" role="button" aria-label="${esc(title)}">
       <div class="thumb">${thumbOf(it) ? `<img loading="lazy" src="${esc(thumbOf(it))}" alt="">` : 'No image'}</div>
-      ${badgeFor(it)}
+      ${isPreorder(it) ? '<span class="badge">Preorder</span>' : ''}
       <button class="heart ${w ? 'on' : ''}" type="button" data-fav="${it._id}" aria-label="Wishlist" aria-pressed="${w}">${HEART}</button>
       <div class="cbody">
         <h3>${esc(title)}</h3>
@@ -1003,7 +983,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
     ['Art', it._illustrator.join(', ')],     ['Sculpt', it._sculptor.join(', ')],
     ['MSRP', priceFor(it, selMat, selEd) === null ? '' : money(it, selMat, selEd)],
     ['Material', it._material.length > 1 ? selMat : it._material.join(', ')],   ['Release date', it.release_date],
-    ['Base size', it.scale],                 ['Status', it.status],
+    ['Base size', it.scale],
     ['Edition', editionsFor(it, selMat).length > 1 ? (editionsFor(it, selMat).find(x => x.key === selEd)?.label || '') : ''],
     ['First run', runFor(it, selMat) ? `${runFor(it, selMat)} copies` : ''],
     ['Includes', it._extras.join(', ')],
@@ -1211,8 +1191,8 @@ const EDIT_FIELDS = [
   { k:'illustrator', label:'Illustrator', hint:'Several allowed, separated by ;' },
   { k:'first_run', label:'First Run size', hint:'Copies in the numbered run, e.g. 500. Applies to the run material only (Photoresin, else Resin); Deathgrey and other materials are unnumbered. Rare exception: 500; Deathgrey|250. Blank if none' },
   { k:'encore', label:'Encore run', hint:'yes if there was an Encore run (in the same material as the First Run); blank if not. Rare exception: list the materials, e.g. Photoresin; Deathgrey' },
+  { k:'preorder', label:'Preorder', hint:'yes while the item is on preorder; blank when it has shipped' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
-  { k:'status', label:'Status', hint:'e.g. Available, Sold out, Preorder' },
   { k:'image_url', label:'Image URLs', hint:'Leave blank to use the images named after this id. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
   { k:'source_url', label:'Source URL', wide:true },
   { k:'description', label:'Description', area:true, wide:true },
