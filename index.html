@@ -159,6 +159,15 @@
   /* ---------- detail dialog ---------- */
   dialog { background:var(--surface); color:var(--text); border:0; border-radius:20px; width:min(1200px, 96vw); max-width:none; max-height:94vh; padding:0; box-shadow:0 24px 70px rgba(17,24,39,.4); overflow:auto; }
   dialog::backdrop { background:rgba(17,24,39,.65); backdrop-filter:blur(2px); }
+  #crDlg { width:min(440px, 92vw); padding:26px 26px 22px; }
+  #crDlg h2 { margin:0 0 8px; font-size:22px; color:var(--ink); }
+  #crDlg p { margin:0 0 6px; color:var(--text); line-height:1.5; }
+  #crDlg .crnote { font-size:13px; color:var(--muted, var(--text)); }
+  #crDlg label.crask { display:flex; align-items:center; gap:10px; margin:16px 0 20px; font-size:14px; cursor:pointer; }
+  #crDlg label.crask input { width:18px; height:18px; accent-color:var(--accent); margin:0; }
+  #crDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; }
+  .btn.danger { background:#b91c1c; border-color:#b91c1c; color:#fff; }
+  .btn.danger:hover { background:#991b1b; border-color:#991b1b; color:#fff; }
   .dhead { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:30px 40px 0; }
   .dhead h2 { margin:0; font-size:38px; font-weight:600; line-height:1.15; color:var(--ink); letter-spacing:-.015em; }
   .dtitlewrap { min-width:0; }
@@ -438,6 +447,16 @@
   <button type="button" class="lbnav prev" id="lbPrev" aria-label="Previous image">‹</button>
   <button type="button" class="lbnav next" id="lbNext" aria-label="Next image">›</button>
 </dialog>
+<dialog id="crDlg" aria-labelledby="crTitle">
+  <h2 id="crTitle">Remove from your collection?</h2>
+  <p id="crText"></p>
+  <p class="crnote" id="crNote" hidden></p>
+  <label class="crask"><input type="checkbox" id="crAgain"> Don’t ask me again</label>
+  <div class="crbtns">
+    <button class="btn" type="button" id="crCancel" autofocus>Cancel</button>
+    <button class="btn danger" type="button" id="crOk">Remove</button>
+  </div>
+</dialog>
 <dialog id="dlg">
   <div class="dhead">
     <div class="dtitlewrap">
@@ -493,6 +512,7 @@ const matColor = m => MATERIAL_COLORS[normMat(m)] || '#9ca3af';
 let items = [];
 let viewMode = 'grid';
 let favOnly = false;
+const RESERVED_NO = 13;   // First Run number held back by Team Death for promotional use
 let favs = new Set();
 const sel = {}; FACETS.forEach(f => sel[f.key] = new Set());
 try { viewMode = localStorage.getItem('kdmView') || 'grid'; } catch {}
@@ -507,8 +527,8 @@ function normEntry(e) {
   if (Array.isArray(e.lines)) src = e.lines;
   else if (e.owned > 0) src = [{ material:'', count:e.owned, status:e.status, painted:e.painted }];   // older saves: one line per item
   const lines = src.map(l => {
-    const num = Number.isInteger(l?.num) && l.num > 0 ? l.num : null;
-    const count = num ? 1 : Math.max(0, Math.min(999, Math.round(l?.count) || 0));
+    const num = Number.isInteger(l?.num) && l.num >= 0 && l.num !== RESERVED_NO ? l.num : null;
+    const count = num !== null ? 1 : Math.max(0, Math.min(999, Math.round(l?.count) || 0));
     return { material:String(l?.material || ''), edition:String(l?.edition || ''), status: ok(l?.status) ? l.status : (l?.painted > 0 ? 'painted' : 'box'), count, num,
              missing: Array.isArray(l?.missing) ? l.missing.map(String) : [] };
   }).filter(l => l.count > 0);
@@ -965,13 +985,13 @@ function renderCollPanel(it) {
       <div class="cp-row"><span class="cp-l">Owned</span><b>${rows.length}</b><span class="muted">of ${N} numbered copies${multiMat ? ` (${esc(selMat)})` : ''}</span>${wish}</div>
       <div class="cp-row">
         <label class="cp-l" for="frNum">Add a copy · No.</label>
-        <input id="frNum" class="numin" type="number" min="1" max="${N}" step="1" placeholder="?"><span class="muted">/ ${N}</span>
+        <input id="frNum" class="numin" type="number" min="0" max="${N}" step="1" placeholder="?"><span class="muted">/ ${N}</span>
         <button class="btn primary" type="button" data-fr-add data-i="${it._id}">Add copy</button>
       </div>
       <div class="muted">Leave the number blank if you don't know it yet, and fill it in later.</div>
       ${rows.length ? `<div class="copies">${rows.map(({ line, idx }) => `
         <div class="copyrow">
-          <input class="numin" type="number" min="1" max="${N}" step="1" placeholder="?" value="${line.num ?? ''}" data-fr-num data-i="${it._id}" data-l="${idx}" aria-label="Copy number"><span class="muted">/ ${N}</span>
+          <input class="numin" type="number" min="0" max="${N}" step="1" placeholder="?" value="${line.num ?? ''}" data-fr-num data-i="${it._id}" data-l="${idx}" aria-label="Copy number"><span class="muted">/ ${N}</span>
           ${it._isSet ? '' : statusSeg(it, idx, true)}
           ${extrasChips(it, idx)}
           <button class="linkbtn" type="button" data-fr-del data-i="${it._id}" data-l="${idx}">Remove</button>
@@ -1215,6 +1235,11 @@ function renderSettings() {
           <span>Adds an “items owned” tile, like 1 / 5, to the Collection page.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${showProgress()}" aria-labelledby="progLabel" data-set="progress"></button>
       </div>
+      <div class="srow">
+        <div class="stext"><b id="crLabel">Confirm before removing</b>
+          <span>Asks “Remove from your collection?” before a copy is taken out. Turns off if you tick “Don’t ask me again”.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${confirmRemoveOn()}" aria-labelledby="crLabel" data-set="confirmRemove"></button>
+      </div>
     </div>
     <div class="sgroup">
       <h2>Catalogue data</h2>
@@ -1241,6 +1266,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'theme') settings.theme = isDark() ? 'light' : 'dark';
   if (b.dataset.set === 'theme-reset') delete settings.theme;
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
+  if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
   if (b.dataset.set === 'export') { downloadCSV(); return; }
   if (b.dataset.set === 'discard') discardAsk = true;
@@ -1272,8 +1298,35 @@ $('q').addEventListener('input', () => { if (currentView() !== 'home') location.
 function saveFavs() { try { localStorage.setItem('kdmFavs', JSON.stringify([...favs])); } catch {} }
 
 // ---- Collection actions ----
-function changeColl(it, material, edition, delta) {
+// Removing copies asks first, unless the person ticked "Don't ask me again" (turn it back on in Settings)
+const confirmRemoveOn = () => settings.confirmRemove !== false;
+let pendingRemove = null;
+function askRemove(text, it, go) {
+  if (!confirmRemoveOn()) return go();
+  pendingRemove = go;
+  $('crText').textContent = text;
+  const note = $('crNote');
+  note.hidden = !it._isSet;
+  note.textContent = it._isSet ? 'This also removes one copy of each item inside the set.' : '';
+  $('crAgain').checked = false;
+  $('crDlg').showModal();
+}
+const copyName = (it, material, edition) => `“${it.name}${it._material.length > 1 && material ? ' (' + material + ')' : ''}${edition === 'encore' ? ' Encore' : ''}”`;
+$('crCancel').onclick = () => { pendingRemove = null; $('crDlg').close(); };
+$('crDlg').addEventListener('close', () => { pendingRemove = null; });
+$('crOk').onclick = () => {
+  const go = pendingRemove; pendingRemove = null;
+  if ($('crAgain').checked) { settings.confirmRemove = false; saveSettings(); if (currentView() === 'settings') renderSettings(); }
+  $('crDlg').close();
+  if (go) go();
+};
+function changeColl(it, material, edition, delta, confirmed) {
   // Changing a set's Owned count also changes one copy of every item inside it
+  if (delta < 0 && !confirmed) {
+    if (ownedWhere(it, l => l.material === material && l.edition === edition) > 0)
+      askRemove(`Remove one copy of ${copyName(it, material, edition)}?`, it, () => changeColl(it, material, edition, delta, true));
+    return;
+  }
   if (delta > 0) {
     addCopyOf(it, material, edition);
     if (it._isSet) descendants(it).forEach(k => addCopyOf(k, defaultMat(k), defaultEd(k)));
@@ -1295,12 +1348,14 @@ function changeStatus(it, idx, st) {
   l.status = st;
   saveColl(); refreshViews();
 }
-// First Run copies: a number from 1 to the run size, never used twice for the same item (blank = not known yet)
+// First Run copies: a number from 0 to the run size, never used twice for the same item (blank = not known yet).
+// No. 13 of every run is kept by Team Death for promotional use, so collectors can't have it.
 function checkNumber(it, raw, exceptIdx, material) {   // numbers are per material: each material has its own run
   const s = String(raw ?? '').trim();
   if (s === '') return { ok:true, num:null };
   const n = Number(s), N = runFor(it, material);
-  if (!Number.isInteger(n) || n < 1 || n > N) return { ok:false, err:`Enter a whole number from 1 to ${N}.` };
+  if (n === RESERVED_NO) return { ok:false, err:'Hey, only Team Death is allowed to have that number!' };
+  if (!Number.isInteger(n) || n < 0 || n > N) return { ok:false, err:`Enter a whole number from 0 to ${N}.` };
   if (linesOf(it).some((l, i) => i !== exceptIdx && l.num === n && l.material === material)) return { ok:false, err:`You already have copy ${n} of ${it.name}${it._material.length > 1 ? ' in ' + material : ''}.` };
   return { ok:true, num:n };
 }
@@ -1311,8 +1366,12 @@ function frAdd(it) {
   if (it._isSet) descendants(it).forEach(k => addCopyOf(k, defaultMat(k), defaultEd(k)));
   saveColl(); refreshViews();
 }
-function frDel(it, idx) {
+function frDel(it, idx, confirmed) {
   const e = coll[it.id]; if (!e || !e.lines[idx]) return;
+  if (!confirmed) {
+    const l = e.lines[idx];
+    return askRemove(l.num != null ? `Remove copy no. ${l.num} of ${copyName(it, l.material, l.edition)}?` : `Remove this copy of ${copyName(it, l.material, l.edition)}?`, it, () => frDel(it, idx, true));
+  }
   e.lines.splice(idx, 1);
   if (!e.lines.length) delete coll[it.id];
   if (it._isSet) descendants(it).forEach(k => removeCopyOf(k, defaultMat(k), defaultEd(k), false));
