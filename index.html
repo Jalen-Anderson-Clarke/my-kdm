@@ -169,8 +169,8 @@
   .dclose:hover { background:var(--accent); color:#fff; }
   .dbody { padding:26px 40px 40px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px; align-items:start; }
   .dbody.no-media { grid-template-columns:1fr; }
-  .gallery .main { background:#fff; border:1px solid var(--line); border-radius:14px; aspect-ratio:5/3; display:grid; place-items:center; overflow:hidden; position:relative; }
-  .gallery .main img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:zoom-in; }   /* absolute: the photo must not stretch the 5:3 frame */
+  .gallery .main { background:#fff; border:1px solid var(--line); border-radius:14px; aspect-ratio:1/1; display:grid; place-items:center; overflow:hidden; position:relative; }
+  .gallery .main img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:zoom-in; }   /* absolute: the photo must not stretch the frame; fitMain() sizes the frame to each photo's own proportions */
   .gallery .nav { position:absolute; top:50%; transform:translateY(-50%); background:rgba(17,24,39,.65); color:#fff; border:0; width:40px; height:48px; font-size:24px; cursor:pointer; padding:0; border-radius:10px; }
   .gallery .nav:hover { background:var(--accent); }
   .gallery .nav.prev { left:10px; } .gallery .nav.next { right:10px; }
@@ -562,7 +562,8 @@ function parsePrices(raw) {
   return { map, def, min: all.length ? Math.min(...all) : null, varies: new Set(all).size > 1 };
 }
 const defaultMat = it => it._material[0] || '';
-// first_run: "500" (every material), or per material "Photoresin|500; Deathgrey|250" (a bare number is the default for materials not listed)
+// first_run: "500" = a numbered First Run in the run material only (Photoresin, else Resin, else the first listed non-plastic material).
+// Every other material (Deathgrey, plastic, ...) is unnumbered. Exception, when a material really was numbered too: "500; Deathgrey|250".
 function parseRuns(raw) {
   const map = {}, labels = {}; let def = 0;
   String(raw || '').split(';').map(t => t.trim()).filter(Boolean).forEach(tok => {
@@ -572,8 +573,16 @@ function parseRuns(raw) {
   });
   return { map, labels, def, max: Math.max(def, ...Object.values(map)) };
 }
-const runFor = (it, m) => { const k = normMat(m); return k in it._runs.map ? it._runs.map[k] : it._runs.def; };   // First Run size for a material; 0 = none
-const editionsFor = (it, m) => [...(runFor(it, m) > 0 ? [{ key:'firstrun', label:'First Run' }] : []), ...(it._encore ? [{ key:'encore', label:'Encore' }] : [])];
+function pickRunMat(it) {   // the one material that carries the numbered First Run (and its Encore)
+  const tk = Object.keys(it._runs.map);
+  if (!it._runs.def && tk.length) return it._runs.labels[tk[0]];   // only an explicit "Material|N" run was given
+  const ms = it._material;
+  return ms.find(m => ['photoresin', 'resin'].includes(normMat(m))) || ms.find(m => !['plastic', 'deathgrey'].includes(normMat(m))) || ms[0] || '';
+}
+const runFor = (it, m) => { const k = normMat(m); return k in it._runs.map ? it._runs.map[k] : (k === normMat(it._runMat) ? it._runs.def : 0); };   // First Run size for a material; 0 = none
+// Encore: "yes" = an Encore run in the run material only. Exception: list the materials, e.g. "Photoresin; Deathgrey".
+const encoreFor = (it, m) => it._encore && (normMat(m) === normMat(it._runMat) || it._encoreMats.has(normMat(m)));
+const editionsFor = (it, m) => [...(runFor(it, m) > 0 ? [{ key:'firstrun', label:'First Run' }] : []), ...(encoreFor(it, m) ? [{ key:'encore', label:'Encore' }] : [])];
 const defaultEd = it => editionsFor(it, defaultMat(it))[0]?.key || '';   // 'firstrun' / 'encore' / '' (no editions for that material)
 const numbered = (it, ed, m) => ed === 'firstrun' && runFor(it, m) > 0;   // only First Run copies carry numbers
 function priceFor(it, m, ed) {   // an edition tag wins over a material tag, then the plain price
@@ -609,6 +618,8 @@ function prepare(rows) {
     it._firstRun = Math.max(0, it._runs.max);      // largest run size; 0 = not a First Run item
     const enc = String(r.encore || '').trim().toLowerCase();
     it._encore = enc !== '' && !['no', 'n', 'false', '0'].includes(enc);   // any other value = there is an Encore run
+    it._encoreMats = new Set(enc.split(';').map(normMat).filter(m => m && !['yes', 'y', 'true', '1'].includes(m)));
+    it._runMat = pickRunMat(it);
     it._year = (r.release_date || '').slice(0, 4);
     it._search = Object.values(r).join(' ').toLowerCase();
     return it;
@@ -824,6 +835,12 @@ function render() {
 
 // ---- Detail dialog with gallery ----
 let galleryImgs = [], galleryIdx = 0;
+// The photo frame keeps the full width but takes its height from the photo, so portrait shots aren't cropped to a wide strip.
+// Very tall or very wide photos are limited a little (3:4 to 19:10) so the dialog stays a sensible size.
+function fitMain(img) {
+  const f = img.closest('.main'), r = img.naturalWidth / img.naturalHeight;
+  if (f && r > 0) f.style.aspectRatio = String(Math.min(1.9, Math.max(0.75, r)));
+}
 let detailStack = [], currentDetail = null;   // history of pop-ups opened from inside the pop-up
 function showImage(i) {
   if (!galleryImgs.length) return;
@@ -883,7 +900,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
   const media = galleryImgs.length ? `
     <div class="gallery">
       <div class="main">
-        <img id="gMain" src="${esc(galleryImgs[0])}" alt="${esc(it.name)}" title="Click to view full size">
+        <img id="gMain" onload="fitMain(this)" src="${esc(galleryImgs[0])}" alt="${esc(it.name)}" title="Click to view full size">
         ${many ? `<button class="nav prev" type="button" data-step="-1" aria-label="Previous image">‹</button>
                   <button class="nav next" type="button" data-step="1" aria-label="Next image">›</button>
                   <span class="counter" id="gCount">1 / ${galleryImgs.length}</span>` : ''}
@@ -984,7 +1001,10 @@ function migrateColl() {   // once items are known: give older unlabelled lines 
   items.forEach(it => {
     const e = coll[it.id]; if (!e) return;
     e.lines.forEach(l => { const same = it._material.find(m => normMat(m) === normMat(l.material)); if (same) l.material = same;   // spelling changes in the CSV (a renamed material) keep owned copies attached
-      if (!l.material) l.material = defaultMat(it); if (!l.edition) l.edition = editionsFor(it, l.material)[0]?.key || ''; });
+      if (!l.material) l.material = defaultMat(it);
+      const okEd = editionsFor(it, l.material).map(x => x.key);
+      if (!l.edition || !okEd.includes(l.edition)) { l.edition = okEd[0] || ''; if (!okEd.includes('firstrun')) l.num = null; }   // a material with no First Run / Encore (e.g. Deathgrey) keeps plain, unnumbered copies
+    });
     const merged = [];   // numbered First Run copies stay separate; everything else stacks per material + edition
     e.lines.forEach(l => {
       const isNum = x => x.num != null || numbered(it, x.edition, x.material);
@@ -1059,8 +1079,8 @@ const EDIT_FIELDS = [
   { k:'illustrator', label:'Illustrator', hint:'Several allowed, separated by ;' },
   { k:'designer', label:'Designer', hint:'Several allowed, separated by ;' },
   { k:'edition', label:'Edition tags', hint:'e.g. Limited Release; several separated by ;' },
-  { k:'first_run', label:'First Run size', hint:'Copies in the run, e.g. 500; per material: 500; Deathgrey|250. Blank if none' },
-  { k:'encore', label:'Encore run', hint:'yes if there was an Encore run; blank if not' },
+  { k:'first_run', label:'First Run size', hint:'Copies in the numbered run, e.g. 500. Applies to the run material only (Photoresin, else Resin); Deathgrey and other materials are unnumbered. Rare exception: 500; Deathgrey|250. Blank if none' },
+  { k:'encore', label:'Encore run', hint:'yes if there was an Encore run (in the same material as the First Run); blank if not. Rare exception: list the materials, e.g. Photoresin; Deathgrey' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
   { k:'status', label:'Status', hint:'e.g. Available, Sold out, Preorder' },
   { k:'image_url', label:'Image URLs', hint:'Leave blank to use the images named after this id. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
