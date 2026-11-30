@@ -1467,7 +1467,7 @@ function checkNumber(it, raw, exceptIdx, material) {   // numbers are per materi
   const s = String(raw ?? '').trim();
   if (s === '') return { ok:true, num:null };
   const n = Number(s), N = runFor(it, material);
-  if (n === RESERVED_NO) return { ok:false, err:'Hey, only Team Death is allowed to have that number!' };
+  if (n === RESERVED_NO) return { ok:false, err:'YOU ARE NOT THAT GUY, PAL.' };
   if (!Number.isInteger(n) || n < 0 || n > N) return { ok:false, err:`Enter a whole number from 0 to ${N}.` };
   if (linesOf(it).some((l, i) => i !== exceptIdx && l.num === n && l.material === material)) return { ok:false, err:`You already have copy ${n} of ${it.name}${it._material.length > 1 ? ' in ' + material : ''}.` };
   return { ok:true, num:n };
