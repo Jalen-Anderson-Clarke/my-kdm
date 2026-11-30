@@ -425,6 +425,14 @@
 
 <script>
 const CSV_URL = 'kdm-releases.csv';
+// Images live in a Cloudflare R2 bucket. A short name in image_url, like "estate-hero-male.webp", is looked up there.
+// A full https:// address, or a path starting with ./ or /, is used as written. Later: swap this for your custom domain.
+const IMAGE_BASE_URL = 'https://pub-bf29e54969b5480d9ad560dc37331202.r2.dev';
+// image-manifest.json (made by prep_images.py, kept next to index.html) lists the image files for each listing id,
+// so a listing with no image_url still shows the images named after its id.
+const MANIFEST_URL = 'image-manifest.json';
+let imageManifest = {};
+const imgUrl = u => /^(https?:)?\/\/|^data:|^\.?\//i.test(u) ? u : IMAGE_BASE_URL.replace(/\/+$/, '') + '/' + u.replace(/^\/+/, '');
 const MULTI = ['material','sculptor','illustrator','designer','edition','category','extras']; // semicolon-separated columns
 // Sidebar facets: key = CSV column (or 'year'), label shown in sidebar
 const FACETS = [
@@ -558,9 +566,11 @@ function prepare(rows) {
     it._priceInfo = parsePrices(r.msrp);
     it._price = it._priceInfo.min;                 // lowest price: used for sorting, filtering and cards
     // image_url: "a.jpg; b.jpg", or tagged per material "Resin|a.jpg; Plastic|b.jpg" (untagged images show for every material)
-    it._imgs = (r.image_url || '').split(';').map(s => s.trim()).filter(Boolean).map(s => {
+    // With no image_url, the images found for this id (image-manifest.json) are used instead.
+    const imgSrc = String(r.image_url || '').trim() ? r.image_url : (imageManifest[rowKey(r)] || []).join(';');
+    it._imgs = imgSrc.split(';').map(s => s.trim()).filter(Boolean).map(s => {
       const i = s.indexOf('|');
-      return i > 0 ? { mat: normMat(s.slice(0, i)), url: s.slice(i + 1).trim() } : { mat: '', url: s };
+      return i > 0 ? { mat: normMat(s.slice(0, i)), url: imgUrl(s.slice(i + 1).trim()) } : { mat: '', url: imgUrl(s) };
     }).filter(x => x.url);
     it._images = it._imgs.map(x => x.url);
     it._runs = parseRuns(r.first_run);
@@ -1011,7 +1021,7 @@ const EDIT_FIELDS = [
   { k:'encore', label:'Encore run', hint:'yes if there was an Encore run; blank if not' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
   { k:'status', label:'Status', hint:'e.g. Available, Sold out' },
-  { k:'image_url', label:'Image URLs', hint:'Separated by ;  Per material: Resin|https://…', wide:true },
+  { k:'image_url', label:'Image URLs', hint:'Leave blank to use the images named after this id. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
   { k:'source_url', label:'Source URL', wide:true },
   { k:'description', label:'Description', area:true, wide:true },
 ];
@@ -1460,7 +1470,9 @@ fetch('artists.csv', { cache:'no-cache' })
   })
   .catch(() => {});
 
-fetch(CSV_URL, { cache:'no-cache' })
+fetch(MANIFEST_URL, { cache:'no-cache' })
+  .then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  .then(m => { imageManifest = m && typeof m === 'object' ? m : {}; return fetch(CSV_URL, { cache:'no-cache' }); })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(t => load(parseCSV(t)))
   .catch(() => { $('notice').hidden = false; render(); });
