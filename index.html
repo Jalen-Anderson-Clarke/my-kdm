@@ -132,6 +132,8 @@
   .badge { position:absolute; top:10px; left:10px; background:var(--green); color:#fff; font-size:12px; font-weight:600; padding:3px 11px; border-radius:7px; }
   .badge.red { background:var(--red); }
   .badge.grey { background:#4b5563; }
+  .badge.amber { background:#b45309; }
+  .tbadge { display:inline-block; vertical-align:middle; margin-left:10px; background:#b45309; color:#fff; font-size:12px; font-weight:600; padding:3px 11px; border-radius:7px; }
   .heart { position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:10px; border:0; background:var(--surface-a); display:grid; place-items:center; cursor:pointer; color:var(--ink); padding:0; }
   .heart:hover { color:var(--accent); }
   .heart.on { color:var(--accent); }
@@ -167,14 +169,14 @@
   .dclose:hover { background:var(--accent); color:#fff; }
   .dbody { padding:26px 40px 40px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px; align-items:start; }
   .dbody.no-media { grid-template-columns:1fr; }
-  .gallery .main { background:var(--soft); border:1px solid var(--line); border-radius:14px; aspect-ratio:3/4; display:grid; place-items:center; overflow:hidden; position:relative; }
-  .gallery .main img { width:100%; height:100%; object-fit:contain; }
+  .gallery .main { background:var(--soft); border:1px solid var(--line); border-radius:14px; aspect-ratio:5/3; display:grid; place-items:center; overflow:hidden; position:relative; }
+  .gallery .main img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:zoom-in; }   /* absolute: the photo must not stretch the 5:3 frame */
   .gallery .nav { position:absolute; top:50%; transform:translateY(-50%); background:rgba(17,24,39,.65); color:#fff; border:0; width:40px; height:48px; font-size:24px; cursor:pointer; padding:0; border-radius:10px; }
   .gallery .nav:hover { background:var(--accent); }
   .gallery .nav.prev { left:10px; } .gallery .nav.next { right:10px; }
   .gallery .counter { position:absolute; bottom:10px; right:12px; background:rgba(17,24,39,.65); color:#fff; font-size:12px; padding:2px 10px; border-radius:99px; }
-  .thumbs { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:12px; margin-top:14px; }
-  .thumbs button { background:var(--soft); border:2px solid transparent; border-radius:10px; padding:0; aspect-ratio:1; cursor:pointer; overflow:hidden; opacity:.75; }
+  .thumbs { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-top:14px; }
+  .thumbs button { background:var(--soft); border:2px solid transparent; border-radius:10px; padding:0; aspect-ratio:4/5; cursor:pointer; overflow:hidden; opacity:.75; }
   .thumbs button:hover { opacity:1; }
   .thumbs button.on { opacity:1; border-color:var(--accent); }
   .thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -274,6 +276,21 @@
   .hicons { align-items:center; }
   .linkbtn { background:none; border:0; padding:0; color:var(--accent); cursor:pointer; font-size:13px; font-weight:500; }
   .linkbtn:hover { text-decoration:underline; }
+  /* full-size image viewer */
+  #lb { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#1c1c1e; color:#fff; overflow:hidden; }
+  #lb::backdrop { background:#000; }
+  #lb .lbbar { position:absolute; top:0; left:0; right:0; height:56px; display:flex; align-items:center; gap:14px; padding:0 14px; background:#111; z-index:2; }
+  #lb .lbcount { font-size:15px; font-weight:600; min-width:56px; }
+  #lb .lbtitle { flex:1; text-align:center; color:#cfcfd4; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lb .lbtools { display:flex; gap:6px; }
+  #lb button { background:#2b2b2f; color:#fff; border:0; border-radius:8px; min-width:40px; height:40px; font-size:20px; cursor:pointer; padding:0 12px; }
+  #lb button:hover:not(:disabled) { background:var(--accent); }
+  #lb button:disabled { opacity:.35; cursor:default; }
+  #lb .lbstage { position:absolute; inset:56px 0 0 0; overflow:hidden; display:grid; grid-template:minmax(0, 1fr) / minmax(0, 1fr); place-items:center; touch-action:none; user-select:none; }
+  #lb .lbstage img { max-width:100%; max-height:100%; object-fit:contain; display:block; -webkit-user-drag:none; will-change:transform; }
+  #lb .lbnav { position:absolute; top:50%; transform:translateY(-50%); width:54px; height:72px; font-size:34px; z-index:2; border-radius:0; background:rgba(17,17,17,.75); }
+  #lb .lbnav.prev { left:0; border-radius:0 10px 10px 0; } #lb .lbnav.next { right:0; border-radius:10px 0 0 10px; }
+  #lb .lbnav[hidden] { display:none; }
   .dact { display:flex; align-items:center; gap:10px; flex:none; }
   .dedit[hidden], #addListing[hidden] { display:none; }
   .dedit { padding:8px 14px; font-size:14px; }
@@ -407,6 +424,20 @@
 <section class="settings" id="settingsView" hidden></section>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
+<dialog id="lb" aria-label="Image viewer">
+  <div class="lbbar">
+    <span class="lbcount" id="lbCount"></span><span class="lbtitle" id="lbTitle"></span>
+    <div class="lbtools">
+      <button type="button" id="lbOut" aria-label="Zoom out" title="Zoom out (-)">−</button>
+      <button type="button" id="lbIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button type="button" id="lbFit" aria-label="Fit to screen" title="Fit to screen (0)" style="font-size:14px">Fit</button>
+      <button type="button" id="lbClose" aria-label="Close viewer" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+  <div class="lbstage" id="lbStage"><img id="lbImg" alt="" draggable="false"></div>
+  <button type="button" class="lbnav prev" id="lbPrev" aria-label="Previous image">‹</button>
+  <button type="button" class="lbnav next" id="lbNext" aria-label="Next image">›</button>
+</dialog>
 <dialog id="dlg">
   <div class="dhead">
     <div class="dtitlewrap">
@@ -433,11 +464,11 @@ const IMAGE_BASE_URL = 'https://pub-bf29e54969b5480d9ad560dc37331202.r2.dev';
 const MANIFEST_URL = 'image-manifest.json';
 let imageManifest = {};
 const imgUrl = u => /^(https?:)?\/\/|^data:|^\.?\//i.test(u) ? u : IMAGE_BASE_URL.replace(/\/+$/, '') + '/' + u.replace(/^\/+/, '');
-const MULTI = ['material','sculptor','illustrator','designer','edition','category','extras']; // semicolon-separated columns
+const MULTI = ['material','sculptor','illustrator','designer','edition','category','genre','extras']; // semicolon-separated columns
 // Sidebar facets: key = CSV column (or 'year'), label shown in sidebar
 const FACETS = [
   { key:'category',    label:'Categories' },
-  { key:'type',        label:'Type' },
+  { key:'genre',       label:'Genre' },
   { key:'run',         label:'First Run / Encore' },
   { key:'extras',      label:'Includes' },
   { key:'included',    label:'Set' },
@@ -599,7 +630,7 @@ function money(it, m, ed) {   // with a material / edition: that price; otherwis
 }
 function valuesFor(it, key) {
   if (key === 'year') return it._year ? [it._year] : [];
-  if (key === 'type') return [it._isSet ? 'Box Set' : 'Single Item'];
+  if (key === 'category' && it._isSet && !it._category.some(c => c.toLowerCase() === 'box set')) return ['Box Set', ...it._category];   // anything that holds other listings counts as a Box Set
   if (key === 'included') return it._parentNames;
   if (key === 'run') return [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : [])];
   if (MULTI.includes(key)) return it['_' + key];
@@ -612,10 +643,12 @@ function isNew(it) {
   const age = (Date.now() - d.getTime()) / 86400000;
   return age >= 0 && age <= NEW_DAYS;
 }
+function isPreorder(it) { return /^pre-?order$/i.test((it.status || '').trim()); }
 function badgeFor(it) {
   const s = (it.status || '').toLowerCase();
   if (s === 'sold out') return '<span class="badge red">Sold Out</span>';
   if (s === 'discontinued') return '<span class="badge grey">Discontinued</span>';
+  if (isPreorder(it)) return '<span class="badge amber">Preorder</span>';
   if (isNew(it)) return '<span class="badge">NEW</span>';
   return '';
 }
@@ -760,7 +793,7 @@ function cardHTML(it, line, idx) {
       <button class="heart ${w ? 'on' : ''}" type="button" data-fav="${it._id}" aria-label="Wishlist" aria-pressed="${w}">${HEART}</button>
       <div class="cbody">
         <h3>${esc(title)}</h3>
-        <div class="meta">${esc([it._category.join(', '), it.release_date].filter(Boolean).join(' · '))}</div>
+        <div class="meta">${esc([[...it._category, ...it._genre].join(', '), it.release_date].filter(Boolean).join(' · '))}</div>
         ${runText(it) ? `<div class="meta frtag">${esc(runText(it))}</div>` : ''}
         ${line && multiMat && line.material ? `<div class="meta">Material: ${esc(line.material)}</div>` : ''}
         ${line ? extrasLine(it, line) : ''}
@@ -794,6 +827,7 @@ function showImage(i) {
   main.src = galleryImgs[galleryIdx];
   const c = $('gCount'); if (c) c.textContent = `${galleryIdx + 1} / ${galleryImgs.length}`;
   document.querySelectorAll('.thumbs button').forEach((b, n) => b.classList.toggle('on', n === galleryIdx));
+  if ($('lb').open) syncViewer();
 }
 
 let selMat = '', selEd = '', panelMsg = '';
@@ -804,6 +838,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
   selMat = mat !== undefined && it._material.includes(mat) ? mat : defaultMat(it);
   selEd = ed !== undefined && editionsFor(it, selMat).some(x => x.key === ed) ? ed : (editionsFor(it, selMat)[0]?.key || '');
   $('dTitle').textContent = it.name;
+  if (isPreorder(it)) { const b = document.createElement('span'); b.className = 'tbadge'; b.textContent = 'Preorder'; $('dTitle').appendChild(b); }
   editingId = null; $('dEdit').hidden = !editToolsOn();
   const prev = detailStack.length ? items.find(i => i._id === detailStack[detailStack.length - 1]) : null;
   $('dBack').hidden = !prev;
@@ -819,7 +854,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
     ['First run', runFor(it, selMat) ? `${runFor(it, selMat)} copies` : ''],
     ['Includes', it._extras.join(', ')],
   ].filter(([, v]) => v);
-  const tags = [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : []), ...it._edition, ...it._category];
+  const tags = [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : []), ...it._edition, ...it._category, ...it._genre];
   const src = (/^https?:\/\//i.test(it.source_url) ? `<div class="srcline"><a href="${esc(it.source_url)}" target="_blank" rel="noopener">Source ↗</a></div>` : '')
     + (isAdded(it.id) ? `<div class="srcline">Added in this browser · not in your CSV until you download it</div>` : '')
     + (edits[it.id] ? `<div class="srcline">Edited in this browser · <button class="linkbtn" type="button" data-edit-act="revert">Revert to CSV</button></div>` : '');
@@ -843,7 +878,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
   const media = galleryImgs.length ? `
     <div class="gallery">
       <div class="main">
-        <img id="gMain" src="${esc(galleryImgs[0])}" alt="${esc(it.name)}">
+        <img id="gMain" src="${esc(galleryImgs[0])}" alt="${esc(it.name)}" title="Click to view full size">
         ${many ? `<button class="nav prev" type="button" data-step="-1" aria-label="Previous image">‹</button>
                   <button class="nav next" type="button" data-step="1" aria-label="Next image">›</button>
                   <span class="counter" id="gCount">1 / ${galleryImgs.length}</span>` : ''}
@@ -1006,7 +1041,8 @@ const countText = () => [editCount() && `${editCount()} listing${editCount() ===
 const editToolsOn = () => settings.editTools !== false;   // later: admin only
 const EDIT_FIELDS = [
   { k:'name', label:'Name', wide:true },
-  { k:'category', label:'Category', hint:'Several allowed, separated by ;  e.g. Miniature; Pinup' },
+  { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Miniature; Bust; Painter\'s Scale' },
+  { k:'genre', label:'Genre', hint:'The series or theme. Several allowed, separated by ;  e.g. Death High; Sci-Fi; Halloween; Seasonal' },
   { k:'contained_in', label:'Set', hint:'Id of the set it comes in; blank if none', list:'dlSets' },
   { k:'release_date', label:'Release date', hint:'YYYY-MM-DD (year or year-month also work)' },
   { k:'msrp', label:'MSRP', hint:'27.00, or per material/edition: Photoresin|32.00; Deathgrey|37.00' },
@@ -1020,7 +1056,7 @@ const EDIT_FIELDS = [
   { k:'first_run', label:'First Run size', hint:'Copies in the run, e.g. 500; per material: 500; Deathgrey|250. Blank if none' },
   { k:'encore', label:'Encore run', hint:'yes if there was an Encore run; blank if not' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
-  { k:'status', label:'Status', hint:'e.g. Available, Sold out' },
+  { k:'status', label:'Status', hint:'e.g. Available, Sold out, Preorder' },
   { k:'image_url', label:'Image URLs', hint:'Leave blank to use the images named after this id. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
   { k:'source_url', label:'Source URL', wide:true },
   { k:'description', label:'Description', area:true, wide:true },
@@ -1440,6 +1476,7 @@ $('dBody').addEventListener('click', e => {
   const wb = e.target.closest('[data-wish]'); if (wb) return toggleWish(items.find(i => i._id === +wb.dataset.wish));
   const o = e.target.closest('[data-open]');
   if (o) { detailStack.push(currentDetail); return openDetail(+o.dataset.open); }
+  if (e.target.id === 'gMain') return openViewer();
   const t = e.target.closest('[data-idx]'); if (t) return showImage(+t.dataset.idx);
   const n = e.target.closest('[data-step]'); if (n) showImage(galleryIdx + +n.dataset.step);
 });
@@ -1452,9 +1489,81 @@ $('dBody').addEventListener('keydown', e => {   // Enter in the "add a copy" box
   e.preventDefault(); const it = items.find(i => i._id === currentDetail); if (it) frAdd(it);
 });
 document.addEventListener('keydown', e => {
-  if (!$('dlg').open || galleryImgs.length < 2 || e.target.matches('input, select, textarea')) return;
+  if (!$('dlg').open || $('lb').open || galleryImgs.length < 2 || e.target.matches('input, select, textarea')) return;
   if (e.key === 'ArrowRight') showImage(galleryIdx + 1);
   if (e.key === 'ArrowLeft') showImage(galleryIdx - 1);
+});
+// ---- Full-size viewer: click a gallery image to open. Zoom with the wheel, + / −, double-tap or pinch; drag to pan; arrows cycle. ----
+const view = { s:1, tx:0, ty:0 }, MAX_ZOOM = 5;
+function viewApply() {
+  const im = $('lbImg'), st = $('lbStage');
+  const mx = Math.max(0, (im.offsetWidth * view.s - st.clientWidth) / 2), my = Math.max(0, (im.offsetHeight * view.s - st.clientHeight) / 2);
+  view.tx = Math.min(mx, Math.max(-mx, view.tx)); view.ty = Math.min(my, Math.max(-my, view.ty));
+  im.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`;
+  st.style.cursor = view.s > 1 ? 'grab' : 'zoom-in';
+  $('lbIn').disabled = view.s >= MAX_ZOOM; $('lbOut').disabled = view.s <= 1; $('lbFit').disabled = view.s === 1;
+}
+function viewZoom(k, px, py) {   // multiply the zoom by k, keeping the point (px, py) of the screen where it is
+  const r = $('lbStage').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const s2 = Math.min(MAX_ZOOM, Math.max(1, view.s * k)), kk = s2 / view.s;
+  view.tx = (px - cx) - ((px - cx) - view.tx) * kk; view.ty = (py - cy) - ((py - cy) - view.ty) * kk;
+  view.s = s2; if (s2 === 1) { view.tx = 0; view.ty = 0; }
+  viewApply();
+}
+function viewZoomCentre(k) { const r = $('lbStage').getBoundingClientRect(); viewZoom(k, r.left + r.width / 2, r.top + r.height / 2); }
+function viewReset() { view.s = 1; view.tx = 0; view.ty = 0; viewApply(); }
+function syncViewer() {
+  const it = items.find(i => i._id === currentDetail), n = galleryImgs.length;
+  $('lbImg').src = galleryImgs[galleryIdx]; $('lbImg').alt = it ? it.name : '';
+  $('lbCount').textContent = `${galleryIdx + 1} / ${n}`; $('lbTitle').textContent = it ? it.name : '';
+  $('lbPrev').hidden = $('lbNext').hidden = n < 2;
+  viewReset();
+}
+function openViewer() { if (!galleryImgs.length) return; syncViewer(); $('lb').showModal(); }
+$('lbClose').onclick = () => $('lb').close();
+$('lbPrev').onclick = () => showImage(galleryIdx - 1);
+$('lbNext').onclick = () => showImage(galleryIdx + 1);
+$('lbIn').onclick = () => viewZoomCentre(1.5); $('lbOut').onclick = () => viewZoomCentre(1 / 1.5); $('lbFit').onclick = viewReset;
+$('lbImg').addEventListener('load', viewApply);
+window.addEventListener('resize', () => { if ($('lb').open) viewApply(); });
+$('lbStage').addEventListener('wheel', e => { e.preventDefault(); viewZoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY); }, { passive:false });
+{
+  const ptrs = new Map(); let drag = null, pinchD = 0;
+  const st = $('lbStage');
+  st.addEventListener('pointerdown', e => {
+    st.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y); if (drag) drag.moved = true; }
+    else if (ptrs.size === 1) drag = { x0:e.clientX, y0:e.clientY, tx:view.tx, ty:view.ty, moved:false };
+  });
+  st.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinchD) viewZoom(d / pinchD, (a.x + b.x) / 2, (a.y + b.y) / 2); pinchD = d; return; }
+    if (!drag) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (Math.hypot(dx, dy) > 5) drag.moved = true;
+    if (view.s > 1 && drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; viewApply(); }
+  });
+  const up = e => {
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size) return;                      // a finger is still down (end of a pinch)
+    const d = drag; drag = null; pinchD = 0; if (!d) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.moved) {                             // a tap or click
+      const r = $('lbImg').getBoundingClientRect();
+      const onImage = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (view.s > 1) viewReset(); else if (onImage) viewZoom(2.5, e.clientX, e.clientY); else $('lb').close();
+    } else if (view.s === 1 && Math.abs(dx) > 60 && Math.abs(dy) < 60 && galleryImgs.length > 1) showImage(galleryIdx + (dx < 0 ? 1 : -1));   // swipe
+  };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+}
+document.addEventListener('keydown', e => {
+  if (!$('lb').open) return;
+  if (e.key === 'ArrowRight' && galleryImgs.length > 1) showImage(galleryIdx + 1);
+  else if (e.key === 'ArrowLeft' && galleryImgs.length > 1) showImage(galleryIdx - 1);
+  else if (e.key === '+' || e.key === '=') viewZoomCentre(1.5);
+  else if (e.key === '-' || e.key === '_') viewZoomCentre(1 / 1.5);
+  else if (e.key === '0') viewReset();
 });
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 $('filePick').onchange = async e => { const f = e.target.files[0]; if (f) { load(parseCSV(await f.text())); $('notice').hidden = true; } };
