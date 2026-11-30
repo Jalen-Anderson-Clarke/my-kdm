@@ -989,8 +989,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
     ['Includes', it._extras.join(', ')],
   ].filter(([, v]) => v);
   const tags = [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : []), ...it._category, ...it._genre];
-  const src = (/^https?:\/\//i.test(it.source_url) ? `<div class="srcline"><a href="${esc(it.source_url)}" target="_blank" rel="noopener">Source ↗</a></div>` : '')
-    + (isAdded(it.id) ? `<div class="srcline">Added in this browser · not in your CSV until you download it</div>` : '')
+  const src = (isAdded(it.id) ? `<div class="srcline">Added in this browser · not in your CSV until you download it</div>` : '')
     + (edits[it.id] ? `<div class="srcline">Edited in this browser · <button class="linkbtn" type="button" data-edit-act="revert">Revert to CSV</button></div>` : '');
 
   const contents = it._children.length ? `
@@ -1194,7 +1193,6 @@ const EDIT_FIELDS = [
   { k:'preorder', label:'Preorder', hint:'yes while the item is on preorder; blank when it has shipped' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
   { k:'image_url', label:'Image URLs', hint:'Leave blank to use the images named after this id. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
-  { k:'source_url', label:'Source URL', wide:true },
   { k:'description', label:'Description', area:true, wide:true },
 ];
 function formHTML(it) {   // it === null: a new listing
