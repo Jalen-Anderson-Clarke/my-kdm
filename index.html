@@ -58,6 +58,7 @@
   .hicons { align-items:center; }
   .linkbtn { background:none; border:0; padding:0; color:var(--accent-text); cursor:pointer; font-size:14px; }
   .linkbtn:hover { text-decoration:underline; }
+  .linkbtn.danger-link { color:var(--red); margin-left:auto; font-weight:600; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--page); color:var(--text); font:400 16px/1.5 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
   button, input, select { font:inherit; color:inherit; }
@@ -154,13 +155,13 @@
   /* ---------- detail dialog ---------- */
   dialog { background:var(--surface); color:var(--text); border:0; border-radius:0; width:min(1200px, 96vw); max-width:none; max-height:94vh; padding:0; box-shadow:0 24px 70px rgba(17,24,39,.4); overflow:auto; }
   dialog::backdrop { background:rgba(17,24,39,.65); backdrop-filter:blur(2px); }
-  #crDlg { width:min(440px, 92vw); padding:26px 26px 22px; }
-  #crDlg h2 { margin:0 0 8px; font-size:22px; color:var(--ink); }
-  #crDlg p { margin:0 0 6px; color:var(--text); line-height:1.5; }
-  #crDlg .crnote { font-size:13px; color:var(--muted, var(--text)); }
-  #crDlg label.crask { display:flex; align-items:center; gap:10px; margin:16px 0 20px; font-size:14px; cursor:pointer; }
-  #crDlg label.crask input { width:18px; height:18px; accent-color:var(--accent); margin:0; }
-  #crDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; }
+  #crDlg, #delDlg { width:min(440px, 92vw); padding:26px 26px 22px; }
+  #crDlg h2, #delDlg h2 { margin:0 0 8px; font-size:22px; color:var(--ink); }
+  #crDlg p, #delDlg p { margin:0 0 6px; color:var(--text); line-height:1.5; }
+  #crDlg .crnote, #delDlg .crnote { font-size:13px; color:var(--muted, var(--text)); }
+  #crDlg label.crask, #delDlg label.crask { display:flex; align-items:center; gap:10px; margin:16px 0 20px; font-size:14px; cursor:pointer; }
+  #crDlg label.crask input, #delDlg label.crask input { width:18px; height:18px; accent-color:var(--accent); margin:0; }
+  #crDlg .crbtns, #delDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; }
   .btn.danger { background:var(--red); border-color:var(--red); color:#fff; }
   .btn.danger:hover { background:var(--red); border-color:var(--red); color:#fff; }
   .dhead { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:30px 40px 0; }
@@ -362,13 +363,13 @@
     --sh3:0 19px 38px rgba(0,0,0,.6), 0 15px 12px rgba(0,0,0,.4);
   }
   ::selection { background:var(--accent-line); color:var(--ink); }
-  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .dhead h2, .sec h3, #crDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
+  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
   .lore { font-family:inherit; font-weight:400; font-style:normal; }
   .settings h1, .collection h1, .artists h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .dhead h2 { font-size:32px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .sec h3 { font-size:22px; color:var(--head); border-bottom:0; padding-bottom:14px; position:relative; }
   .sec h3::after { content:''; position:absolute; left:0; bottom:0; width:56px; height:3px; background:var(--accent); }
-  #crDlg h2 { color:var(--head); font-size:20px; }
+  #crDlg h2, #delDlg h2 { color:var(--head); font-size:20px; }
   .artists h1 { border-bottom:1px solid var(--line); }
   .count { font-size:19px; }
   .lore { font-size:17px; }
@@ -565,6 +566,15 @@
   <div class="crbtns">
     <button class="btn" type="button" id="crCancel" autofocus>Cancel</button>
     <button class="btn danger" type="button" id="crOk">Remove</button>
+  </div>
+</dialog>
+<dialog id="delDlg" aria-labelledby="delTitle">
+  <h2 id="delTitle">Delete this listing?</h2>
+  <p id="delText"></p>
+  <p class="crnote" id="delNote"></p>
+  <div class="crbtns" style="margin-top:20px">
+    <button class="btn" type="button" id="delCancel" autofocus>Cancel</button>
+    <button class="btn danger" type="button" id="delOk">Delete listing</button>
   </div>
 </dialog>
 <dialog id="dlg">
@@ -1164,17 +1174,24 @@ $('artistsView').addEventListener('click', e => {
 });
 
 // ---- Listing edits: kept in this browser, applied over the CSV. Download the CSV to make them permanent. ----
-let baseRows = [], edits = {}, added = [], editingId = null, discardAsk = false, deleteAsk = false;
+let baseRows = [], edits = {}, added = [], deleted = [], editingId = null, discardAsk = false;
 try { edits = JSON.parse(localStorage.getItem('kdmEdits') || '{}') || {}; } catch {}
 try { added = JSON.parse(localStorage.getItem('kdmAdded') || '[]') || []; if (!Array.isArray(added)) added = []; } catch {}
+try { deleted = JSON.parse(localStorage.getItem('kdmDeleted') || '[]') || []; if (!Array.isArray(deleted)) deleted = []; } catch {}
+const saveDeleted = () => { try { localStorage.setItem('kdmDeleted', JSON.stringify(deleted)); } catch {} };
 const saveAdded = () => { try { localStorage.setItem('kdmAdded', JSON.stringify(added)); } catch {} };
 const isAdded = id => added.some(r => rowKey(r) === id);
 const saveEdits = () => { try { localStorage.setItem('kdmEdits', JSON.stringify(edits)); } catch {} };
 const rowKey = r => String(r.id || '').trim() || slug(r.name || '');
-function effectiveRows() { return [...baseRows.map(r => edits[rowKey(r)] ? { ...r, ...edits[rowKey(r)] } : r), ...added]; }
+const unlinkIds = (c, ids) => String(c || '').split(';').map(x => x.trim()).filter(x => x && !ids.includes(x)).join('; ');
+function effectiveRows() {   // CSV rows + edits + added listings, minus deleted ones (and any set links pointing at them)
+  const all = [...baseRows.filter(r => !deleted.includes(rowKey(r))).map(r => edits[rowKey(r)] ? { ...r, ...edits[rowKey(r)] } : r), ...added];
+  return deleted.length ? all.map(r => r.contained_in ? { ...r, contained_in: unlinkIds(r.contained_in, deleted) } : r) : all;
+}
 const editCount = () => baseRows.filter(r => edits[rowKey(r)]).length;
-const countText = () => [editCount() && `${editCount()} listing${editCount() === 1 ? '' : 's'} edited`, added.length && `${added.length} listing${added.length === 1 ? '' : 's'} added`].filter(Boolean).join(' · ');
+const countText = () => [editCount() && `${editCount()} listing${editCount() === 1 ? '' : 's'} edited`, added.length && `${added.length} listing${added.length === 1 ? '' : 's'} added`, deleted.length && `${deleted.length} listing${deleted.length === 1 ? '' : 's'} deleted`].filter(Boolean).join(' · ');
 const editToolsOn = () => settings.editTools !== false;   // later: admin only
+const canDelete = () => editToolsOn();   // later: admin only (check this before showing the button and again in deleteListing)
 const EDIT_FIELDS = [
   { k:'name', label:'Name', wide:true },
   { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Miniature; Bust; Painter\'s Scale' },
@@ -1213,7 +1230,7 @@ function formHTML(it) {   // it === null: a new listing
       <button class="btn primary" type="button" data-edit-act="save">${it ? 'Save changes' : 'Add listing'}</button>
       <button class="btn" type="button" data-edit-act="cancel">Cancel</button>
       ${it && edits[it.id] ? '<button class="linkbtn" type="button" data-edit-act="revert">Revert to CSV values</button>' : ''}
-      ${it && isAdded(it.id) ? `<button class="linkbtn" type="button" data-edit-act="delete">${deleteAsk ? 'Click again to delete this listing' : 'Delete listing'}</button>` : ''}
+      ${it && canDelete() ? '<button class="linkbtn danger-link" type="button" data-edit-act="delete">Delete listing</button>' : ''}
     </div>
     <p class="editnote">${it ? 'Changes are saved in this browser.' : 'New listings are saved in this browser.'} Use Settings → Download updated CSV to put them in your spreadsheet.</p></form>`;
 }
@@ -1223,7 +1240,7 @@ function openEdit(id) {
   $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = formHTML(it); $('dlg').scrollTop = 0;
 }
 function openAdd() {
-  editingId = 'new'; currentDetail = null; detailStack = []; deleteAsk = false;
+  editingId = 'new'; currentDetail = null; detailStack = [];
   $('dTitle').textContent = 'Add listing'; $('dBack').hidden = true; $('dEdit').hidden = true;
   $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = formHTML(null);
   if (!$('dlg').open) $('dlg').showModal();
@@ -1258,16 +1275,35 @@ function saveEdit() {
   if (Object.keys(d).length) { if (!base.id) d.id = it.id; edits[it.id] = d; } else delete edits[it.id];
   saveEdits(); reopenAfterChange(it.id);
 }
-function deleteAdded(id) {
-  added = added.filter(r => rowKey(r) !== id);
-  const unlink = c => c.split(';').map(x => x.trim()).filter(x => x && x !== id).join('; ');
-  added.forEach(r => { if (r.contained_in) r.contained_in = unlink(r.contained_in); });
-  Object.values(edits).forEach(e => { if (typeof e.contained_in === 'string') e.contained_in = unlink(e.contained_in); });
-  saveAdded(); saveEdits(); deleteAsk = false; editingId = null; rebuild(); $('dlg').close();
+let pendingDelete = null;
+function askDelete(it) {
+  if (!canDelete()) return;
+  pendingDelete = it.id;
+  const kids = it._children.length, owned = ownedWhere(it, () => true);
+  $('delText').textContent = `“${it.name}” will be removed from the catalogue, and its row deleted from the CSV when you download it.`;
+  $('delNote').textContent = [
+    kids ? `It's a set with ${kids} ${kids === 1 ? 'item' : 'items'} inside. ${kids === 1 ? 'That item stays' : 'Those items stay'} as ${kids === 1 ? 'a separate listing' : 'separate listings'}; delete ${kids === 1 ? 'it' : 'them'} too if you don't want ${kids === 1 ? 'it' : 'them'}.` : '',
+    owned ? `You own ${owned} of it; those copies are kept in your collection but hidden while the listing is deleted.` : '',
+    'Until you download the CSV, Settings → Discard edits brings deleted listings back.'
+  ].filter(Boolean).join(' ');
+  $('delDlg').showModal();
 }
+function deleteListing(id) {
+  if (!canDelete()) return;
+  if (isAdded(id)) added = added.filter(r => rowKey(r) !== id);
+  else if (baseRows.some(r => rowKey(r) === id) && !deleted.includes(id)) deleted.push(id);
+  delete edits[id];
+  added.forEach(r => { if (r.contained_in) r.contained_in = unlinkIds(r.contained_in, [id]); });
+  Object.values(edits).forEach(e => { if (typeof e.contained_in === 'string') e.contained_in = unlinkIds(e.contained_in, [id]); });
+  saveAdded(); saveEdits(); saveDeleted(); editingId = null; currentDetail = null; detailStack = [];
+  rebuild(); $('dlg').close();
+}
+$('delCancel').onclick = () => { pendingDelete = null; $('delDlg').close(); };
+$('delDlg').addEventListener('close', () => { pendingDelete = null; });
+$('delOk').onclick = () => { const id = pendingDelete; pendingDelete = null; $('delDlg').close(); if (id) deleteListing(id); };
 function revertEdit(id) { delete edits[id]; saveEdits(); reopenAfterChange(id); }
 function reopenAfterChange(id) {
-  editingId = null; deleteAsk = false; rebuild();
+  editingId = null; rebuild();
   const n = items.find(i => i.id === id); if (n) openDetail(n._id, undefined, true);
 }
 $('addListing').onclick = openAdd;
@@ -1277,8 +1313,8 @@ $('dBody').addEventListener('click', e => {
   const b = e.target.closest('[data-edit-act]'); if (!b) return;
   const act = b.dataset.editAct, it = items.find(i => i._id === (editingId === 'new' ? null : (editingId ?? currentDetail)));
   if (act === 'save') saveEdit();
-  if (act === 'cancel') { if (editingId === 'new') { editingId = null; $('dlg').close(); } else if (it) { editingId = null; deleteAsk = false; openDetail(it._id, undefined, true); } }
-  if (act === 'delete' && it) { if (deleteAsk) deleteAdded(it.id); else { deleteAsk = true; openEdit(it._id); } }
+  if (act === 'cancel') { if (editingId === 'new') { editingId = null; $('dlg').close(); } else if (it) { editingId = null; openDetail(it._id, undefined, true); } }
+  if (act === 'delete' && it) askDelete(it);
   if (act === 'revert' && it) revertEdit(it.id);
 });
 $('dBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#eform input')) { e.preventDefault(); saveEdit(); } });
@@ -1343,7 +1379,7 @@ function renderSettings() {
         <button class="btn" type="button" data-set="export" ${baseRows.length ? '' : 'disabled'}>Download CSV</button>
       </div>
       ${countText() ? `<div class="srow">
-        <div class="stext"><b>Discard all edits</b><span>${discardAsk ? `This puts edited listings back to the CSV values and removes added listings (${countText()}).` : 'Puts every listing back to the values in the CSV and removes added listings.'}</span></div>
+        <div class="stext"><b>Discard all edits</b><span>${discardAsk ? `This puts edited listings back to the CSV values, removes added listings and brings back deleted ones (${countText()}).` : 'Puts every listing back to the values in the CSV, removes added listings and brings back deleted ones.'}</span></div>
         ${discardAsk ? '<button class="btn primary" type="button" data-set="discard-yes">Yes, discard</button><button class="btn" type="button" data-set="discard-no">Cancel</button>'
                      : '<button class="btn" type="button" data-set="discard">Discard edits</button>'}
       </div>` : ''}
@@ -1359,7 +1395,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'export') { downloadCSV(); return; }
   if (b.dataset.set === 'discard') discardAsk = true;
   if (b.dataset.set === 'discard-no') discardAsk = false;
-  if (b.dataset.set === 'discard-yes') { edits = {}; added = []; saveEdits(); saveAdded(); discardAsk = false; rebuild(); }
+  if (b.dataset.set === 'discard-yes') { edits = {}; added = []; deleted = []; saveEdits(); saveAdded(); saveDeleted(); discardAsk = false; rebuild(); }
   saveSettings(); applyTheme(); renderSettings();
 });
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!settings.theme) { applyTheme(); if (currentView() === 'settings') renderSettings(); } });
