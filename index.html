@@ -593,7 +593,8 @@ function prepare(rows) {
     const it = { ...r, _id: i };
     it.id = (r.id || '').trim() || slug(r.name);
     MULTI.forEach(k => it['_' + k] = (r[k] || '').split(';').map(s => s.trim()).filter(Boolean));
-    it._parents = (r.contained_in || '').split(';').map(s => s.trim()).filter(Boolean);
+    it._parents = (r.contained_in || '').split(';').map(s => s.trim()).filter(Boolean).filter(p => p.toLowerCase() !== it.id.toLowerCase());   // a set can't contain itself
+    it._setGroup = (r.set_group || '').trim();
     it._priceInfo = parsePrices(r.msrp);
     it._price = it._priceInfo.min;                 // lowest price: used for sorting, filtering and cards
     // image_url: "a.jpg; b.jpg", or tagged per material "Resin|a.jpg; Plastic|b.jpg" (untagged images show for every material)
@@ -631,7 +632,11 @@ function money(it, m, ed) {   // with a material / edition: that price; otherwis
 function valuesFor(it, key) {
   if (key === 'year') return it._year ? [it._year] : [];
   if (key === 'category' && it._isSet && !it._category.some(c => c.toLowerCase() === 'box set')) return ['Box Set', ...it._category];   // anything that holds other listings counts as a Box Set
-  if (key === 'included') return it._parentNames;
+  if (key === 'included') {   // a set with a set_group is filed under that group name, so related boxes share one selector
+    const out = new Set(it._parentItems.map(p => p._setGroup || p.name));
+    if (it._setGroup && !it._children.length) out.add(it._setGroup);   // a grouped box with no listed contents is reachable through its group
+    return [...out];
+  }
   if (key === 'run') return [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : [])];
   if (MULTI.includes(key)) return it['_' + key];
   return it[key] ? [it[key]] : [];
@@ -1044,6 +1049,7 @@ const EDIT_FIELDS = [
   { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Miniature; Bust; Painter\'s Scale' },
   { k:'genre', label:'Genre', hint:'The series or theme. Several allowed, separated by ;  e.g. Death High; Sci-Fi; Halloween; Seasonal' },
   { k:'contained_in', label:'Set', hint:'Id of the set it comes in; blank if none', list:'dlSets' },
+  { k:'set_group', label:'Set group', hint:'On a set only: a shared name for the Set filter, so related boxes share one selector (e.g. Expansions of Death Vol. 1)' },
   { k:'release_date', label:'Release date', hint:'YYYY-MM-DD (year or year-month also work)' },
   { k:'msrp', label:'MSRP', hint:'27.00, or per material/edition: Photoresin|32.00; Deathgrey|37.00' },
   { k:'currency', label:'Currency', hint:'e.g. USD' },
