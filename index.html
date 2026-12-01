@@ -122,6 +122,9 @@
   .sort { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:0; padding:0 12px; background:var(--surface); }
   .sort select { appearance:none; border:0; background:transparent; padding:11px 26px 11px 0; cursor:pointer; font-size:16px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right center; }
   .sort select:focus { outline:none; }
+  .kinds { display:flex; align-items:center; gap:22px; padding:0 6px; }
+  .kinds .opt { padding:0; gap:10px; }
+  .kinds .opt span { flex:none; }
   .sort:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
 
   /* ---------- cards ---------- */
@@ -850,6 +853,7 @@ let session = null;      // { access_token, refresh_token, expires_at, user:{id,
 try { session = JSON.parse(localStorage.getItem('kdmSession') || 'null'); } catch {}
 const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
 const isAdmin = () => !!(session && session.role === 'admin');
+const isStaff = () => !!(session && (session.role === 'admin' || session.role === 'support'));   // support can add and edit catalogue listings; only admins can delete them
 // Images live in a Cloudflare R2 bucket. A short name in image_url, like "estate-hero-male.webp", is looked up there.
 // A full https:// address, or a path starting with ./ or /, is used as written. Later: swap this for your custom domain.
 const IMAGE_BASE_URL = 'https://pub-bf29e54969b5480d9ad560dc37331202.r2.dev';
@@ -1447,8 +1451,9 @@ function effectiveRows() {   // CSV rows + edits + added listings, minus deleted
 }
 const editCount = () => baseRows.filter(r => edits[rowKey(r)]).length;
 const countText = () => [editCount() && `${editCount()} listing${editCount() === 1 ? '' : 's'} edited`, added.length && `${added.length} listing${added.length === 1 ? '' : 's'} added`, deleted.length && `${deleted.length} listing${deleted.length === 1 ? '' : 's'} deleted`].filter(Boolean).join(' · ');
-const editToolsOn = () => acctOn() ? isAdmin() : settings.editTools !== false;   // with accounts on, only admins edit
-const canDelete = () => editToolsOn();   // later: admin only (check this before showing the button and again in deleteListing)
+const editToolsOn = () => acctOn() ? isStaff() : settings.editTools !== false;   // with accounts on, admins and support edit
+const canDelete = () => acctOn() ? isAdmin() : editToolsOn();   // with accounts on, only admins delete (checked before showing the button and again in askDelete/deleteListing)
+const adminToolsOn = () => acctOn() ? isAdmin() : editToolsOn();   // for tabs that stay admin-only
 const EDIT_FIELDS = [
   { k:'name', label:'Name', wide:true },
   { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Miniature; Bust; Painter\'s Scale' },
@@ -1571,7 +1576,7 @@ function reopenAfterChange(id) {
 }
 $('addListing').onclick = openAdd;
 const marketOn = () => acctOn() && isAdmin() && settings.market !== false;   // the Market is admin-only while it is being finished, and admins can hide it in Settings
-const artistsOn = () => editToolsOn() && settings.artists !== false;   // the Artists tab is for admins only, and they can hide it in Settings
+const artistsOn = () => adminToolsOn() && settings.artists !== false;   // the Artists tab is for admins only, and they can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
   $('navMarket').hidden = !marketOn(); $('navArtists').hidden = !artistsOn();
@@ -1606,7 +1611,7 @@ let apiEtag = '', liveState = 'off';   // off | live | offline (couldn't reach t
 let editKey = ''; try { editKey = localStorage.getItem('kdmEditKey') || ''; } catch {}
 const liveOn = () => !!API_URL;
 const apiCsv = () => API_URL.replace(/\/+$/, '') + '/csv';
-const canPublish = () => liveOn() && (isAdmin() || (!acctOn() && !!editKey));
+const canPublish = () => liveOn() && (isStaff() || (!acctOn() && !!editKey));
 const pendingCount = () => editCount() + added.length + deleted.length;
 let toastTimer = 0, toastHide = 0;
 function hideToast() {
@@ -1646,7 +1651,7 @@ async function publish() {
     if (!apiEtag) throw new Error("this page isn't connected to the live catalogue. Reload it and try again");
     for (let attempt = 0; attempt < 2; attempt++) {
       const sent = effectiveRows().map(r => ({ ...r, id: rowKey(r) })), snapshot = JSON.stringify([edits, added, deleted]);
-      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + (isAdmin() ? await ensureToken() : editKey), 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag }, body: toCSV(sent, csvColumns()) });
+      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + (isStaff() ? await ensureToken() : editKey), 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag }, body: toCSV(sent, csvColumns()) });
       if (res.status === 412) { await pullLatest(); continue; }   // someone saved first: take their version, keep our changes on top, try again
       if (!res.ok) { let m = ''; try { m = (await res.json()).error; } catch {} throw new Error(m || ('server said ' + res.status)); }
       apiEtag = (await res.json()).etag || res.headers.get('ETag') || '';
@@ -1710,7 +1715,7 @@ function renderSettings() {
           <span>Adds an “Edit listing” button to every item and set. This will become admin-only later.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${editToolsOn()}" aria-labelledby="editLabel" data-set="editTools"></button>
       </div>`}
-      ${editToolsOn() ? `<div class="srow">
+      ${adminToolsOn() ? `<div class="srow">
         <div class="stext"><b id="artLabel">Show the Artists tab</b>
           <span>Only admins ever see this tab. Turn it off to hide it from the menu for now; the page itself is kept.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${artistsOn()}" aria-labelledby="artLabel" data-set="artists"></button>
@@ -1720,9 +1725,9 @@ function renderSettings() {
           <span>Only admins see the Market for now, while it is being finished. Turn it off to hide it from the menu; nothing is deleted.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${marketOn()}" aria-labelledby="mktLabel" data-set="market"></button>
       </div>` : ''}
-      ${liveOn() && (!acctOn() || isAdmin()) ? `<div class="srow">
+      ${liveOn() && (!acctOn() || isStaff()) ? `<div class="srow">
         <div class="stext"><b>Live catalogue</b>
-          <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${acctOn() ? 'You are signed in as an admin: saving a listing publishes it for everyone.' : canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
+          <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${acctOn() ? `You are signed in as ${isAdmin() ? 'an admin' : 'support'}: saving a listing publishes it for everyone.` : canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
           <div class="keyrow">
             ${acctOn() ? '' : editKey ? '<button class="btn" type="button" data-set="clearKey">Remove key</button>' : '<input type="password" id="editKeyIn" placeholder="Editor key" autocomplete="off" aria-label="Editor key"><button class="btn primary" type="button" data-set="saveKey">Save key</button>'}
             ${canPublish() && pendingCount() ? `<button class="btn" type="button" data-set="publish">Publish ${pendingCount()} unpublished ${pendingCount() === 1 ? 'change' : 'changes'}</button>` : ''}
@@ -1905,6 +1910,7 @@ function refreshViews() {
 
 // ---- Collection page ----
 let collTab = 'owned', collSort = 'name-asc', collStatus = '', collMsg = '';
+let collSets = true, collMinis = true;   // the Sets / Miniatures tick boxes on the collection page (both ticked = everything)
 function renderCollection() {
   updateFavUI();
   const owned = items.filter(it => ownedOf(it) > 0);
@@ -1915,7 +1921,9 @@ function renderCollection() {
   singles.forEach(it => linesOf(it).forEach(l => { byStatus[l.status] += l.count; }));
   const painted = byStatus.painted;
   const setsOwned = owned.filter(it => it._isSet).reduce((s, it) => s + ownedOf(it), 0);
-  const list = sorted(collTab === 'owned' ? owned : wish, collSort);
+  const source = collTab === 'owned' ? owned : wish;
+  const list = sorted(source, collSort).filter(it => it._isSet ? collSets : collMinis);
+  const kindHidden = source.length > 0 && !list.length && !(collSets && collMinis);   // empty only because of the Sets / Miniatures boxes
   // The owned tab shows one card per owned line: each material of an item, and each numbered First Run copy
   const cards = collTab === 'owned'
     ? list.flatMap(it => linesOf(it).map((line, idx) => ({ it, line, idx }))
@@ -1956,6 +1964,10 @@ function renderCollection() {
             .map(([v, l]) => `<option value="${v}" ${collSort === v ? 'selected' : ''}>Sort by: ${l}</option>`).join('')}
         </select>
       </label>
+      <div class="kinds" role="group" aria-label="Show">
+        <label class="opt"><input type="checkbox" data-kind="sets" ${collSets ? 'checked' : ''}><span>Sets</span></label>
+        <label class="opt"><input type="checkbox" data-kind="minis" ${collMinis ? 'checked' : ''}><span>Miniatures</span></label>
+      </div>
       ${collTab === 'owned' ? `<label class="sort">
         <select id="collStatus" aria-label="Filter by status">
           <option value="">All statuses</option>
@@ -1967,7 +1979,9 @@ function renderCollection() {
       <button class="btn" type="button" data-import>Import</button>
     </div>
     <div class="grid${viewMode === 'list' ? ' list' : ''}">
-      ${cards.length ? cards.map(r => cardHTML(r.it, r.line, r.idx)).join('') : `<div class="empty">${collTab === 'owned'
+      ${cards.length ? cards.map(r => cardHTML(r.it, r.line, r.idx)).join('') : `<div class="empty">${kindHidden
+        ? `Nothing to show. Tick ${collSets ? 'Miniatures' : collMinis ? 'Sets' : 'Sets or Miniatures'} above to see ${collTab === 'owned' ? 'your collection' : 'your wishlist'}.`
+        : collTab === 'owned'
         ? 'Nothing in your collection yet. Browse the releases and use the + button on a card, or open an item or box set.'
         : 'Your wishlist is empty. Tap the heart on any release to add it.'}</div>`}
     </div>
@@ -2000,6 +2014,7 @@ $('collectionView').addEventListener('click', e => {
 $('collectionView').addEventListener('change', e => {
   if (e.target.id === 'collSort') { collSort = e.target.value; renderCollection(); }
   if (e.target.id === 'collStatus') { collStatus = e.target.value; renderCollection(); }
+  if (e.target.dataset && e.target.dataset.kind) { if (e.target.dataset.kind === 'sets') collSets = e.target.checked; else collMinis = e.target.checked; renderCollection(); }
 });
 $('collectionView').addEventListener('keydown', e => handleCardKey(e));
 $('importFile').onchange = async e => { const f = e.target.files[0]; if (f) await importColl(f); e.target.value = ''; };
@@ -2436,7 +2451,7 @@ async function acctStart() {   // once the catalogue has loaded
   renderAcct();
   if (session) await linkAndSync();
   refreshOffers();
-  if (isAdmin() && liveState === 'live') publish();
+  if (isStaff() && liveState === 'live') publish();
 }
 async function refreshRole() {   // e.g. you were just made an admin: pick it up when you come back to the tab
   if (!session) return; const was = session.role;
