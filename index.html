@@ -331,13 +331,19 @@
 
   /* ---------- responsive ---------- */
   @media (max-width:1250px) { .grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-  @media (max-width:1100px) { .links { display:none; } }
+  @media (max-width:1100px) {
+    .hwrap { flex-wrap:wrap; row-gap:0; gap:12px 24px; }
+    .links { order:9; flex:0 0 calc(100% + 48px); gap:22px; margin:0 -24px -14px; padding:0 24px; border-top:1px solid var(--line); overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+    .links::-webkit-scrollbar { display:none; }
+    .links a { padding:11px 0; }
+  }
   @media (max-width:900px) {
     .shell { grid-template-columns:1fr; padding:20px 16px 50px; }
     aside { display:none; position:static; max-height:none; }
     aside.open { display:block; }
     .fbtn { display:flex; }
     .hwrap { padding:12px 16px; gap:14px; }
+    .links { flex-basis:calc(100% + 32px); margin:0 -16px -12px; padding:0 16px; gap:20px; }
   }
   @media (max-width:700px) {
     .grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
@@ -559,6 +565,116 @@
     .ptab { flex-direction:column; align-items:flex-start; gap:8px; padding:16px 14px; } .ptab .ico { width:30px; height:30px; } .ptab b { font-size:20px; }
     .pbody { padding:4px 16px 24px; } .prow { gap:14px; } .pth { width:76px; height:76px; } .pname { font-size:17px; } .pcount { font-size:22px; }
   }
+
+  /* ---------- market ---------- */
+  .market[hidden] { display:none; }
+  .mwrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+  .mhero { background:var(--accent); color:#fff; padding:48px 0; }
+  .mhead { display:flex; align-items:center; justify-content:space-between; gap:40px; }
+  .mhead h1 { margin:0; font:800 50px/1.05 var(--display); letter-spacing:-.02em; color:#fff; }
+  .mhead p { margin:14px 0 0; font-size:18px; line-height:1.5; max-width:540px; }
+  .mbtns { display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; }
+  .mbtn { display:inline-block; background:#fff; color:#0A0A0A; border:2px solid #fff; border-radius:3px; padding:11px 20px; font:700 13px var(--display); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; text-decoration:none; }
+  .mbtn:hover { background:#FFD400; border-color:#FFD400; color:#0A0A0A; }
+  .mbtn.ghost { background:none; color:#fff; }
+  .mbtn.ghost:hover { background:#fff; border-color:#fff; color:#0A0A0A; }
+  .mosaic { display:grid; grid-template-columns:repeat(3, 100px); gap:8px; flex:none; }
+  .mosaic button { width:100px; height:100px; padding:0; background:#fff; border:3px solid #fff; border-radius:3px; overflow:hidden; cursor:pointer; display:block; }
+  .mosaic img { width:100%; height:100%; object-fit:cover; display:block; }
+  .mtabs { display:flex; gap:30px; border-bottom:1px solid var(--line); margin:0 0 30px; overflow-x:auto; }
+  .mtab { background:none; border:0; border-bottom:3px solid transparent; padding:20px 0 16px; margin-bottom:-1px; font:700 13px var(--display); text-transform:uppercase; letter-spacing:.06em; color:var(--ink); cursor:pointer; display:flex; gap:8px; align-items:center; white-space:nowrap; }
+  .mtab.on { color:var(--accent-text); border-bottom-color:var(--accent); }
+  .mtab .cnt, .navdot { min-width:18px; height:18px; padding:0 5px; background:var(--accent); color:#fff; border-radius:99px; font:700 11px/18px var(--display); text-align:center; letter-spacing:0; }
+  .navdot { display:inline-block; margin-left:6px; vertical-align:top; }
+  .navdot:empty { display:none; }
+  .msec { margin:0 0 44px; }
+  .msec h2 { margin:0 0 20px; font:700 26px var(--display); color:var(--head); letter-spacing:-.01em; }
+  .mtraders { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:18px 20px; }
+  .mtr { display:flex; align-items:center; gap:14px; text-decoration:none; color:inherit; min-width:0; }
+  .mtr b { display:block; font:600 15px var(--display); color:var(--head); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mtr:hover b { color:var(--accent-text); }
+  .mtr small { color:var(--muted); font-size:13px; }
+  .mtr span:last-child { min-width:0; }
+  .mav { position:relative; overflow:hidden; border-radius:50%; background:#0A0A0A; color:#fff; display:inline-grid; place-items:center; font:800 14px var(--display); flex:none; width:30px; height:30px; }
+  .mav.lg { width:64px; height:64px; font-size:24px; }
+  .mav img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#0A0A0A; }
+  .mfilters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:22px; }
+  .mfilters input[type=search] { flex:1; min-width:200px; max-width:360px; padding:10px 14px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
+  .mfilters .spacer { flex:1; }
+  .mgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(256px, 1fr)); gap:22px; }
+  @media (max-width:640px) { .mgrid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; } .mgrid .mcard .mname { font-size:14px; } }
+  .mcard { background:var(--surface); border:1px solid var(--line); border-radius:3px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .mcard:hover { border-color:var(--accent); }
+  .mtop { display:flex; align-items:center; gap:10px; }
+  .mby { min-width:0; line-height:1.2; }
+  .mby small { display:block; color:var(--muted); font-size:12px; }
+  .mby b { display:block; font:600 14px var(--display); color:var(--head); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mago { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .mimg { display:block; width:100%; aspect-ratio:1; background:#fff; border:0; padding:0; border-radius:3px; overflow:hidden; cursor:pointer; color:#525252; font-size:13px; }
+  .mimg img { width:100%; height:100%; object-fit:cover; display:block; }
+  .mname { margin:0; font:700 17px/1.25 var(--display); color:var(--head); overflow-wrap:anywhere; }
+  .mtags { display:flex; flex-wrap:wrap; gap:6px; }
+  .mtag { background:var(--accent-tint); padding:3px 9px; border-radius:2px; font-size:13px; font-weight:600; color:var(--ink); }
+  .mwant small, .lbox small { display:block; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+  .mwant p { margin:3px 0 0; font-size:14px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .mact { margin-top:auto; display:flex; gap:8px; }
+  .mact .btn { flex:1; text-align:center; justify-content:center; }
+  .mlist { border:1px solid var(--line); background:var(--surface); border-radius:3px; }
+  .mrow { display:flex; gap:18px; padding:18px; border-top:1px solid var(--line); align-items:flex-start; }
+  .mrow:first-child { border-top:0; }
+  .mthumb { width:88px; height:88px; flex:none; background:#fff; border-radius:3px; overflow:hidden; display:grid; place-items:center; font-size:12px; color:#525252; }
+  .mthumb img { width:100%; height:100%; object-fit:cover; }
+  .mmain { flex:1; min-width:0; }
+  .mmain h3 { margin:0 0 6px; font:700 18px/1.25 var(--display); color:var(--head); overflow-wrap:anywhere; }
+  .mline { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .mstate { font:700 11px var(--display); text-transform:uppercase; letter-spacing:.06em; padding:3px 8px; border-radius:2px; background:var(--soft); color:var(--muted); }
+  .mstate.open { background:#0A0A0A; color:#fff; }
+  .mstate.pending { background:#FFD400; color:#0A0A0A; }
+  .mstate.accepted { background:#2BB673; color:#fff; }
+  .mquote { margin:10px 0 0; padding:10px 12px; background:var(--soft); border-radius:3px; font-size:14px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .mcallout { margin-top:10px; padding:10px 12px; border-left:4px solid #2BB673; background:var(--soft); font-size:14px; line-height:1.45; }
+  .mactions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .mtools { display:flex; align-items:center; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+  .mtools h2 { margin:0; font:700 22px var(--display); color:var(--head); }
+  .mtools .spacer { flex:1; }
+  .mgroup { margin-bottom:34px; }
+  .mgroup h2 { margin:0 0 14px; font:700 22px var(--display); color:var(--head); }
+  .msteps { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:28px; }
+  .mstep .si { width:52px; height:52px; border-radius:3px; display:grid; place-items:center; margin-bottom:14px; }
+  .mstep .si svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .mstep .c1 { background:var(--accent); color:#fff; } .mstep .c2 { background:#0A0A0A; color:#fff; } .mstep .c3 { background:#FFD400; color:#0A0A0A; } .mstep .c4 { background:#fff; color:#0A0A0A; border:1px solid var(--line); }
+  .mstep h3 { margin:0 0 6px; font:700 19px var(--display); color:var(--head); }
+  .mstep p { margin:0; color:var(--muted); font-size:15px; line-height:1.5; }
+  .market .mfoot { padding-bottom:70px; }
+  #listDlg { width:min(560px, 94vw); padding:26px; }
+  #listDlg h2 { margin:0 0 14px; font-size:22px; color:var(--head); }
+  #listDlg .fld { margin-bottom:14px; }
+  .fld select { width:100%; padding:9px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
+  #listDlg .crbtns, #lstDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
+  #lstDlg { width:min(900px, 95vw); padding:0; }
+  .ldlg { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); }
+  .lpic { background:#fff; display:grid; place-items:center; min-height:300px; color:#525252; }
+  .lpic img { width:100%; height:100%; object-fit:contain; max-height:72vh; }
+  .linfo { padding:28px 26px; display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .linfo h2 { margin:0; font:800 26px/1.15 var(--display); color:var(--head); overflow-wrap:anywhere; padding-right:34px; }
+  .lby { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); }
+  .lby a { color:var(--head); font-weight:600; text-decoration:none; }
+  .lby a:hover { color:var(--accent-text); }
+  .lbox p { margin:3px 0 0; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .lclose { position:absolute; top:10px; right:10px; z-index:2; }
+  .ofbox { border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:12px; }
+  .ofbox h3 { margin:0; font:700 17px var(--display); color:var(--head); }
+  .ofbox textarea { width:100%; min-height:84px; resize:vertical; padding:9px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
+  .ofpick { display:flex; gap:8px; }
+  .ofpick select { flex:1; min-width:0; padding:9px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
+  .ofchips { display:flex; flex-wrap:wrap; gap:6px; }
+  .ofchip { display:inline-flex; align-items:center; gap:6px; background:var(--accent-tint); color:var(--ink); padding:4px 6px 4px 10px; border-radius:2px; font-size:13px; font-weight:600; }
+  .ofchip button { background:none; border:0; cursor:pointer; color:inherit; font-size:16px; line-height:1; padding:0 4px; }
+  @media (max-width:760px) {
+    .mhero { padding:34px 0; } .mhead h1 { font-size:36px; } .mosaic { display:none; }
+    .ldlg { grid-template-columns:1fr; } .lpic { min-height:220px; }
+    .mrow { flex-direction:column; } .mthumb { width:72px; height:72px; }
+  }
 </style>
 </head>
 <body>
@@ -567,7 +683,7 @@
   <div class="hwrap">
     <a class="logo" href="#/"><span>Archive of Death</span></a>
     <nav class="links">
-      <a data-route="home" class="on" href="#/">Home</a><a data-route="artists" href="#/artists">Artists</a><a data-route="collection" href="#/collection">Collection</a><a href="#">About</a>
+      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="artists" id="navArtists" href="#/artists" hidden>Artists</a><a href="#">About</a>
     </nav>
     <label class="search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -637,6 +753,7 @@
 </div>
 
 <section class="artists" id="artistsView" hidden></section>
+<section class="market" id="marketView" hidden></section>
 <section class="collection" id="collectionView" hidden></section>
 <section class="settings" id="settingsView" hidden></section>
 <section class="profile" id="profileView" hidden></section>
@@ -700,6 +817,8 @@
     <button class="btn danger" type="button" id="delOk">Delete listing</button>
   </div>
 </dialog>
+<dialog id="listDlg" aria-labelledby="listTitle"><h2 id="listTitle">List an item</h2><div id="listBody"></div></dialog>
+<dialog id="lstDlg" aria-labelledby="lstTitle"><div id="lstBody"></div></dialog>
 <dialog id="dlg">
   <div class="dhead">
     <div class="dtitlewrap">
@@ -725,6 +844,7 @@ const API_URL = 'https://kdm-api.archive-of-death.workers.dev';
 // SUPABASE_KEY is the project's public "anon / publishable" key. It is safe to put in a web page; your data is protected by the database rules.
 const SUPABASE_URL = 'https://fozsnrakjjjujildkfuy.supabase.co';   // e.g. 'https://abcdefgh.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_WpM1NlmEzahXxHlksNPEKw_SKT2i6Zw';
+var mkt = { state:'idle', list:[], mine:[], offers:[], at:0, uid:'', msg:'' };   // Market data (see the Market section further down)
 var acctReady = false;   // becomes true once the account code below has loaded (saveColl can run before that)
 let session = null;      // { access_token, refresh_token, expires_at, user:{id,email}, role, name }
 try { session = JSON.parse(localStorage.getItem('kdmSession') || 'null'); } catch {}
@@ -1253,6 +1373,7 @@ function rebuild() {
   items = prepare(effectiveRows()); migrateColl(); buildSidebar(); render(); renderArtists();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') renderProfile();
+  if (currentView() === 'market') { renderMarket(); mktOpenFromHash(); }
 }
 function migrateColl() {   // once items are known: give older unlabelled lines their item's material, merge duplicates
   items.forEach(it => {
@@ -1449,7 +1570,13 @@ function reopenAfterChange(id) {
   const n = items.find(i => i.id === id); if (n) openDetail(n._id, undefined, true);
 }
 $('addListing').onclick = openAdd;
-const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); };
+const artistsOn = () => editToolsOn() && settings.artists !== false;   // the Artists tab is for admins only, and they can hide it in Settings
+const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
+function syncNav() {
+  $('navMarket').hidden = !acctOn(); $('navArtists').hidden = !artistsOn();
+  const n = pendingIn(); $('navDot').textContent = n ? String(n) : '';
+}
+const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
 $('dEdit').onclick = () => { if (currentDetail !== null) openEdit(currentDetail); };
 $('dBody').addEventListener('click', e => {
   const b = e.target.closest('[data-edit-act]'); if (!b) return;
@@ -1582,6 +1709,11 @@ function renderSettings() {
           <span>Adds an “Edit listing” button to every item and set. This will become admin-only later.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${editToolsOn()}" aria-labelledby="editLabel" data-set="editTools"></button>
       </div>`}
+      ${editToolsOn() ? `<div class="srow">
+        <div class="stext"><b id="artLabel">Show the Artists tab</b>
+          <span>Only admins ever see this tab. Turn it off to hide it from the menu for now; the page itself is kept.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${artistsOn()}" aria-labelledby="artLabel" data-set="artists"></button>
+      </div>` : ''}
       ${liveOn() && (!acctOn() || isAdmin()) ? `<div class="srow">
         <div class="stext"><b>Live catalogue</b>
           <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${acctOn() ? 'You are signed in as an admin: saving a listing publishes it for everyone.' : canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
@@ -1610,6 +1742,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'theme-reset') delete settings.theme;
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
+  if (b.dataset.set === 'artists') { settings.artists = settings.artists === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
   if (b.dataset.set === 'signin') { openAuth(); return; }
   if (b.dataset.set === 'signout') { acctSignOut(false); return; }
@@ -1636,18 +1769,25 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/artists') ? 'artists' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
+  return h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
+let prevView = '';
 function route() {
   const v = currentView();
+  if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
+  if (v === 'market' && !acctOn()) { location.replace('#/'); return; }
+  if (v !== 'market') { $('listDlg').close(); $('lstDlg').close(); }
   $('catalogue').hidden = v !== 'home';
+  $('marketView').hidden = v !== 'market';
   $('artistsView').hidden = v !== 'artists';
   $('collectionView').hidden = v !== 'collection';
   $('settingsView').hidden = v !== 'settings';
   $('profileView').hidden = v !== 'profile';
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === v));
-  window.scrollTo(0, 0); syncEditUI();
+  if (!(v === 'market' && prevView === 'market')) window.scrollTo(0, 0);   // opening a listing on top of the Market should not jump the page
+  prevView = v; syncEditUI();
   if (v === 'home') render();
+  if (v === 'market') openMarket();
   if (v === 'collection') renderCollection();
   if (v === 'settings') renderSettings();
   if (v === 'profile') openProfile();
@@ -2155,10 +2295,12 @@ function renderAcct() {
   const b = $('acctBtn');
   b.hidden = !acctOn();
   if (acctOn()) b.innerHTML = session ? `<span class="av">${esc((session.name || session.user.email || '?').trim().charAt(0).toUpperCase())}${avatarImg(session.avatar)}</span><span class="nm">${esc(session.name || 'Account')}</span>` : 'Sign in';
+  if (!session && (mkt.mine.length || mkt.offers.length)) { mkt.mine = []; mkt.offers = []; }   // someone else may sign in next
   syncEditUI();
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') openProfile();
+  if (currentView() === 'market') { renderMarket(); if (session) loadMarket(false); }
 }
 const syncInfo = { state:'idle', at:0, msg:'' };
 function setSync(state, msg) { syncInfo.state = state; syncInfo.msg = msg || ''; if (state === 'ok') syncInfo.at = Date.now(); if (currentView() === 'settings') renderSettings(); }
@@ -2286,6 +2428,7 @@ async function acctStart() {   // once the catalogue has loaded
   } catch (e) { toast('Sign-in failed: ' + (e.message || e), 'err'); }
   renderAcct();
   if (session) await linkAndSync();
+  refreshOffers();
   if (isAdmin() && liveState === 'live') publish();
 }
 async function refreshRole() {   // e.g. you were just made an admin: pick it up when you come back to the tab
@@ -2345,7 +2488,7 @@ const badgeHTML = ({ b, r }) => `<button type="button" class="bdg" aria-label="$
 function openProfile() {   // called by the router
   if (!acctOn()) { location.hash = '#/'; return; }
   const id = profIdFromHash();
-  if (prof.id === id && prof.state !== 'idle' && prof.state !== 'err') return renderProfile();
+  if (prof.id === id && prof.state !== 'idle' && prof.state !== 'err') { loadProfTrades(id); return renderProfile(); }
   profTab = 'owned'; profLimit = 30;
   loadPublicProfile(id);
 }
@@ -2359,6 +2502,7 @@ async function loadPublicProfile(id) {
     const d = await r.json();
     if (prof.id !== id) return;
     prof = { id, state: d && d.id ? 'ok' : 'missing', data:d, msg:'' };
+    if (prof.state === 'ok') loadProfTrades(id);
   } catch (e) { if (prof.id !== id) return; prof = { id, state:'err', data:null, msg:e.message || String(e) }; }
   if (currentView() === 'profile') renderProfile();
 }
@@ -2404,7 +2548,8 @@ function renderProfile() {
   const since = d.joined ? new Date(d.joined).toLocaleDateString('en-US', { month:'long', year:'numeric' }) : '';
   const staff = d.role && d.role !== 'user';
   const badges = owned ? earnedBadges(owned, pieces) : [];   // badges come from the collection, so they appear only when it is public (or it's your own page)
-  const tab = ['owned', 'wish'].includes(profTab) ? profTab : 'owned';
+  const tab = ['owned', 'wish', 'trades'].includes(profTab) ? profTab : 'owned';
+  const tradeList = profTrades.id === d.id && profTrades.list ? profTrades.list.map(l => ({ l, it: mktItem(l.item) })).filter(x => x.it) : null;
   const tabInfo = (key, ico, label, list, count, priv) => `<button type="button" class="ptab${tab === key ? ' on' : ''}" data-ptab="${key}" aria-pressed="${tab === key}">${ico}
       <span><b>${priv ? 'Private' : count}</b><small>${label}</small></span></button>`;
   let body;
@@ -2419,6 +2564,10 @@ function renderProfile() {
         ${list.length ? list.slice(0, profLimit).map(it => profRow(it, owned[it.id].lines, false)).join('') + (list.length > profLimit ? `<div class="pmore"><button class="btn" type="button" data-pmore>Show more (${list.length - profLimit} left)</button></div>` : '')
           : `<div class="pempty">${PICO.box}<b>Nothing here yet</b>${mine ? 'Add items from the catalogue and they will show up here.' : `${esc(name)} has not added anything yet.`}</div>`}`;
     }
+  } else if (tab === 'trades') {
+    body = (mine ? '<div class="ptool"><span class="spacer"></span><a class="btn" href="#/market">Go to the Market</a></div>' : '')
+      + (!tradeList ? '<div class="pempty">Loading…</div>' : tradeList.length ? tradeList.map(x => tradeRow(x.l, x.it)).join('')
+        : `<div class="pempty">${PICO.swap}<b>No open trades</b>${mine ? 'List something from your collection on the Market.' : `${esc(name)} has nothing listed right now.`}</div>`);
   } else {
     if (!wish) body = lock('their wishlist');
     else {
@@ -2444,7 +2593,7 @@ function renderProfile() {
       <div class="ptabs" role="group" aria-label="Profile sections">
         ${tabInfo('owned', PICO.box, 'Collection' + (owned ? ' items' : ''), ownedItems, pieces, !owned)}
         ${tabInfo('wish', PICO.heart, 'Wishlist', wishItems, wishItems.length, !wish)}
-        <button type="button" class="ptab" disabled title="Trading is coming later">${PICO.swap}<span><b>Soon</b><small>Trades</small></span></button>
+        ${tabInfo('trades', PICO.swap, 'Trades', null, tradeList ? tradeList.length : '…', false)}
       </div>
       <div class="pbody">${body}</div>
     </div></div>`;
@@ -2453,6 +2602,7 @@ $('profileView').addEventListener('click', e => {
   const t = e.target.closest('[data-ptab]'); if (t) { profTab = t.dataset.ptab; profLimit = 30; return renderProfile(); }
   if (e.target.closest('[data-pmore]')) { profLimit += 30; return renderProfile(); }
   const row = e.target.closest('[data-pitem]'); if (row) return openDetail(+row.dataset.pitem);
+  const tr = e.target.closest('[data-plist]'); if (tr) { location.hash = '#/market/' + tr.dataset.plist; return; }
   if (e.target.closest('[data-pcopy]')) {
     const url = location.origin + location.pathname + '#/u/' + prof.id;
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Profile link copied.', 'ok'), () => toast(url, 'ok'));
@@ -2496,6 +2646,359 @@ $('settingsView').addEventListener('input', e => {
   if (e.target.id === 'profName') profDraft.name = e.target.value;
   if (e.target.id === 'profBio') profDraft.bio = e.target.value;
 });
+
+// ---- Market: #/market (trade listings and offers) ----
+// Listings and offers live in the database. Reading the market works without signing in; listing and offering need an account.
+// The site only connects people: swaps, payment and shipping are agreed between the two collectors themselves.
+let mktUI = { tab:'browse', q:'', cat:'', mat:'', sort:'new', limit:24 };
+let ofItems = [], lstId = '', listEditId = null;
+const mktOn = () => acctOn();
+const itemIndex = () => { if (itemIndex.src !== items) { itemIndex.src = items; itemIndex.m = new Map(items.map(i => [i.id, i])); } return itemIndex.m; };
+const mktItem = id => itemIndex().get(id);
+const timeAgo = iso => {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000; if (!(s >= 0)) return '';
+  if (s < 90) return 'just now'; const m = s / 60; if (m < 60) return Math.round(m) + 'm ago';
+  const h = m / 60; if (h < 24) return Math.round(h) + 'h ago'; const d = h / 24; if (d < 30) return Math.round(d) + 'd ago';
+  return new Date(iso).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+};
+const avatarSpan = (url, name, cls) => `<span class="mav ${cls || ''}">${esc((name || '?').trim().charAt(0).toUpperCase())}${avatarImg(url)}</span>`;
+const lstTags = (l, it) => {
+  const t = [];
+  if (l.num != null) t.push('No. ' + l.num);
+  if (l.edition === 'encore') t.push('Encore'); else if (l.edition === 'firstrun') t.push('First Run');
+  if (it && it._material.length > 1 && l.material) t.push(l.material);
+  const st = (STATUSES.find(x => x[0] === l.status) || [])[1]; if (st) t.push(st);
+  return t;
+};
+const tagsHTML = tags => tags.length ? `<div class="mtags">${tags.map(t => `<span class="mtag">${esc(t)}</span>`).join('')}</div>` : '';
+const normMine = r => ({ id:r.id, user:r.user_id, item:r.item_id, material:r.material, edition:r.edition, status:r.status, num:r.num, wants:r.wants, note:r.note, created:r.created_at, state:r.state, name:session ? session.name : '', avatar:session ? session.avatar : '' });
+const findListing = id => mkt.mine.find(l => l.id === id) || mkt.list.find(l => l.id === id);
+const isOwnL = l => !!session && l.user === session.user.id;
+const myPendingOffer = l => mkt.offers.find(o => o.dir === 'sent' && o.listing === l.id && o.status === 'pending');
+const pendingFor = l => mkt.offers.filter(o => o.dir === 'received' && o.listing === l.id && o.status === 'pending').length;
+const thumbHTML = (it, cls) => thumbOf(it) ? `<img loading="lazy" src="${esc(thumbOf(it))}" alt="">` : 'No image';
+
+async function sbRpc(name, args) {
+  const tok = session ? await ensureToken().catch(() => null) : null;
+  const r = await fetch(restUrl('rpc/' + name), { method:'POST', headers: sbHeaders(tok), body: JSON.stringify(args || {}) });
+  if (!r.ok) throw await httpErr(r);
+  return r.json();
+}
+async function sbTable(method, path, body) {
+  const tok = await ensureToken();
+  const r = await fetch(restUrl(path), { method, headers: { ...sbHeaders(tok), 'Prefer':'return=representation' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw await httpErr(r);
+  const t = await r.text(), out = t ? JSON.parse(t) : null;
+  if (method === 'PATCH' && Array.isArray(out) && !out.length) throw new Error('that did not go through (it may have changed already)');
+  return out;
+}
+async function loadMarket(force) {
+  if (!mktOn()) return;
+  const uid = session ? session.user.id : '';
+  if (!force && mkt.state === 'ok' && mkt.uid === uid && Date.now() - mkt.at < 20000) return;
+  if (mkt.state !== 'ok' || mkt.uid !== uid) { mkt = { ...mkt, state:'loading', uid }; renderMarket(); }
+  try {
+    const [list, mine, offers] = await Promise.all([
+      sbRpc('market_listings'),
+      session ? sbTable('GET', 'listings?user_id=eq.' + session.user.id + '&select=*&order=created_at.desc') : [],
+      session ? sbRpc('my_offers') : []]);
+    mkt = { state:'ok', list:list || [], mine:(mine || []).map(normMine), offers:offers || [], at:Date.now(), uid, msg:'' };
+  } catch (e) { mkt = { ...mkt, state: mkt.list.length ? 'ok' : 'err', msg:e.message || String(e) }; }
+  renderMarket(); syncNav(); mktOpenFromHash();
+}
+async function refreshOffers() {   // keeps the little count next to "Market" fresh
+  if (!session || !mktOn()) return;
+  try { mkt.offers = await sbRpc('my_offers'); syncNav(); if (currentView() === 'market') renderMarket(); } catch {}
+}
+function openMarket() {
+  if (!mktOn()) { location.hash = '#/'; return; }
+  renderMarket(); loadMarket(false);
+  mktOpenFromHash();
+}
+function mktOpenFromHash() {
+  if (currentView() !== 'market') return;
+  const id = decodeURIComponent((location.hash.match(/^#\/market\/([^/?#]+)/) || [])[1] || '');
+  if (!id) { if ($('lstDlg').open) $('lstDlg').close(); return; }
+  if (mkt.state === 'loading' || mkt.state === 'idle' || !items.length) return;
+  const l = findListing(id);
+  if (!l || !mktItem(l.item)) { toast('That listing is no longer available.', 'err'); location.replace('#/market'); return; }
+  if (!$('lstDlg').open || lstId !== id) { ofItems = []; renderListingDialog(l); }
+}
+
+// ---- the page ----
+function renderMarket() {
+  const root = $('marketView'); if (!root || currentView() !== 'market') return;
+  const ae = document.activeElement, keep = ae && ae.id && root.contains(ae) ? { id:ae.id, a:ae.selectionStart, b:ae.selectionEnd } : null;
+  const signed = !!session;
+  if (!['browse', 'mine', 'offers'].includes(mktUI.tab) || (!signed && mktUI.tab !== 'browse')) mktUI.tab = 'browse';
+  const all = mkt.list.map(l => ({ l, it: mktItem(l.item) })).filter(x => x.it);
+  const tiles = all.filter(x => thumbOf(x.it)).slice(0, 6);
+  const openMine = mkt.mine.filter(l => l.state === 'open').length, pend = pendingIn();
+  const tab = (k, label, n, hot) => `<button type="button" class="mtab${mktUI.tab === k ? ' on' : ''}" data-mtab="${k}">${label}${n ? `<span class="cnt"${hot ? '' : ' style="background:var(--muted)"'}>${n}</span>` : ''}</button>`;
+  let body;
+  if (mkt.state === 'loading' || mkt.state === 'idle') body = '<div style="padding:40px 0;color:var(--muted)">Loading the market…</div>';
+  else if (mkt.state === 'err') {
+    const upgrade = /function|relation|schema cache|listings|offers/i.test(mkt.msg);
+    body = `<div class="pempty">${PICO.lock}<b>${upgrade ? 'The Market is not set up in the database yet' : 'Could not load the Market'}</b>${upgrade ? 'Run <code>migrate-market.sql</code> in Supabase, then reload.' : esc(mkt.msg)}<div style="margin-top:16px"><button class="btn" type="button" data-mretry>Try again</button></div></div>`;
+  } else body = mktUI.tab === 'mine' ? mineHTML() : mktUI.tab === 'offers' ? offersHTML() : browseHTML(all);
+  root.innerHTML = `
+    <div class="mhero"><div class="mwrap mhead">
+      <div><h1>Market</h1><p>Trade with other collectors. List a spare, make an offer on someone else’s, and settle the swap between you.</p>
+        <div class="mbtns"><button class="mbtn" type="button" data-mnew>List an item</button><button class="mbtn ghost" type="button" data-mhow>How it works</button></div></div>
+      ${tiles.length ? `<div class="mosaic">${tiles.map(x => `<button type="button" data-mopen="${esc(x.l.id)}" aria-label="${esc(x.it.name)}"><img src="${esc(thumbOf(x.it))}" alt=""></button>`).join('')}</div>` : ''}
+    </div></div>
+    <div class="mwrap" style="padding-top:6px">
+      <div class="mtabs" role="group" aria-label="Market sections">${tab('browse', 'Browse', all.length ? all.length : 0, false)}${signed ? tab('mine', 'My listings', openMine, false) + tab('offers', 'Offers', pend, true) : ''}</div>
+      ${body}
+      <div class="msec mfoot" id="mHow"><h2>How trading works</h2><div class="msteps">
+        <div class="mstep"><div class="si c1"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>Own it</h3><p>Add what you have to your collection. Only items you own can be listed.</p></div>
+        <div class="mstep"><div class="si c2"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div><h3>List it</h3><p>Pick a copy, say what you would like in return, and it appears on the Market.</p></div>
+        <div class="mstep"><div class="si c3"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></div><h3>Get offers</h3><p>Other collectors send a message, and can offer items from their own collection.</p></div>
+        <div class="mstep"><div class="si c4"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/></svg></div><h3>Agree the swap</h3><p>Accept an offer, then arrange shipping and payment together. The site does not handle either.</p></div>
+      </div></div>
+    </div>`;
+  if (keep && $(keep.id)) { const el = $(keep.id); el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch {} }
+}
+function tradersHTML(all) {
+  const by = new Map();
+  all.forEach(x => { const e = by.get(x.l.user) || { n:0, name:x.l.name, avatar:x.l.avatar }; e.n++; by.set(x.l.user, e); });
+  const top = [...by.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 10);
+  return `<div class="msec"><h2>Active traders</h2><div class="mtraders">${top.map(([uid, e]) => `<a class="mtr" href="#/u/${esc(uid)}">${avatarSpan(e.avatar, e.name, 'lg')}<span><b>${esc(e.name || 'Collector')}</b><small>${e.n} open ${e.n === 1 ? 'listing' : 'listings'}</small></span></a>`).join('')}</div></div>`;
+}
+function mktCardHTML(x) {
+  const { l, it } = x, own = isOwnL(l);
+  return `<article class="mcard">
+    <div class="mtop">${avatarSpan(l.avatar, l.name)}<span class="mby"><small>Listed by</small><b>${esc(l.name || 'Collector')}</b></span><span class="mago">${esc(timeAgo(l.created))}</span></div>
+    <button type="button" class="mimg" data-mopen="${esc(l.id)}" aria-label="${esc(it.name)}">${thumbHTML(it)}</button>
+    <h3 class="mname">${esc(it.name)}</h3>${tagsHTML(lstTags(l, it))}
+    <div class="mwant"><small>Looking for</small><p>${l.wants ? esc(l.wants) : 'Open to offers'}</p></div>
+    <div class="mact">${own ? `<button class="btn" type="button" data-mopen="${esc(l.id)}">Your listing</button>` : `<button class="btn primary" type="button" data-mopen="${esc(l.id)}">Make offer</button>`}</div>
+  </article>`;
+}
+function browseHTML(all) {
+  const q = mktUI.q.trim().toLowerCase();
+  let rows = all.filter(x => (!q || x.it.name.toLowerCase().includes(q) || (x.l.name || '').toLowerCase().includes(q)) && (!mktUI.cat || x.it._category.includes(mktUI.cat)) && (!mktUI.mat || x.l.material === mktUI.mat));
+  if (mktUI.sort === 'old') rows = rows.slice().reverse(); else if (mktUI.sort === 'name') rows = rows.slice().sort((a, b) => a.it.name.localeCompare(b.it.name));
+  const cats = [...new Set(all.flatMap(x => x.it._category))].sort(), mats = [...new Set(all.map(x => x.l.material).filter(Boolean))].sort();
+  const filtered = !!(q || mktUI.cat || mktUI.mat);
+  const opt = (v, cur, label) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const shown = rows.slice(0, mktUI.limit);
+  return `${!filtered && all.length ? tradersHTML(all) : ''}
+    <div class="msec"><h2>${filtered ? 'Results' : 'Latest listings'}</h2>
+    <div class="mfilters">
+      <input id="mqSearch" type="search" placeholder="Search items or collectors…" value="${esc(mktUI.q)}" aria-label="Search the market">
+      <label class="sort"><select id="mqCat" aria-label="Category"><option value="">Category: All</option>${cats.map(c => opt(c, mktUI.cat, 'Category: ' + c)).join('')}</select></label>
+      <label class="sort"><select id="mqMat" aria-label="Material"><option value="">Material: All</option>${mats.map(c => opt(c, mktUI.mat, 'Material: ' + c)).join('')}</select></label>
+      <span class="spacer"></span>
+      <label class="sort"><select id="mqSort" aria-label="Sort by">${opt('new', mktUI.sort, 'Sort by: Recently listed')}${opt('old', mktUI.sort, 'Sort by: Oldest')}${opt('name', mktUI.sort, 'Sort by: Name A–Z')}</select></label>
+    </div>
+    ${shown.length ? `<div class="mgrid">${shown.map(mktCardHTML).join('')}</div>${rows.length > shown.length ? `<div class="pmore" style="margin-top:26px"><button class="btn" type="button" data-mmore>Show more (${rows.length - shown.length} left)</button></div>` : ''}`
+      : `<div class="pempty">${PICO.swap}<b>${all.length ? 'Nothing matches those filters' : 'No listings yet'}</b>${all.length ? 'Try clearing the search or a filter.' : 'Be the first: list a spare from your collection.'}</div>`}
+    </div>`;
+}
+function mineHTML() {
+  const rows = mkt.mine.map(l => ({ l, it: mktItem(l.item) })).filter(x => x.it);
+  return `<div class="mtools"><h2>My listings</h2><span class="spacer"></span><button class="btn primary" type="button" data-mnew>List an item</button></div>
+    ${rows.length ? `<div class="mlist">${rows.map(({ l, it }) => {
+      const n = pendingFor(l), open = l.state === 'open';
+      return `<div class="mrow"><span class="mthumb">${thumbHTML(it)}</span><div class="mmain">
+        <h3>${esc(it.name)}</h3>
+        <div class="mline"><span class="mstate ${open ? 'open' : 'closed'}">${open ? 'Open' : 'Closed'}</span><span>${esc(timeAgo(l.created))}</span>${n ? `<span class="mstate pending">${n} pending ${n === 1 ? 'offer' : 'offers'}</span>` : ''}</div>
+        ${tagsHTML(lstTags(l, it))}
+        ${l.wants ? `<p class="mquote"><b>Looking for:</b> ${esc(l.wants)}</p>` : ''}
+        <div class="mactions">${n ? '<button class="btn primary" type="button" data-mtab="offers">View offers</button>' : ''}<button class="btn" type="button" data-mopen="${esc(l.id)}">View</button><button class="btn" type="button" data-medit="${esc(l.id)}">Edit</button>
+          ${open ? `<button class="btn" type="button" data-mclose="${esc(l.id)}">Close listing</button>` : `<button class="btn" type="button" data-mreopen="${esc(l.id)}">Reopen</button>`}<button class="btn" type="button" data-mdel="${esc(l.id)}">Delete</button></div>
+      </div></div>`; }).join('')}</div>`
+      : `<div class="pempty">${PICO.box}<b>You have nothing listed</b>Pick something from your collection and put it on the Market.<div style="margin-top:16px"><button class="btn primary" type="button" data-mnew>List an item</button></div></div>`}`;
+}
+function offerRow(o) {
+  const it = mktItem(o.item), recv = o.dir === 'received', pend = o.status === 'pending';
+  const offered = (o.items || []).map(i => `<span class="mtag">${esc(i.name || 'Item')}${lstTags(i, mktItem(i.item)).length ? ' · ' + esc(lstTags(i, mktItem(i.item)).join(' · ')) : ''}</span>`).join('');
+  return `<div class="mrow"><span class="mthumb">${it ? thumbHTML(it) : 'Gone'}</span><div class="mmain">
+    <h3>${esc(it ? it.name : 'Item no longer in the catalogue')}</h3>
+    <div class="mline"><span class="mstate ${esc(o.status)}">${esc(o.status)}</span><span>${recv ? 'From' : 'To'} <a href="#/u/${esc(o.other)}" style="color:var(--head);font-weight:600;text-decoration:none">${esc(o.name || 'Collector')}</a></span><span>${esc(timeAgo(o.created))}</span></div>
+    ${it ? tagsHTML(lstTags({ num:o.num, edition:o.edition, material:o.material, status:o.lstatus }, it)) : ''}
+    ${o.message ? `<p class="mquote">${esc(o.message)}</p>` : ''}
+    ${offered ? `<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">${recv ? 'They offer' : 'You offered'}</small><div class="mtags" style="margin-top:6px">${offered}</div></div>` : ''}
+    ${o.status === 'accepted' ? `<div class="mcallout"><b>Accepted.</b> ${recv ? 'Get in touch with' : 'Contact'} <a href="#/u/${esc(o.other)}">${esc(o.name || 'them')}</a> to arrange the swap. Shipping and payment are between the two of you.</div>` : ''}
+    <div class="mactions">${pend && recv ? `<button class="btn primary" type="button" data-oans="accepted" data-oid="${esc(o.id)}">Accept</button><button class="btn" type="button" data-oans="declined" data-oid="${esc(o.id)}">Decline</button>` : ''}${pend && !recv ? `<button class="btn" type="button" data-oans="withdrawn" data-oid="${esc(o.id)}">Withdraw</button>` : ''}${it && findListing(o.listing) ? `<button class="btn" type="button" data-mopen="${esc(o.listing)}">View listing</button>` : ''}</div>
+  </div></div>`;
+}
+function offersHTML() {
+  const rec = mkt.offers.filter(o => o.dir === 'received'), sent = mkt.offers.filter(o => o.dir === 'sent');
+  const group = (title, list, empty) => `<div class="mgroup"><h2>${title}</h2>${list.length ? `<div class="mlist">${list.map(offerRow).join('')}</div>` : `<div class="pempty" style="padding:34px 20px">${empty}</div>`}</div>`;
+  return group('Offers on my listings', rec, 'No one has made an offer on your listings yet.') + group('Offers I have made', sent, 'You have not made any offers. Find something on the Browse tab.');
+}
+
+// ---- list an item / edit a listing ----
+const lineDesc = (it, l) => (lstTags({ num:l.num, edition:l.edition, material:l.material, status:l.status }, it).join(' · ') || 'Owned') + (l.count > 1 ? ` (×${l.count} owned)` : '');
+function ownedChoices() {
+  const out = [];
+  items.forEach(it => { const e = coll[it.id]; if (!e) return; e.lines.forEach((l, idx) => out.push({ key: it.id + '|' + idx, it, line: l, label: `${it.name} — ${lineDesc(it, l)}` })); });
+  return out.sort((a, b) => a.it.name.localeCompare(b.it.name));
+}
+const snapOf = c => ({ material: c.line.material || '', edition: c.line.edition || '', status: c.line.status || '', num: c.line.num ?? null });
+function openListForm(l) {
+  if (!session) { openAuth(); return; }
+  const choices = ownedChoices(), it = l ? mktItem(l.item) : null;
+  $('listTitle').textContent = l ? 'Edit listing' : 'List an item';
+  listEditId = l ? l.id : null;
+  $('listBody').innerHTML = !l && !choices.length
+    ? `<p>You need to own something before you can list it.</p><p class="crnote">Add items to your collection first, then come back.</p><div class="crbtns"><a class="btn" href="#/" data-lcancel>Browse the catalogue</a><button class="btn" type="button" data-lcancel>Close</button></div>`
+    : `${l ? `<p style="margin:0 0 14px;font-weight:600;color:var(--head)">${esc(it ? it.name : 'Item')}</p>` : `<label class="fld"><span>Which item?</span><select id="lfItem">${choices.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('')}</select><small>Each listing is for one copy. To offer two copies, list them separately.</small></label>`}
+      <label class="fld"><span>What are you looking for?</span><textarea id="lfWants" maxlength="300" placeholder="e.g. Open to trades for Death High items, or $60 shipped">${esc(l ? l.wants : '')}</textarea></label>
+      <label class="fld"><span>Notes</span><textarea id="lfNote" maxlength="280" placeholder="Condition, where you ship from, anything else">${esc(l ? l.note : '')}</textarea></label>
+      <p class="crnote" id="lfMsg" role="status"></p>
+      <div class="crbtns"><button class="btn" type="button" data-lcancel>Cancel</button><button class="btn primary" type="button" data-lsave>${l ? 'Save' : 'List it'}</button></div>`;
+  $('listDlg').showModal();
+}
+async function saveListing() {
+  const btn = $('listBody').querySelector('[data-lsave]'), msg = $('lfMsg'); msg.textContent = '';
+  const wants = $('lfWants').value.trim(), note = $('lfNote').value.trim();
+  btn.disabled = true;
+  try {
+    if (listEditId) await sbTable('PATCH', 'listings?id=eq.' + encodeURIComponent(listEditId), { wants, note });
+    else {
+      const c = ownedChoices().find(x => x.key === $('lfItem').value); if (!c) throw new Error('please pick an item');
+      await sbTable('POST', 'listings', { user_id: session.user.id, item_id: c.it.id, ...snapOf(c), wants, note });
+    }
+    $('listDlg').close(); toast(listEditId ? 'Listing saved.' : 'Listed. It is now on the Market.', 'ok');
+    if (!listEditId) mktUI.tab = 'mine';
+    await loadMarket(true);
+  } catch (e) { msg.textContent = 'Could not save: ' + (e.message || e); btn.disabled = false; }
+}
+async function setListingState(id, state) {
+  try { await sbTable('PATCH', 'listings?id=eq.' + encodeURIComponent(id), { state }); toast(state === 'closed' ? 'Listing closed.' : 'Listing reopened.', 'ok'); }
+  catch (e) { toast('Could not update the listing: ' + (e.message || e), 'err'); }
+  loadMarket(true);
+}
+async function removeListing(id) {
+  try { await sbTable('DELETE', 'listings?id=eq.' + encodeURIComponent(id)); toast('Listing deleted.', 'ok'); }
+  catch (e) { toast('Could not delete the listing: ' + (e.message || e), 'err'); }
+  if ($('lstDlg').open) $('lstDlg').close();
+  loadMarket(true);
+}
+
+// ---- one listing, with the offer form ----
+function renderListingDialog(l) {
+  const it = mktItem(l.item); if (!it) return;
+  lstId = l.id;
+  const own = isOwnL(l), open = l.state !== 'closed', mine = myPendingOffer(l);
+  let act;
+  if (own) {
+    const n = pendingFor(l);
+    act = `<div class="ofbox"><p style="margin:0">${open ? 'This is your listing.' : 'This listing is closed.'}${n ? ` It has <b>${n}</b> pending ${n === 1 ? 'offer' : 'offers'}.` : ''}</p>
+      <div class="mactions" style="margin:0">${n ? '<button class="btn primary" type="button" data-lgo="offers">View offers</button>' : ''}<button class="btn" type="button" data-medit="${esc(l.id)}">Edit</button>${open ? `<button class="btn" type="button" data-mclose="${esc(l.id)}">Close listing</button>` : `<button class="btn" type="button" data-mreopen="${esc(l.id)}">Reopen</button>`}</div></div>`;
+  } else if (!session) {
+    act = `<div class="ofbox"><p style="margin:0">Sign in to make an offer on this.</p><div><button class="btn primary" type="button" data-lsignin>Sign in</button></div></div>`;
+  } else if (mine) {
+    act = `<div class="ofbox"><p style="margin:0"><b>You have an offer pending</b> on this listing. You will see the answer under <a href="#/market" data-lgo="offers">Offers</a>.</p><div><button class="btn" type="button" data-oans="withdrawn" data-oid="${esc(mine.id)}">Withdraw my offer</button></div></div>`;
+  } else {
+    const choices = ownedChoices();
+    act = `<div class="ofbox"><h3>Make an offer</h3>
+      <textarea id="ofMsg" maxlength="500" placeholder="Say hello and what you have in mind (cash, a swap, or both)"></textarea>
+      ${choices.length ? `<div><small style="color:var(--muted)">Offer items from your collection (optional, up to 10)</small>
+        <div class="ofpick"><select id="ofPick" aria-label="Add an item from your collection">${choices.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('')}</select><button class="btn" type="button" data-ofadd>Add</button></div></div>` : ''}
+      <div class="ofchips" id="ofChips"></div>
+      <p class="crnote" id="ofMsgOut" role="status" style="margin:0"></p>
+      <div><button class="btn primary" type="button" data-ofsend>Send offer</button></div></div>`;
+  }
+  $('lstBody').innerHTML = `<div class="ldlg"><div class="lpic">${thumbOf(it) ? `<img src="${esc(thumbOf(it))}" alt="">` : 'No image'}</div>
+    <div class="linfo"><button class="dclose lclose" type="button" data-lclose aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div class="lby">${avatarSpan(l.avatar, l.name)}<span>Listed by <a href="#/u/${esc(l.user)}">${esc(l.name || 'Collector')}</a> · ${esc(timeAgo(l.created))}</span></div>
+      <h2 id="lstTitle">${esc(it.name)}</h2>${tagsHTML(lstTags(l, it))}
+      <div class="lbox"><small>Looking for</small><p>${l.wants ? esc(l.wants) : 'Open to offers'}</p></div>
+      ${l.note ? `<div class="lbox"><small>Notes</small><p>${esc(l.note)}</p></div>` : ''}
+      ${act}</div></div>`;
+  if (!$('lstDlg').open) $('lstDlg').showModal();
+  renderOfChips();
+}
+function renderOfChips() {
+  const el = $('ofChips'); if (!el) return;
+  const ch = ownedChoices();
+  el.innerHTML = ofItems.map((k, i) => { const c = ch.find(x => x.key === k); return c ? `<span class="ofchip">${esc(c.it.name)}<button type="button" data-ofrm="${i}" aria-label="Remove">×</button></span>` : ''; }).join('');
+}
+async function sendOffer() {
+  const l = findListing(lstId), out = $('ofMsgOut'); out.textContent = '';
+  const message = $('ofMsg').value.trim(), ch = ownedChoices();
+  const offered = ofItems.map(k => ch.find(x => x.key === k)).filter(Boolean).map(c => ({ item:c.it.id, name:c.it.name, ...snapOf(c) }));
+  if (!message && !offered.length) { out.textContent = 'Add a message, or at least one item.'; return; }
+  const btn = $('lstBody').querySelector('[data-ofsend]'); btn.disabled = true;
+  try {
+    await sbTable('POST', 'offers', { listing_id:l.id, from_user:session.user.id, message, items:offered });
+    toast('Offer sent.', 'ok'); ofItems = [];
+    await loadMarket(true); const nl = findListing(l.id); if (nl && $('lstDlg').open) renderListingDialog(nl);
+  } catch (e) {
+    out.textContent = /offers_one_pending|duplicate/i.test(e.message) ? 'You already have a pending offer on this listing.' : 'Could not send the offer: ' + (e.message || e);
+    btn.disabled = false;
+  }
+}
+async function answerOffer(id, status) {
+  try { await sbTable('PATCH', 'offers?id=eq.' + encodeURIComponent(id), { status }); toast(status === 'accepted' ? 'Offer accepted. Get in touch to arrange the swap.' : status === 'declined' ? 'Offer declined.' : 'Offer withdrawn.', 'ok'); }
+  catch (e) { toast('Could not update the offer: ' + (e.message || e), 'err'); }
+  await loadMarket(true);
+  const l = lstId && $('lstDlg').open ? findListing(lstId) : null; if (l) renderListingDialog(l);
+}
+
+// ---- clicks and typing ----
+$('marketView').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  let b;
+  if ((b = q('[data-mtab]'))) { mktUI.tab = b.dataset.mtab; renderMarket(); window.scrollTo(0, 0); return; }
+  if ((b = q('[data-mopen]'))) { location.hash = '#/market/' + b.dataset.mopen; return; }
+  if (q('[data-mnew]')) { openListForm(null); return; }
+  if (q('[data-mhow]')) { $('mHow').scrollIntoView({ behavior:'smooth' }); return; }
+  if (q('[data-mretry]')) { loadMarket(true); return; }
+  if (q('[data-mmore]')) { mktUI.limit += 24; renderMarket(); return; }
+  if ((b = q('[data-medit]'))) { openListForm(findListing(b.dataset.medit)); return; }
+  if ((b = q('[data-mclose]'))) { const id = b.dataset.mclose, n = pendingFor(findListing(id) || {});
+    askConfirm({ title:'Close this listing?', text:'It will come off the Market.', note: n ? `Its ${n} pending ${n === 1 ? 'offer' : 'offers'} will be declined.` : '', ok:'Close listing', run: () => setListingState(id, 'closed') }); return; }
+  if ((b = q('[data-mreopen]'))) { setListingState(b.dataset.mreopen, 'open'); return; }
+  if ((b = q('[data-mdel]'))) { const id = b.dataset.mdel;
+    askConfirm({ title:'Delete this listing?', text:'It will be removed completely, along with any offers on it.', note:'To keep a record, close it instead.', ok:'Delete listing', run: () => removeListing(id) }); return; }
+  if ((b = q('[data-oans]'))) answerClick(b);
+});
+function answerClick(b) {
+  const id = b.dataset.oid, st = b.dataset.oans, o = mkt.offers.find(x => x.id === id);
+  if (st === 'withdrawn') return answerOffer(id, st);
+  const who = o ? o.name || 'them' : 'them';
+  if (st === 'accepted') askConfirm({ title:'Accept this offer?', text:`Your listing will close and any other pending offers on it will be declined. You and ${who} then arrange the swap yourselves.`, note:'', ok:'Accept offer', run: () => answerOffer(id, st) });
+  else askConfirm({ title:'Decline this offer?', text:`${who} will see that it was declined.`, note:'', ok:'Decline offer', run: () => answerOffer(id, st) });
+}
+$('marketView').addEventListener('input', e => { if (e.target.id === 'mqSearch') { mktUI.q = e.target.value; mktUI.limit = 24; renderMarket(); } });
+$('marketView').addEventListener('change', e => {
+  const m = { mqCat:'cat', mqMat:'mat', mqSort:'sort' }[e.target.id]; if (m) { mktUI[m] = e.target.value; mktUI.limit = 24; renderMarket(); }
+});
+$('listDlg').addEventListener('click', e => { if (e.target.closest('[data-lcancel]')) $('listDlg').close(); if (e.target.closest('[data-lsave]')) saveListing(); });
+$('lstDlg').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel); let b;
+  if (q('[data-lclose]')) { $('lstDlg').close(); return; }
+  if (q('[data-lsignin]')) { openAuth(); return; }
+  if ((b = q('[data-lgo]'))) { e.preventDefault(); mktUI.tab = b.dataset.lgo; $('lstDlg').close(); renderMarket(); return; }
+  if ((b = q('[data-medit]'))) { openListForm(findListing(b.dataset.medit)); return; }
+  if ((b = q('[data-mclose]'))) { const id = b.dataset.mclose, n = pendingFor(findListing(id) || {});
+    askConfirm({ title:'Close this listing?', text:'It will come off the Market.', note: n ? `Its ${n} pending ${n === 1 ? 'offer' : 'offers'} will be declined.` : '', ok:'Close listing', run: async () => { await setListingState(id, 'closed'); const l = findListing(id); if (l && $('lstDlg').open) renderListingDialog(l); } }); return; }
+  if ((b = q('[data-mreopen]'))) { const id = b.dataset.mreopen; setListingState(id, 'open').then(() => { const l = findListing(id); if (l && $('lstDlg').open) renderListingDialog(l); }); return; }
+  if (q('[data-ofadd]')) { const k = $('ofPick').value; if (ofItems.length >= 10) $('ofMsgOut').textContent = 'You can offer up to 10 items.'; else if (!ofItems.includes(k)) { ofItems.push(k); renderOfChips(); } return; }
+  if ((b = q('[data-ofrm]'))) { ofItems.splice(+b.dataset.ofrm, 1); renderOfChips(); return; }
+  if (q('[data-ofsend]')) { sendOffer(); return; }
+  if ((b = q('[data-oans]'))) answerClick(b);
+});
+$('lstDlg').addEventListener('close', () => { lstId = ''; if (currentView() === 'market' && /^#\/market\/./.test(location.hash)) location.hash = '#/market'; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshOffers(); if (currentView() === 'market') loadMarket(false); } });
+
+// profile page: the Trades tab lists that person's open listings
+let profTrades = { id:'', list:null };
+async function loadProfTrades(id) {
+  profTrades = { id, list: profTrades.id === id ? profTrades.list : null };
+  try { const list = await sbRpc('market_listings', { p_user:id }); if (profTrades.id === id) profTrades.list = list || []; }
+  catch { if (profTrades.id === id && !profTrades.list) profTrades.list = []; }
+  if (currentView() === 'profile' && prof.id === id) renderProfile();
+}
+const tradeRow = (l, it) => `<button type="button" class="prow" data-plist="${esc(l.id)}"><span class="pth">${thumbOf(it) ? `<img loading="lazy" src="${esc(thumbOf(it))}" alt="">` : 'No image'}</span>
+  <span class="pmain"><span class="pname">${esc(it.name)}</span><span class="pmeta" style="display:block">${esc([...it._category, ...it._genre].join(', '))}</span>
+  ${lstTags(l, it).length ? `<span class="ptags">${lstTags(l, it).map(t => `<span class="ptag">${esc(t)}</span>`).join('')}</span>` : ''}
+  ${l.wants ? `<span class="pmeta" style="display:block;margin-top:8px"><b>Looking for:</b> ${esc(l.wants)}</span>` : ''}</span><span class="pcount small">View</span></button>`;
 
 acctReady = true;
 renderAcct();
