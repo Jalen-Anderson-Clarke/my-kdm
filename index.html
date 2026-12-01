@@ -491,7 +491,22 @@
   #authDlg .crnote, #linkDlg .crnote { font-size:13px; color:var(--muted); }
   #authDlg .stack, #linkDlg .stack { display:grid; gap:10px; margin:16px 0; }
   #authDlg .or { text-align:center; color:var(--muted); font-size:13px; }
-  #authDlg input[type=email] { padding:10px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; min-width:0; }
+  #authDlg [hidden], #pwDlg [hidden] { display:none !important; }
+  #authDlg input[type=email], #authDlg input[type=text], #authDlg input[type=password], #pwDlg input[type=password] { padding:10px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; min-width:0; }
+  #authDlg input:focus, #pwDlg input[type=password]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
+  #authDlg .opt { padding:0; }
+  #authDlg .authlinks { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; }
+  #authDlg .authfoot { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:18px; padding-top:18px; border-top:1px solid var(--line); }
+  #authDlg .authfoot span { flex:1 1 auto; color:var(--text); }
+  #authDlg .authfoot #authCancel { margin-left:auto; }
+  #pwDlg { width:min(440px, 92vw); padding:26px 26px 22px; }
+  #pwDlg h2 { margin:0 0 8px; font:800 20px/1.2 var(--display); color:var(--head); letter-spacing:-.01em; }
+  #pwDlg p { margin:0 0 8px; line-height:1.5; color:var(--text); }
+  #pwDlg .crnote { font-size:13px; color:var(--muted); }
+  #pwDlg .stack { display:grid; gap:10px; margin:16px 0; }
+  #pwDlg input[type=password] { padding:10px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; min-width:0; }
+  #pwDlg .opt { padding:0; }
+  #pwDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
   #authDlg .crbtns, #linkDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
   .rolepill { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:2px; background:var(--ink); color:var(--on-ink); font:700 11px var(--display); letter-spacing:.06em; text-transform:uppercase; vertical-align:middle; }
   @media (max-width:700px) { .acctbtn .nm { display:none; } }
@@ -789,16 +804,40 @@
 <div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
 <dialog id="authDlg" aria-labelledby="authTitle">
   <h2 id="authTitle">Sign in</h2>
-  <p>Keep your collection and wishlist in sync across all your devices.</p>
-  <div class="stack">
-    <button class="btn primary" type="button" data-auth="discord">Continue with Discord</button>
-    <div class="or">or</div>
+  <p id="authLead"></p>
+  <form id="authForm" class="stack" novalidate>
+    <button class="btn primary" type="button" data-auth="discord" data-only="in up">Continue with Discord</button>
+    <div class="or" data-only="in up">or</div>
+    <input type="text" id="authName" data-only="up" placeholder="Display name" autocomplete="nickname" maxlength="60" aria-label="Display name">
     <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" aria-label="Email address">
-    <button class="btn" type="button" data-auth="email">Email me a sign-in link</button>
-  </div>
+    <input type="password" id="authPass" data-only="in up" placeholder="Password" autocomplete="current-password" aria-label="Password">
+    <label class="opt showpw" data-only="in up"><input type="checkbox" id="authShow"><span>Show password</span></label>
+    <button class="btn" type="submit" id="authSubmit">Sign in</button>
+    <div class="authlinks" data-only="in">
+      <button class="linkbtn" type="button" data-auth="mode-reset">Forgot password?</button>
+      <button class="linkbtn" type="button" data-auth="link">Email me a sign-in link instead</button>
+    </div>
+    <div class="authlinks" data-only="reset"><button class="linkbtn" type="button" data-auth="mode-in">Back to sign in</button></div>
+  </form>
   <p class="crnote" id="authMsg" role="status"></p>
-  <p class="crnote">Whatever is already in this browser’s collection is kept and added to your account.</p>
-  <div class="crbtns"><button class="btn" type="button" id="authCancel">Close</button></div>
+  <p class="crnote" id="authResend" hidden><button class="linkbtn" type="button" data-auth="resend">Send the confirmation email again</button></p>
+  <p class="crnote" data-only="in up">Whatever is already in this browser’s collection is kept and added to your account.</p>
+  <div class="authfoot">
+    <span data-only="in">Don’t have an account yet?</span><button class="btn" type="button" data-auth="mode-up" data-only="in">Sign up</button>
+    <span data-only="up reset">Already have an account?</span><button class="btn" type="button" data-auth="mode-in" data-only="up reset">Sign in</button>
+    <button class="btn" type="button" id="authCancel">Close</button>
+  </div>
+</dialog>
+<dialog id="pwDlg" aria-labelledby="pwTitle">
+  <h2 id="pwTitle">Change password</h2>
+  <p id="pwLead">Choose a password of at least 8 characters.</p>
+  <form id="pwForm" class="stack" novalidate>
+    <input type="password" id="pwNew" placeholder="New password" autocomplete="new-password" aria-label="New password">
+    <label class="opt showpw"><input type="checkbox" id="pwShow"><span>Show password</span></label>
+    <button class="btn primary" type="submit" id="pwSave">Save password</button>
+  </form>
+  <p class="crnote" id="pwMsg" role="status"></p>
+  <div class="crbtns"><button class="btn" type="button" id="pwCancel">Close</button></div>
 </dialog>
 <dialog id="linkDlg" aria-labelledby="linkTitle">
   <h2 id="linkTitle">Your account already has a collection</h2>
@@ -1758,6 +1797,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
   if (b.dataset.set === 'signin') { openAuth(); return; }
   if (b.dataset.set === 'signout') { acctSignOut(false); return; }
+  if (b.dataset.set === 'chpw') { openPw('change'); return; }
   if (b.dataset.set === 'syncnow') { syncNow(); return; }
   if (b.dataset.set === 'delacct') { askDeleteAccount(); return; }
   if (b.dataset.set === 'pubcoll' && session?.prof) { saveProfile({ collection_public: !session.prof.cp }); return; }
@@ -2284,9 +2324,36 @@ async function emailLink(email) {
   const r = await fetch(authUrl('otp?' + new URLSearchParams({ redirect_to: redirectTo() })), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ email, create_user:true, code_challenge:c, code_challenge_method:'s256' }) });
   if (!r.ok) throw await httpErr(r);
 }
+async function passwordSignIn(email, password) {
+  const r = await fetch(authUrl('token?grant_type=password'), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ email, password }) });
+  if (!r.ok) throw await httpErr(r);
+  return r.json();
+}
+async function signUp(name, email, password) {   // returns 'in' (signed in straight away), 'exists' or 'confirm' (a confirmation email was sent)
+  const { v, c } = await pkcePair();
+  const body = { email, password, code_challenge:c, code_challenge_method:'s256' }; if (name) body.data = { full_name:name };
+  const r = await fetch(authUrl('signup?' + new URLSearchParams({ redirect_to: redirectTo() })), { method:'POST', headers: sbHeaders(), body: JSON.stringify(body) });
+  if (!r.ok) throw await httpErr(r);
+  const j = await r.json();
+  if (j.access_token) { takeSession(j, false); return 'in'; }
+  const idents = j.identities || (j.user && j.user.identities);
+  if (Array.isArray(idents) && idents.length === 0) return 'exists';
+  try { localStorage.setItem('kdmPkce', v); } catch {}
+  return 'confirm';
+}
+async function emailReset(email) {
+  const { v, c } = await pkcePair(); try { localStorage.setItem('kdmPkce', v); localStorage.setItem('kdmRecovery', String(Date.now())); } catch {}
+  const r = await fetch(authUrl('recover?' + new URLSearchParams({ redirect_to: redirectTo() })), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ email, code_challenge:c, code_challenge_method:'s256' }) });
+  if (!r.ok) throw await httpErr(r);
+}
+async function setPassword(password) {
+  const tok = await ensureToken(); if (!tok) throw new Error('Sign in first.');
+  const r = await fetch(authUrl('user'), { method:'PUT', headers: sbHeaders(tok), body: JSON.stringify({ password }) });
+  if (!r.ok) throw await httpErr(r);
+}
 async function exchangeCode(code) {
   let v = ''; try { v = localStorage.getItem('kdmPkce') || ''; localStorage.removeItem('kdmPkce'); } catch {}
-  if (!v) throw new Error('Open the sign-in link in the same browser you asked for it in.');
+  if (!v) throw new Error('Open the link in the same browser you asked for it in. (If you were confirming a new account, it is already confirmed: just sign in.)');
   const r = await fetch(authUrl('token?grant_type=pkce'), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ auth_code:code, code_verifier:v }) });
   if (!r.ok) throw await httpErr(r);
   takeSession(await r.json(), false);
@@ -2297,20 +2364,108 @@ const bootCode = bootParams.get('code'), bootError = bootParams.get('error_descr
 if (bootCode || bootError) { history.replaceState(null, '', location.pathname + '#/settings'); }
 
 // -- the sign-in / account UI --
-function openAuth() { $('authMsg').textContent = ''; $('authEmail').value = ''; $('authDlg').showModal(); $('authEmail').blur(); }
+const MODES = {
+  in:    { title:'Sign in', lead:'Keep your collection and wishlist in sync across all your devices.', submit:'Sign in' },
+  up:    { title:'Create an account', lead:'Pick a display name, then add your email and a password. You can change the name any time in Settings.', submit:'Create account' },
+  reset: { title:'Reset your password', lead:'Enter your email and we will send you a link to choose a new password.', submit:'Email me a reset link' }
+};
+let authMode = 'in';
+function setAuthMode(mode) {
+  authMode = mode; const m = MODES[mode];
+  $('authTitle').textContent = m.title; $('authLead').textContent = m.lead; $('authSubmit').textContent = m.submit;
+  $('authSubmit').classList.toggle('primary', mode !== 'in');
+  $('authDlg').querySelectorAll('[data-only]').forEach(el => { el.hidden = !el.dataset.only.split(' ').includes(mode); });
+  $('authPass').autocomplete = mode === 'up' ? 'new-password' : 'current-password';
+  $('authMsg').textContent = ''; $('authResend').hidden = true;
+}
+function openAuth(mode) {
+  ['authName', 'authEmail', 'authPass'].forEach(id => { $(id).value = ''; });
+  $('authShow').checked = false; $('authPass').type = 'password';
+  setAuthMode(mode || 'in'); $('authDlg').showModal(); $('authEmail').blur();
+}
 $('authCancel').onclick = () => $('authDlg').close();
+$('authShow').onchange = () => { $('authPass').type = $('authShow').checked ? 'text' : 'password'; };
+function authError(err) {
+  const m = String((err && err.message) || err || '');
+  if (/invalid login credentials/i.test(m)) return 'That email and password do not match.';
+  if (/not confirmed/i.test(m)) { $('authResend').hidden = false; return 'Confirm your email first: open the link we sent you.'; }
+  if (/already (been )?registered|already exists/i.test(m)) return 'That email already has an account. Sign in instead, or reset your password.';
+  if (/rate limit|too many|seconds/i.test(m)) return 'Too many emails were sent just now. Please try again in a little while.';
+  return m;
+}
+async function afterSignIn() {   // everything that follows a successful sign-in, however it happened
+  renderAcct();
+  if (session) await linkAndSync();
+  refreshOffers();
+  if (isStaff() && liveState === 'live') publish();
+}
+async function finishPasswordSignIn() {
+  await loadProfile().catch(() => {});
+  $('authDlg').close(); toast('Signed in.', 'ok'); await afterSignIn();
+}
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('authMsg'), btn = $('authSubmit'), em = $('authEmail').value.trim(), pw = $('authPass').value, nm = $('authName').value.trim();
+  $('authResend').hidden = true;
+  if (!/^\S+@\S+\.\S+$/.test(em)) { msg.textContent = 'Enter your email address.'; $('authEmail').focus(); return; }
+  if (authMode === 'in' && !pw) { msg.textContent = 'Enter your password.'; $('authPass').focus(); return; }
+  if (authMode === 'up') {
+    if (!nm) { msg.textContent = 'Choose a display name.'; $('authName').focus(); return; }
+    if (pw.length < 8) { msg.textContent = 'Use a password of at least 8 characters.'; $('authPass').focus(); return; }
+  }
+  btn.disabled = true;
+  try {
+    if (authMode === 'reset') {
+      msg.textContent = 'Sending…'; await emailReset(em);
+      msg.textContent = 'If there is an account for that email, a reset link is on its way. Open it in this same browser.';
+    } else if (authMode === 'in') {
+      msg.textContent = 'Signing in…'; takeSession(await passwordSignIn(em, pw), false); await finishPasswordSignIn();
+    } else {
+      msg.textContent = 'Creating your account…'; const res = await signUp(nm, em, pw);
+      if (res === 'in') await finishPasswordSignIn();
+      else if (res === 'exists') msg.textContent = 'That email already has an account. Sign in instead, or reset your password.';
+      else msg.textContent = 'Almost there. We sent a confirmation link to ' + em + '. Open it in this same browser, then you are signed in.';
+    }
+  } catch (err) { msg.textContent = (authMode === 'reset' ? 'Could not send the link: ' : 'Could not ' + (authMode === 'up' ? 'sign up' : 'sign in') + ': ') + authError(err); }
+  finally { btn.disabled = false; }
+});
 $('authDlg').addEventListener('click', async e => {
   const b = e.target.closest('[data-auth]'); if (!b) return;
-  const msg = $('authMsg');
+  const msg = $('authMsg'), a = b.dataset.auth;
+  if (a.startsWith('mode-')) { const em = $('authEmail').value; setAuthMode(a.slice(5)); $('authEmail').value = em; return; }
   try {
-    if (b.dataset.auth === 'discord') { msg.textContent = 'Taking you to Discord…'; await startOAuth('discord'); }
-    if (b.dataset.auth === 'email') {
+    if (a === 'discord') { msg.textContent = 'Taking you to Discord…'; await startOAuth('discord'); }
+    if (a === 'link') {
       const em = $('authEmail').value.trim();
       if (!/^\S+@\S+\.\S+$/.test(em)) { msg.textContent = 'Enter your email address first.'; return; }
       msg.textContent = 'Sending…'; await emailLink(em);
       msg.textContent = 'Check your email for the sign-in link. Open it in this same browser.';
     }
-  } catch (err) { msg.textContent = 'Could not sign in: ' + (err.message || err); }
+    if (a === 'resend') {   // signing up again with the same email re-sends the confirmation
+      const em = $('authEmail').value.trim(), pw = $('authPass').value;
+      if (!pw) { msg.textContent = 'Type your password above, then try again.'; return; }
+      msg.textContent = 'Sending…'; await signUp('', em, pw); $('authResend').hidden = true;
+      msg.textContent = 'Sent. Open the new link in this same browser, then sign in.';
+    }
+  } catch (err) { msg.textContent = 'Could not sign in: ' + authError(err); }
+});
+// -- choosing a password: from a reset link, or Settings → Change password --
+function openPw(kind) {
+  $('pwTitle').textContent = kind === 'reset' ? 'Choose a new password' : 'Change password';
+  $('pwLead').textContent = kind === 'reset' ? 'You are signed in. Choose a new password to use from now on.' : 'Choose a password of at least 8 characters. Discord accounts can add one here too, so you can also sign in with your email.';
+  $('pwNew').value = ''; $('pwNew').type = 'password'; $('pwShow').checked = false; $('pwMsg').textContent = '';
+  $('pwDlg').showModal(); $('pwNew').focus();
+}
+$('pwCancel').onclick = () => $('pwDlg').close();
+$('pwShow').onchange = () => { $('pwNew').type = $('pwShow').checked ? 'text' : 'password'; };
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('pwNew').value, msg = $('pwMsg');
+  if (pw.length < 8) { msg.textContent = 'Use a password of at least 8 characters.'; return; }
+  $('pwSave').disabled = true;
+  try { await setPassword(pw); $('pwDlg').close(); toast('Password saved.', 'ok'); }
+  catch (err) { msg.textContent = 'Could not save: ' + (err.message || err); }
+  finally { $('pwSave').disabled = false; }
 });
 $('acctBtn').onclick = () => { if (session) location.hash = '#/u/' + session.user.id; else openAuth(); };
 function renderAcct() {
@@ -2337,6 +2492,8 @@ function acctGroup() {
     <div class="srow"><div class="stext"><b>${esc(session.name || 'Signed in')}${session.role && session.role !== 'user' ? `<span class="rolepill">${esc(session.role)}</span>` : ''}</b>
       <span>${esc(session.user.email || 'Signed in with Discord')}. Signing out removes the collection from this browser; it stays safe in your account.</span></div>
       <button class="btn" type="button" data-set="signout">Sign out</button></div>
+    <div class="srow"><div class="stext"><b>Password</b><span>Sign in with your email and a password. Discord accounts can add one too.</span></div>
+      <button class="btn" type="button" data-set="chpw">Change password</button></div>
     <div class="srow"><div class="stext"><b>Sync</b><span>${st}</span></div>
       <button class="btn" type="button" data-set="syncnow" ${syncInfo.state === 'syncing' ? 'disabled' : ''}>Sync now</button></div>
     <div class="srow"><div class="stext"><b>Delete account</b><span>Permanently deletes your account and the synced copy of your collection and wishlist.</span></div>
@@ -2445,13 +2602,14 @@ async function acctStart() {   // once the catalogue has loaded
   if (!acctOn()) return;
   try {
     if (bootError) toast('Sign-in failed: ' + bootError, 'err');
-    else if (bootCode) { await exchangeCode(bootCode); toast('Signed in.', 'ok'); }
+    else if (bootCode) {
+      await exchangeCode(bootCode);
+      let recovering = false; try { recovering = Date.now() - Number(localStorage.getItem('kdmRecovery') || 0) < 3600e3; localStorage.removeItem('kdmRecovery'); } catch {}
+      if (recovering) setTimeout(() => openPw('reset'), 300); else toast('Signed in.', 'ok');
+    }
     else if (session) await loadProfile();
   } catch (e) { toast('Sign-in failed: ' + (e.message || e), 'err'); }
-  renderAcct();
-  if (session) await linkAndSync();
-  refreshOffers();
-  if (isStaff() && liveState === 'live') publish();
+  await afterSignIn();
 }
 async function refreshRole() {   // e.g. you were just made an admin: pick it up when you come back to the tab
   if (!session) return; const was = session.role;
