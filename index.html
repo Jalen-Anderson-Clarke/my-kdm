@@ -514,7 +514,7 @@
   .plink { display:inline-block; margin-top:14px; color:#fff; font-size:16px; border-bottom:1px solid #fff; text-decoration:none; padding-bottom:1px; background:none; border-top:0; border-left:0; border-right:0; cursor:pointer; }
   .plink:hover { opacity:.8; }
   .pcard { margin-top:-76px; margin-bottom:60px; background:var(--surface); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
-  .ptabs { display:grid; grid-template-columns:repeat(3, 1fr); }
+  .ptabs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; }
   .ptab { display:flex; align-items:center; gap:16px; padding:22px 26px; background:var(--soft); border:0; border-left:1px solid var(--line); border-bottom:1px solid var(--line); border-top:4px solid transparent; cursor:pointer; text-align:left; color:var(--text); min-width:0; }
   .ptab:first-child { border-left:0; }
   .ptab.on { background:var(--surface); border-bottom-color:var(--surface); border-top-color:var(--accent); }
@@ -1570,11 +1570,12 @@ function reopenAfterChange(id) {
   const n = items.find(i => i.id === id); if (n) openDetail(n._id, undefined, true);
 }
 $('addListing').onclick = openAdd;
+const marketOn = () => acctOn() && isAdmin() && settings.market !== false;   // the Market is admin-only while it is being finished, and admins can hide it in Settings
 const artistsOn = () => editToolsOn() && settings.artists !== false;   // the Artists tab is for admins only, and they can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
-  $('navMarket').hidden = !acctOn(); $('navArtists').hidden = !artistsOn();
-  const n = pendingIn(); $('navDot').textContent = n ? String(n) : '';
+  $('navMarket').hidden = !marketOn(); $('navArtists').hidden = !artistsOn();
+  const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
 $('dEdit').onclick = () => { if (currentDetail !== null) openEdit(currentDetail); };
@@ -1714,6 +1715,11 @@ function renderSettings() {
           <span>Only admins ever see this tab. Turn it off to hide it from the menu for now; the page itself is kept.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${artistsOn()}" aria-labelledby="artLabel" data-set="artists"></button>
       </div>` : ''}
+      ${acctOn() && isAdmin() ? `<div class="srow">
+        <div class="stext"><b id="mktLabel">Show the Market tab</b>
+          <span>Only admins see the Market for now, while it is being finished. Turn it off to hide it from the menu; nothing is deleted.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${marketOn()}" aria-labelledby="mktLabel" data-set="market"></button>
+      </div>` : ''}
       ${liveOn() && (!acctOn() || isAdmin()) ? `<div class="srow">
         <div class="stext"><b>Live catalogue</b>
           <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${acctOn() ? 'You are signed in as an admin: saving a listing publishes it for everyone.' : canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
@@ -1743,6 +1749,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
   if (b.dataset.set === 'artists') { settings.artists = settings.artists === false; saveSettings(); syncNav(); }
+  if (b.dataset.set === 'market') { settings.market = settings.market === false; saveSettings(); syncNav(); if (!marketOn() && currentView() === 'market') location.replace('#/'); }
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
   if (b.dataset.set === 'signin') { openAuth(); return; }
   if (b.dataset.set === 'signout') { acctSignOut(false); return; }
@@ -1775,7 +1782,7 @@ let prevView = '';
 function route() {
   const v = currentView();
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
-  if (v === 'market' && !acctOn()) { location.replace('#/'); return; }
+  if (v === 'market' && !marketOn()) { location.replace('#/'); return; }
   if (v !== 'market') { $('listDlg').close(); $('lstDlg').close(); }
   $('catalogue').hidden = v !== 'home';
   $('marketView').hidden = v !== 'market';
@@ -2548,7 +2555,7 @@ function renderProfile() {
   const since = d.joined ? new Date(d.joined).toLocaleDateString('en-US', { month:'long', year:'numeric' }) : '';
   const staff = d.role && d.role !== 'user';
   const badges = owned ? earnedBadges(owned, pieces) : [];   // badges come from the collection, so they appear only when it is public (or it's your own page)
-  const tab = ['owned', 'wish', 'trades'].includes(profTab) ? profTab : 'owned';
+  const tab = ['owned', 'wish', ...(marketOn() ? ['trades'] : [])].includes(profTab) ? profTab : 'owned';
   const tradeList = profTrades.id === d.id && profTrades.list ? profTrades.list.map(l => ({ l, it: mktItem(l.item) })).filter(x => x.it) : null;
   const tabInfo = (key, ico, label, list, count, priv) => `<button type="button" class="ptab${tab === key ? ' on' : ''}" data-ptab="${key}" aria-pressed="${tab === key}">${ico}
       <span><b>${priv ? 'Private' : count}</b><small>${label}</small></span></button>`;
@@ -2593,7 +2600,7 @@ function renderProfile() {
       <div class="ptabs" role="group" aria-label="Profile sections">
         ${tabInfo('owned', PICO.box, 'Collection' + (owned ? ' items' : ''), ownedItems, pieces, !owned)}
         ${tabInfo('wish', PICO.heart, 'Wishlist', wishItems, wishItems.length, !wish)}
-        ${tabInfo('trades', PICO.swap, 'Trades', null, tradeList ? tradeList.length : '…', false)}
+        ${marketOn() ? tabInfo('trades', PICO.swap, 'Trades', null, tradeList ? tradeList.length : '…', false) : ''}
       </div>
       <div class="pbody">${body}</div>
     </div></div>`;
@@ -2652,7 +2659,7 @@ $('settingsView').addEventListener('input', e => {
 // The site only connects people: swaps, payment and shipping are agreed between the two collectors themselves.
 let mktUI = { tab:'browse', q:'', cat:'', mat:'', sort:'new', limit:24 };
 let ofItems = [], lstId = '', listEditId = null;
-const mktOn = () => acctOn();
+const mktOn = () => marketOn();
 const itemIndex = () => { if (itemIndex.src !== items) { itemIndex.src = items; itemIndex.m = new Map(items.map(i => [i.id, i])); } return itemIndex.m; };
 const mktItem = id => itemIndex().get(id);
 const timeAgo = iso => {
@@ -2990,6 +2997,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
 // profile page: the Trades tab lists that person's open listings
 let profTrades = { id:'', list:null };
 async function loadProfTrades(id) {
+  if (!marketOn()) return;
   profTrades = { id, list: profTrades.id === id ? profTrades.list : null };
   try { const list = await sbRpc('market_listings', { p_user:id }); if (profTrades.id === id) profTrades.list = list || []; }
   catch { if (profTrades.id === id && !profTrades.list) profTrades.list = []; }
