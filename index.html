@@ -486,6 +486,71 @@
   #authDlg .crbtns, #linkDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
   .rolepill { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:2px; background:var(--ink); color:var(--on-ink); font:700 11px var(--display); letter-spacing:.06em; text-transform:uppercase; vertical-align:middle; }
   @media (max-width:700px) { .acctbtn .nm { display:none; } }
+
+  /* ---------- profile page ---------- */
+  .profile[hidden] { display:none; }
+  .phero { background:var(--accent); color:#fff; padding:44px 0 118px; }
+  .pwrap { max-width:1048px; margin:0 auto; padding:0 24px; }
+  .phead { display:flex; align-items:center; gap:38px; }
+  .pav { position:relative; flex:none; width:168px; height:168px; }
+  .pavimg { position:relative; width:100%; height:100%; border-radius:50%; border:5px solid #fff; background:#0A0A0A; color:#fff; display:grid; place-items:center; font:800 64px var(--display); overflow:hidden; }
+  .pavimg img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#0A0A0A; }
+  .pbadge { position:absolute; left:-10px; width:46px; height:46px; border-radius:50%; border:3px solid var(--accent); display:grid; place-items:center; padding:0; }
+  .pbadge .ico { width:22px; height:22px; }
+  .pbadge.role { top:4px; background:#0A0A0A; color:#fff; }
+  .pbadge.link { top:58px; background:#FFD400; color:#0A0A0A; cursor:pointer; }
+  .pbadge.link:hover { background:#fff; }
+  .pinfo { min-width:0; }
+  .pinfo h1 { margin:0; font:800 40px/1.1 var(--display); letter-spacing:-.02em; color:#fff; overflow-wrap:anywhere; }
+  .pinfo .rolepill { background:#fff; color:#0A0A0A; font-size:12px; margin-left:12px; position:relative; top:-6px; }
+  .psub { margin-top:10px; font-size:18px; }
+  .pbio { margin:10px 0 0; max-width:560px; font-size:16px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .plink { display:inline-block; margin-top:14px; color:#fff; font-size:16px; border-bottom:1px solid #fff; text-decoration:none; padding-bottom:1px; background:none; border-top:0; border-left:0; border-right:0; cursor:pointer; }
+  .plink:hover { opacity:.8; }
+  .pcard { margin-top:-76px; margin-bottom:60px; background:var(--surface); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+  .ptabs { display:grid; grid-template-columns:repeat(3, 1fr); }
+  .ptab { display:flex; align-items:center; gap:16px; padding:22px 26px; background:var(--soft); border:0; border-left:1px solid var(--line); border-bottom:1px solid var(--line); border-top:4px solid transparent; cursor:pointer; text-align:left; color:var(--text); min-width:0; }
+  .ptab:first-child { border-left:0; }
+  .ptab.on { background:var(--surface); border-bottom-color:var(--surface); border-top-color:var(--accent); }
+  .ptab:disabled { cursor:not-allowed; opacity:.55; }
+  .ptab .ico { width:40px; height:40px; flex:none; color:var(--muted); stroke-width:1.5; }
+  .ptab.on .ico { color:var(--accent); }
+  .ptab b { display:block; font:800 24px/1.1 var(--display); color:var(--head); }
+  .ptab small { display:block; color:var(--muted); font-size:14px; margin-top:2px; }
+  .pbody { padding:6px 28px 30px; }
+  .ptool { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:18px 0 20px; }
+  .ptool .spacer { flex:1; }
+  .prow { display:flex; align-items:center; gap:22px; width:100%; padding:20px 0; background:none; border:0; border-top:1px solid var(--line); text-align:left; color:inherit; cursor:pointer; }
+  .prow:hover .pname { color:var(--accent-text); }
+  .pth { width:112px; height:112px; flex:none; background:#fff; border-radius:3px; overflow:hidden; display:grid; place-items:center; color:#525252; font-size:12px; }
+  .pth img { width:100%; height:100%; object-fit:cover; }
+  .pmain { min-width:0; flex:1; }
+  .pname { font:600 20px/1.25 var(--display); color:var(--head); overflow-wrap:anywhere; }
+  .pmeta { color:var(--muted); font-size:14px; margin-top:4px; }
+  .ptags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .ptag { background:var(--accent-tint); padding:3px 9px; border-radius:2px; font-size:13px; font-weight:600; color:var(--ink); }
+  .pcount { flex:none; font:800 28px var(--display); color:var(--head); white-space:nowrap; }
+  .pcount.small { font-size:18px; }
+  .pempty { text-align:center; padding:64px 20px 46px; color:var(--muted); }
+  .pempty .ico { width:44px; height:44px; margin:0 auto 14px; stroke-width:1.5; }
+  .pempty b { display:block; color:var(--head); font:700 18px var(--display); margin-bottom:6px; }
+  .pmore { display:flex; justify-content:center; padding-top:22px; border-top:1px solid var(--line); }
+  .pbody .notice { margin:0 0 6px; }
+  .acctbtn .av { position:relative; overflow:hidden; }
+  .acctbtn .av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:var(--ink); }
+  .pform { display:grid; gap:10px; margin-top:10px; }
+  .pform input, .pform textarea { width:100%; padding:9px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
+  .pform textarea { min-height:84px; resize:vertical; }
+  .pform small { color:var(--muted); font-size:12px; }
+  @media (max-width:700px) {
+    .phero { padding:30px 0 104px; }
+    .phead { flex-direction:column; text-align:center; gap:22px; }
+    .pav { width:132px; height:132px; } .pavimg { font-size:52px; }
+    .pbadge { left:-12px; width:40px; height:40px; } .pbadge.link { top:52px; }
+    .pinfo h1 { font-size:30px; } .pinfo .rolepill { display:block; width:max-content; margin:8px auto 0; top:0; }
+    .ptab { flex-direction:column; align-items:flex-start; gap:8px; padding:16px 14px; } .ptab .ico { width:30px; height:30px; } .ptab b { font-size:20px; }
+    .pbody { padding:4px 16px 24px; } .prow { gap:14px; } .pth { width:76px; height:76px; } .pname { font-size:17px; } .pcount { font-size:22px; }
+  }
 </style>
 </head>
 <body>
@@ -566,6 +631,7 @@
 <section class="artists" id="artistsView" hidden></section>
 <section class="collection" id="collectionView" hidden></section>
 <section class="settings" id="settingsView" hidden></section>
+<section class="profile" id="profileView" hidden></section>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <dialog id="lb" aria-label="Image viewer">
@@ -1178,6 +1244,7 @@ function load(rows) { baseRows = rows; rebuild(); }
 function rebuild() {
   items = prepare(effectiveRows()); migrateColl(); buildSidebar(); render(); renderArtists();
   if (currentView() === 'collection') renderCollection();
+  if (currentView() === 'profile') renderProfile();
 }
 function migrateColl() {   // once items are known: give older unlabelled lines their item's material, merge duplicates
   items.forEach(it => {
@@ -1473,9 +1540,11 @@ function saveSettings() { try { localStorage.setItem('kdmSettings', JSON.stringi
 function applyTheme() { document.documentElement.setAttribute('data-theme', isDark() ? 'dark' : 'light'); }
 function renderSettings() {
   const dark = isDark();
+  const ae = document.activeElement, keep = ae && ae.id && $('settingsView').contains(ae) ? { id:ae.id, a:ae.selectionStart, b:ae.selectionEnd } : null;   // keep typing in place when the page redraws
   $('settingsView').innerHTML = `
     <h1>Settings</h1>
     ${acctGroup()}
+    ${profGroup()}
     <div class="sgroup">
       <h2>Appearance</h2>
       <div class="srow">
@@ -1525,6 +1594,7 @@ function renderSettings() {
                      : '<button class="btn" type="button" data-set="discard">Discard edits</button>'}
       </div>` : ''}
     </div>`;
+  if (keep && $(keep.id)) { const el = $(keep.id); el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch {} }
 }
 $('settingsView').addEventListener('click', e => {
   const b = e.target.closest('[data-set]'); if (!b) return;
@@ -1537,6 +1607,13 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'signout') { acctSignOut(false); return; }
   if (b.dataset.set === 'syncnow') { syncNow(); return; }
   if (b.dataset.set === 'delacct') { askDeleteAccount(); return; }
+  if (b.dataset.set === 'pubcoll' && session?.prof) { saveProfile({ collection_public: !session.prof.cp }); return; }
+  if (b.dataset.set === 'pubwish' && session?.prof) { saveProfile({ wishlist_public: !session.prof.wp }); return; }
+  if (b.dataset.set === 'profsave' && profDraft) {
+    const name = profDraft.name.trim().slice(0, 60);
+    if (!name) { toast('Please enter a display name.', 'err'); return; }
+    const bio = profDraft.bio.trim().slice(0, 280); profDraft = null; saveProfile({ display_name:name, bio }, 'Profile saved.'); return;
+  }
   if (b.dataset.set === 'export') { downloadCSV(); return; }
   if (b.dataset.set === 'saveKey') { const v = ($('editKeyIn').value || '').trim(); if (v) { editKey = v; try { localStorage.setItem('kdmEditKey', v); } catch {} renderSettings(); publish(); } return; }
   if (b.dataset.set === 'clearKey') { editKey = ''; try { localStorage.removeItem('kdmEditKey'); } catch {} renderSettings(); return; }
@@ -1551,7 +1628,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/artists') ? 'artists' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : 'home';
+  return h.startsWith('#/artists') ? 'artists' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 function route() {
   const v = currentView();
@@ -1559,11 +1636,13 @@ function route() {
   $('artistsView').hidden = v !== 'artists';
   $('collectionView').hidden = v !== 'collection';
   $('settingsView').hidden = v !== 'settings';
+  $('profileView').hidden = v !== 'profile';
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === v));
   window.scrollTo(0, 0); syncEditUI();
   if (v === 'home') render();
   if (v === 'collection') renderCollection();
   if (v === 'settings') renderSettings();
+  if (v === 'profile') openProfile();
 }
 window.addEventListener('hashchange', route);
 $('q').addEventListener('input', () => { if (currentView() !== 'home') location.hash = '#/'; });
@@ -1662,7 +1741,7 @@ function toggleWish(it) {
 }
 function refreshViews() {
   const v = currentView();
-  if (v === 'collection') renderCollection(); else if (v === 'home') render();
+  if (v === 'collection') renderCollection(); else if (v === 'home') render(); else if (v === 'profile') renderProfile();
   updateFavUI();
   if ($('dlg').open && currentDetail !== null) {
     const it = items.find(i => i._id === currentDetail); if (it) renderCollPanel(it);
@@ -1941,6 +2020,9 @@ async function httpErr(r) {
   let m = ''; try { const j = await r.json(); m = j.error_description || j.msg || j.message || j.error || ''; } catch {}
   return new Error(m || ('server said ' + r.status));
 }
+// Only Discord's own image host is trusted for profile pictures
+const safeAvatar = u => typeof u === 'string' && u.startsWith('https://cdn.discordapp.com/') ? u : '';
+const avatarImg = u => safeAvatar(u) ? `<img src="${esc(safeAvatar(u))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
 const saveSession = () => { try { session ? localStorage.setItem('kdmSession', JSON.stringify(session)) : localStorage.removeItem('kdmSession'); } catch {} };
 
 // -- local sync bookkeeping: when each item last changed, so devices can merge --
@@ -2004,15 +2086,22 @@ function takeSession(j, keepProfile) {
   const u = j.user || {}, md = u.user_metadata || {};
   session = { access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
     user:{ id:u.id || session?.user?.id, email:u.email || session?.user?.email || '' },
-    role: keepProfile && session ? session.role : '', name: keepProfile && session ? session.name : (md.full_name || md.name || md.user_name || (u.email || '').split('@')[0] || '') };
+    role: keepProfile && session ? session.role : '', name: keepProfile && session ? session.name : (md.full_name || md.name || md.user_name || (u.email || '').split('@')[0] || ''),
+    avatar: safeAvatar(md.avatar_url || md.picture) || (keepProfile && session ? session.avatar : ''),
+    prof: keepProfile && session ? session.prof : null };
   saveSession();
 }
 async function loadProfile() {
   const tok = await ensureToken(); if (!tok) return;
-  const r = await fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=role,display_name'), { headers: sbHeaders(tok) });
+  let r = await fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=role,display_name,bio,collection_public,wishlist_public'), { headers: sbHeaders(tok) });
+  if (!r.ok) r = await fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=role,display_name'), { headers: sbHeaders(tok) });   // database not upgraded yet
   if (!r.ok) return;
   const row = (await r.json())[0];
-  if (row) { session.role = row.role || 'user'; if (row.display_name) session.name = row.display_name; saveSession(); }
+  if (row) {
+    session.role = row.role || 'user'; if (row.display_name) session.name = row.display_name;
+    if ('bio' in row) session.prof = { bio:row.bio || '', cp:!!row.collection_public, wp:!!row.wishlist_public };
+    saveSession();
+  }
 }
 
 // -- signing in --
@@ -2053,14 +2142,15 @@ $('authDlg').addEventListener('click', async e => {
     }
   } catch (err) { msg.textContent = 'Could not sign in: ' + (err.message || err); }
 });
-$('acctBtn').onclick = () => { if (session) location.hash = '#/settings'; else openAuth(); };
+$('acctBtn').onclick = () => { if (session) location.hash = '#/u/' + session.user.id; else openAuth(); };
 function renderAcct() {
   const b = $('acctBtn');
   b.hidden = !acctOn();
-  if (acctOn()) b.innerHTML = session ? `<span class="av">${esc((session.name || session.user.email || '?').trim().charAt(0).toUpperCase())}</span><span class="nm">${esc(session.name || 'Account')}</span>` : 'Sign in';
+  if (acctOn()) b.innerHTML = session ? `<span class="av">${esc((session.name || session.user.email || '?').trim().charAt(0).toUpperCase())}${avatarImg(session.avatar)}</span><span class="nm">${esc(session.name || 'Account')}</span>` : 'Sign in';
   syncEditUI();
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
+  if (currentView() === 'profile') openProfile();
 }
 const syncInfo = { state:'idle', at:0, msg:'' };
 function setSync(state, msg) { syncInfo.state = state; syncInfo.msg = msg || ''; if (state === 'ok') syncInfo.at = Date.now(); if (currentView() === 'settings') renderSettings(); }
@@ -2197,6 +2287,175 @@ async function refreshRole() {   // e.g. you were just made an admin: pick it up
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncNow(); refreshRole(); } });
 window.addEventListener('online', () => syncNow());
 setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+
+// ---- Profile page: #/u/<account id> ----
+// The page loads through one database lookup (get_profile) that only hands back a collection or wishlist if its owner made it public.
+// Your own profile is always shown from this browser's live collection.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let prof = { id:'', state:'idle', data:null, msg:'' }, profTab = 'owned', profSort = 'name-asc', profLimit = 30;
+const profIdFromHash = () => { try { return decodeURIComponent((location.hash.match(/^#\/u\/([^/?#]+)/) || [])[1] || ''); } catch { return ''; } };
+const isMine = id => !!session && session.user.id === id;
+const PICO = {
+  box:   '<svg class="ico" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+  heart: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  swap:  '<svg class="ico" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/></svg>',
+  lock:  '<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  link:  '<svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.7-1.7"/></svg>',
+  star:  '<svg class="ico" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg>',
+};
+function openProfile() {   // called by the router
+  if (!acctOn()) { location.hash = '#/'; return; }
+  const id = profIdFromHash();
+  if (prof.id === id && prof.state !== 'idle' && prof.state !== 'err') return renderProfile();
+  profTab = 'owned'; profLimit = 30;
+  loadPublicProfile(id);
+}
+async function loadPublicProfile(id) {
+  prof = { id, state:'loading', data:null, msg:'' }; renderProfile();
+  if (!UUID_RE.test(id)) { prof.state = 'missing'; return renderProfile(); }
+  try {
+    const tok = session ? await ensureToken().catch(() => null) : null;
+    const r = await fetch(restUrl('rpc/get_profile'), { method:'POST', headers: sbHeaders(tok), body: JSON.stringify({ p_id:id }) });
+    if (!r.ok) throw await httpErr(r);
+    const d = await r.json();
+    if (prof.id !== id) return;
+    prof = { id, state: d && d.id ? 'ok' : 'missing', data:d, msg:'' };
+  } catch (e) { if (prof.id !== id) return; prof = { id, state:'err', data:null, msg:e.message || String(e) }; }
+  if (currentView() === 'profile') renderProfile();
+}
+function profMaps(d, mine) {   // this person's owned items (id -> lines) and wishlist (Set of ids), or null when they keep them private
+  let owned = null, wish = null;
+  if (mine) { owned = coll; wish = favs; }
+  else {
+    if (d.collection) { owned = {}; Object.entries(d.collection).forEach(([id, e]) => { if (e && !e.d) { const n = normEntry(e.v); if (n) owned[id] = n; } }); }
+    if (d.favs) { wish = new Set(); Object.entries(d.favs).forEach(([id, e]) => { if (e && e.v) wish.add(id); }); }
+  }
+  return { owned, wish };
+}
+function profRow(it, lines, wishMode) {
+  const credits = [...it._category, ...it._genre].join(', '), date = it.release_date || '';
+  const total = lines ? lines.reduce((n, l) => n + l.count, 0) : 0;
+  const stLabel = k => (STATUSES.find(x => x[0] === k) || [])[1] || '';
+  const tags = lines ? lines.map(l => {
+    const who = l.num != null ? 'No. ' + l.num : l.count > 1 ? l.count + '×' : '';
+    return [who, l.edition === 'encore' ? 'Encore' : '', it._material.length > 1 ? l.material : '', it._isSet ? '' : stLabel(l.status)].filter(Boolean).join(' · ');
+  }).filter(Boolean) : [];
+  const price = it._price === null && it._parentNames.length ? 'Sold in set' : (it._priceInfo.varies ? 'From ' : '') + money(it);
+  return `<button type="button" class="prow" data-pitem="${it._id}">
+    <span class="pth">${thumbOf(it) ? `<img loading="lazy" src="${esc(thumbOf(it))}" alt="">` : 'No image'}</span>
+    <span class="pmain"><span class="pname">${esc(it.name)}</span>
+      <span class="pmeta" style="display:block">${esc([credits, date].filter(Boolean).join(' · '))}</span>
+      ${it._isSet ? `<span class="pmeta" style="display:block">Box set · ${it._children.length} ${it._children.length === 1 ? 'item' : 'items'} inside</span>` : ''}
+      ${tags.length ? `<span class="ptags">${tags.map(t => `<span class="ptag">${esc(t)}</span>`).join('')}</span>` : ''}</span>
+    <span class="pcount${wishMode ? ' small' : ''}">${wishMode ? esc(price) : '×' + total}</span></button>`;
+}
+function renderProfile() {
+  const root = $('profileView');
+  if (prof.state === 'loading' || prof.state === 'idle') { root.innerHTML = '<div class="pwrap" style="padding-top:60px;color:var(--muted)">Loading profile…</div>'; return; }
+  if (prof.state !== 'ok') {
+    root.innerHTML = `<div class="pwrap"><div class="pcard" style="margin-top:44px"><div class="pempty">${PICO.lock}<b>${prof.state === 'missing' ? 'Profile not found' : 'Could not load this profile'}</b>
+      ${prof.state === 'missing' ? 'That account does not exist, or the link is wrong.' : esc(prof.msg || 'Try again in a moment.')}</div></div></div>`;
+    return;
+  }
+  const d = prof.data, mine = isMine(d.id), { owned, wish } = profMaps(d, mine);
+  const ownedItems = owned ? items.filter(it => owned[it.id]) : [], wishItems = wish ? items.filter(it => wish.has(it.id)) : [];
+  const pieces = ownedItems.filter(it => !it._isSet).reduce((n, it) => n + owned[it.id].lines.reduce((m, l) => m + l.count, 0), 0);
+  const sets = ownedItems.filter(it => it._isSet).reduce((n, it) => n + owned[it.id].lines.reduce((m, l) => m + l.count, 0), 0);
+  const name = (mine && session.name) || d.name || 'Collector', av = d.avatar || (mine ? session.avatar : '');
+  const since = d.joined ? new Date(d.joined).toLocaleDateString('en-US', { month:'long', year:'numeric' }) : '';
+  const staff = d.role && d.role !== 'user';
+  const tab = ['owned', 'wish'].includes(profTab) ? profTab : 'owned';
+  const tabInfo = (key, ico, label, list, count, priv) => `<button type="button" class="ptab${tab === key ? ' on' : ''}" data-ptab="${key}" aria-pressed="${tab === key}">${ico}
+      <span><b>${priv ? 'Private' : count}</b><small>${label}</small></span></button>`;
+  let body;
+  const lock = what => `<div class="pempty">${PICO.lock}<b>${esc(name)} keeps ${what} private</b>Only they can see it.</div>`;
+  if (tab === 'owned') {
+    if (!owned) body = lock('their collection');
+    else {
+      const list = sorted(ownedItems, profSort);
+      body = `${mine ? `<div class="notice">${d.collection_public ? 'Your collection is public: anyone with your profile link can see it.' : 'Only you can see this. To let others see your collection, turn it on under Settings → Profile.'}</div>` : ''}
+        <div class="ptool"><label class="sort"><select id="profSort" aria-label="Sort">${[['name-asc','Name A–Z'],['date-desc','Newest'],['date-asc','Oldest']].map(([v, l]) => `<option value="${v}" ${profSort === v ? 'selected' : ''}>Sort by: ${l}</option>`).join('')}</select></label>
+          <span class="spacer"></span>${mine ? '<a class="btn" href="#/collection">Manage collection</a>' : ''}</div>
+        ${list.length ? list.slice(0, profLimit).map(it => profRow(it, owned[it.id].lines, false)).join('') + (list.length > profLimit ? `<div class="pmore"><button class="btn" type="button" data-pmore>Show more (${list.length - profLimit} left)</button></div>` : '')
+          : `<div class="pempty">${PICO.box}<b>Nothing here yet</b>${mine ? 'Add items from the catalogue and they will show up here.' : `${esc(name)} has not added anything yet.`}</div>`}`;
+    }
+  } else {
+    if (!wish) body = lock('their wishlist');
+    else {
+      const list = sorted(wishItems, profSort);
+      body = `${mine ? `<div class="notice">${d.wishlist_public ? 'Your wishlist is public: anyone with your profile link can see it.' : 'Only you can see this. To let others see your wishlist, turn it on under Settings → Profile.'}</div>` : ''}
+        <div class="ptool"><label class="sort"><select id="profSort" aria-label="Sort">${[['name-asc','Name A–Z'],['date-desc','Newest'],['date-asc','Oldest']].map(([v, l]) => `<option value="${v}" ${profSort === v ? 'selected' : ''}>Sort by: ${l}</option>`).join('')}</select></label></div>
+        ${list.length ? list.slice(0, profLimit).map(it => profRow(it, null, true)).join('') + (list.length > profLimit ? `<div class="pmore"><button class="btn" type="button" data-pmore>Show more (${list.length - profLimit} left)</button></div>` : '')
+          : `<div class="pempty">${PICO.heart}<b>Wishlist is empty</b>${mine ? 'Tap the heart on any release to add it.' : `${esc(name)} has not wished for anything yet.`}</div>`}`;
+    }
+  }
+  root.innerHTML = `
+    <div class="phero"><div class="pwrap phead">
+      <div class="pav"><div class="pavimg">${esc(name.trim().charAt(0).toUpperCase())}${avatarImg(av)}</div>
+        ${staff ? `<span class="pbadge role" title="${esc(d.role)}">${PICO.star}</span>` : ''}
+        <button class="pbadge link" type="button" data-pcopy title="Copy link to this profile" aria-label="Copy link to this profile">${PICO.link}</button></div>
+      <div class="pinfo"><h1>${esc(name)}${staff ? `<span class="rolepill">${esc(d.role)}</span>` : ''}</h1>
+        <div class="psub">${[since ? 'Collector since ' + since : '', owned ? pieces + (pieces === 1 ? ' item' : ' items') : ''].filter(Boolean).map(esc).join(' · ')}</div>
+        ${d.bio ? `<p class="pbio">${esc(d.bio)}</p>` : ''}
+        ${mine ? '<a class="plink" href="#/settings">Edit profile</a>' : ''}</div>
+    </div></div>
+    <div class="pwrap"><div class="pcard">
+      <div class="ptabs" role="group" aria-label="Profile sections">
+        ${tabInfo('owned', PICO.box, 'Collection' + (owned ? ' items' : ''), ownedItems, pieces, !owned)}
+        ${tabInfo('wish', PICO.heart, 'Wishlist', wishItems, wishItems.length, !wish)}
+        <button type="button" class="ptab" disabled title="Trading is coming later">${PICO.swap}<span><b>Soon</b><small>Trades</small></span></button>
+      </div>
+      <div class="pbody">${body}</div>
+    </div></div>`;
+}
+$('profileView').addEventListener('click', e => {
+  const t = e.target.closest('[data-ptab]'); if (t) { profTab = t.dataset.ptab; profLimit = 30; return renderProfile(); }
+  if (e.target.closest('[data-pmore]')) { profLimit += 30; return renderProfile(); }
+  const row = e.target.closest('[data-pitem]'); if (row) return openDetail(+row.dataset.pitem);
+  if (e.target.closest('[data-pcopy]')) {
+    const url = location.origin + location.pathname + '#/u/' + prof.id;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Profile link copied.', 'ok'), () => toast(url, 'ok'));
+  }
+});
+$('profileView').addEventListener('change', e => { if (e.target.id === 'profSort') { profSort = e.target.value; profLimit = 30; renderProfile(); } });
+
+// ---- Settings → Profile: display name, bio, and what the public can see ----
+let profDraft = null;   // unsaved text in the name / bio boxes, kept across re-renders
+function profGroup() {
+  if (!acctOn() || !session) return '';
+  const pr = session.prof;
+  if (!pr) return `<div class="sgroup"><h2>Profile</h2><div class="srow"><div class="stext"><b>Profile settings are not available yet</b><span>The database needs its profile upgrade first (see the setup guide).</span></div></div></div>`;
+  if (!profDraft || profDraft.uid !== session.user.id) profDraft = { uid:session.user.id, name: session.name || '', bio: pr.bio || '' };
+  const dr = profDraft;
+  return `<div class="sgroup"><h2>Profile</h2>
+    <div class="srow"><div class="stext"><b>Your public profile</b><span>Name and picture are shown to everyone. Your picture comes from Discord.</span>
+      <div class="pform"><label class="fld"><small>Display name</small><input id="profName" maxlength="60" value="${esc(dr.name)}" autocomplete="off"></label>
+        <label class="fld"><small>About you (up to 280 characters)</small><textarea id="profBio" maxlength="280">${esc(dr.bio)}</textarea></label>
+        <div><button class="btn primary" type="button" data-set="profsave">Save profile</button> <a class="linkbtn" style="margin-left:12px" href="#/u/${esc(session.user.id)}">View my profile</a></div></div></div></div>
+    <div class="srow"><div class="stext"><b id="pcLabel">Show my collection publicly</b><span>Anyone with the link to your profile can see your owned items. Off by default.</span></div>
+      <button class="switch" type="button" role="switch" aria-checked="${pr.cp}" aria-labelledby="pcLabel" data-set="pubcoll"></button></div>
+    <div class="srow"><div class="stext"><b id="pwLabel">Show my wishlist publicly</b><span>Anyone with the link to your profile can see your wishlist. Off by default.</span></div>
+      <button class="switch" type="button" role="switch" aria-checked="${pr.wp}" aria-labelledby="pwLabel" data-set="pubwish"></button></div></div>`;
+}
+async function saveProfile(patch, okMsg) {
+  try {
+    const tok = await ensureToken();
+    const r = await fetch(restUrl('profiles?id=eq.' + session.user.id), { method:'PATCH', headers:{ ...sbHeaders(tok), 'Prefer':'return=representation' }, body: JSON.stringify(patch) });
+    if (!r.ok) throw await httpErr(r);
+    const row = (await r.json())[0]; if (!row) throw new Error('nothing was saved');
+    if (row.display_name) session.name = row.display_name;
+    session.prof = { bio:row.bio || '', cp:!!row.collection_public, wp:!!row.wishlist_public };
+    saveSession(); prof.id = '';   // the profile page reloads next time it is opened
+    if (okMsg) toast(okMsg, 'ok');
+    renderAcct();
+  } catch (e) { toast('Could not save: ' + (e.message || e), 'err'); renderSettings(); }
+}
+$('settingsView').addEventListener('input', e => {
+  if (!profDraft) return;
+  if (e.target.id === 'profName') profDraft.name = e.target.value;
+  if (e.target.id === 'profBio') profDraft.bio = e.target.value;
+});
+
 acctReady = true;
 renderAcct();
 
