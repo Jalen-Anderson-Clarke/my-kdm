@@ -463,6 +463,11 @@
     .settings h1, .collection h1, .artists h1 { font-size:30px; }
     .logo { font-size:17px; white-space:normal; line-height:1.05; max-width:120px; }
   }
+  .toast { position:fixed; left:20px; bottom:20px; z-index:200; max-width:min(460px, calc(100vw - 40px)); display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:3px; background:var(--ink); color:var(--on-ink); font-size:14px; line-height:1.4; box-shadow:var(--sh2); }
+  .toast.err { background:var(--red); color:#fff; }
+  .toast button { flex:none; background:transparent; border:2px solid currentColor; color:inherit; font:700 12px var(--display); letter-spacing:.05em; text-transform:uppercase; padding:5px 10px; border-radius:3px; cursor:pointer; }
+  .keyrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .keyrow input { flex:1 1 220px; min-width:0; padding:9px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
 </style>
 </head>
 <body>
@@ -568,6 +573,7 @@
     <button class="btn danger" type="button" id="crOk">Remove</button>
   </div>
 </dialog>
+<div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
 <dialog id="delDlg" aria-labelledby="delTitle">
   <h2 id="delTitle">Delete this listing?</h2>
   <p id="delText"></p>
@@ -595,6 +601,9 @@
 
 <script>
 const CSV_URL = 'kdm-releases.csv';
+// Live catalogue: the address of your Worker (see kdm-api/README.md), e.g. 'https://kdm-api.yourname.workers.dev'.
+// Leave it empty and the site reads kdm-releases.csv next to index.html, with edits kept in this browser as before.
+const API_URL = 'https://kdm-api.archive-of-death.workers.dev';
 // Images live in a Cloudflare R2 bucket. A short name in image_url, like "estate-hero-male.webp", is looked up there.
 // A full https:// address, or a path starting with ./ or /, is used as written. Later: swap this for your custom domain.
 const IMAGE_BASE_URL = 'https://pub-bf29e54969b5480d9ad560dc37331202.r2.dev';
@@ -1232,7 +1241,7 @@ function formHTML(it) {   // it === null: a new listing
       ${it && edits[it.id] ? '<button class="linkbtn" type="button" data-edit-act="revert">Revert to CSV values</button>' : ''}
       ${it && canDelete() ? '<button class="linkbtn danger-link" type="button" data-edit-act="delete">Delete listing</button>' : ''}
     </div>
-    <p class="editnote">${it ? 'Changes are saved in this browser.' : 'New listings are saved in this browser.'} Use Settings → Download updated CSV to put them in your spreadsheet.</p></form>`;
+    <p class="editnote">${canPublish() ? 'Saving publishes to the live catalogue.' : (it ? 'Changes are saved in this browser.' : 'New listings are saved in this browser.') + (liveOn() ? ' Add your editor key in Settings to publish them.' : ' Use Settings → Download updated CSV to put them in your spreadsheet.')}</p></form>`;
 }
 function openEdit(id) {
   const it = items.find(i => i._id === id); if (!it) return;
@@ -1296,14 +1305,14 @@ function deleteListing(id) {
   added.forEach(r => { if (r.contained_in) r.contained_in = unlinkIds(r.contained_in, [id]); });
   Object.values(edits).forEach(e => { if (typeof e.contained_in === 'string') e.contained_in = unlinkIds(e.contained_in, [id]); });
   saveAdded(); saveEdits(); saveDeleted(); editingId = null; currentDetail = null; detailStack = [];
-  rebuild(); $('dlg').close();
+  rebuild(); $('dlg').close(); publish();
 }
 $('delCancel').onclick = () => { pendingDelete = null; $('delDlg').close(); };
 $('delDlg').addEventListener('close', () => { pendingDelete = null; });
 $('delOk').onclick = () => { const id = pendingDelete; pendingDelete = null; $('delDlg').close(); if (id) deleteListing(id); };
 function revertEdit(id) { delete edits[id]; saveEdits(); reopenAfterChange(id); }
 function reopenAfterChange(id) {
-  editingId = null; rebuild();
+  editingId = null; rebuild(); publish();
   const n = items.find(i => i.id === id); if (n) openDetail(n._id, undefined, true);
 }
 $('addListing').onclick = openAdd;
@@ -1322,13 +1331,73 @@ function toCSV(rows, cols) {
   const q = v => { v = String(v ?? ''); return /[",\n\r]|^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   return [cols.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n') + '\n';
 }
+const csvColumns = () => [...new Set(['id', ...Object.keys(baseRows[0] || {}), ...EDIT_FIELDS.map(f => f.k)])];
+const effectiveCSV = () => toCSV(effectiveRows().map(r => ({ ...r, id: rowKey(r) })), csvColumns());
 function downloadCSV() {
-  const rows = effectiveRows().map(r => ({ ...r, id: rowKey(r) }));
-  const cols = [...new Set(['id', ...Object.keys(baseRows[0] || {}), ...EDIT_FIELDS.map(f => f.k)])];
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([toCSV(rows, cols)], { type:'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([effectiveCSV()], { type:'text/csv;charset=utf-8' }));
   a.download = 'kdm-releases.csv'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ---- Live catalogue: the CSV lives in R2 behind a Worker (kdm-api/). Saving publishes straight to it. ----
+let apiEtag = '', liveState = 'off';   // off | live | offline (couldn't reach the Worker, showing the copy shipped with the site)
+let editKey = ''; try { editKey = localStorage.getItem('kdmEditKey') || ''; } catch {}
+const liveOn = () => !!API_URL;
+const apiCsv = () => API_URL.replace(/\/+$/, '') + '/csv';
+const canPublish = () => liveOn() && !!editKey;
+const pendingCount = () => editCount() + added.length + deleted.length;
+let toastTimer = 0;
+function toast(text, kind, action) {
+  clearTimeout(toastTimer);
+  $('toastText').textContent = text; $('toast').className = 'toast' + (kind === 'err' ? ' err' : ''); $('toast').hidden = false;
+  const b = $('toastBtn'); b.hidden = !action; if (action) { b.textContent = action.label; b.onclick = action.run; }
+  if (kind === 'ok') toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2600);
+}
+async function pullLatest() {
+  const r = await fetch(apiCsv(), { cache:'no-store' });
+  if (!r.ok) throw new Error('Could not load the latest catalogue (' + r.status + ').');
+  apiEtag = r.headers.get('ETag') || ''; baseRows = parseCSV(await r.text()); rebuild();
+}
+// Work out what is still unpublished, given what the server now holds (used if you edited while a save was in flight).
+function rebaseOnto(sent, desired) {
+  const sentMap = new Map(sent.map(r => [rowKey(r), r])), want = new Map(desired.map(r => [rowKey(r), r]));
+  edits = {}; added = []; deleted = [];
+  want.forEach((row, id) => {
+    const was = sentMap.get(id);
+    if (!was) { added.push({ ...row, id }); return; }
+    const d = {}; Object.keys(row).forEach(k => { if (String(row[k] ?? '') !== String(was[k] ?? '')) d[k] = row[k]; });
+    if (Object.keys(d).length) edits[id] = { ...d, id };
+  });
+  sentMap.forEach((_, id) => { if (!want.has(id)) deleted.push(id); });
+}
+let publishing = false, publishAgain = false;
+async function publish() {
+  if (!canPublish() || !pendingCount()) return;
+  if (publishing) { publishAgain = true; return; }
+  publishing = true; toast('Publishing…', 'busy');
+  try {
+    if (!apiEtag) throw new Error("this page isn't connected to the live catalogue. Reload it and try again");
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const sent = effectiveRows().map(r => ({ ...r, id: rowKey(r) })), snapshot = JSON.stringify([edits, added, deleted]);
+      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + editKey, 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag }, body: toCSV(sent, csvColumns()) });
+      if (res.status === 412) { await pullLatest(); continue; }   // someone saved first: take their version, keep our changes on top, try again
+      if (!res.ok) { let m = ''; try { m = (await res.json()).error; } catch {} throw new Error(m || ('server said ' + res.status)); }
+      apiEtag = (await res.json()).etag || res.headers.get('ETag') || '';
+      if (JSON.stringify([edits, added, deleted]) === snapshot) { edits = {}; added = []; deleted = []; }
+      else rebaseOnto(sent, effectiveRows());
+      baseRows = sent; saveEdits(); saveAdded(); saveDeleted();
+      toast('Published to the live catalogue.', 'ok');
+      if (currentView() === 'settings') renderSettings();
+      return;
+    }
+    throw new Error('the catalogue kept changing; try again');
+  } catch (e) {
+    toast('Saved in this browser only: ' + (e.message || e), 'err', { label:'Retry', run: publish });
+  } finally {
+    publishing = false;
+    if (publishAgain) { publishAgain = false; publish(); }
+  }
 }
 
 // ---- Settings (stored as one object so more options can be added later) ----
@@ -1372,6 +1441,14 @@ function renderSettings() {
           <span>Adds an “Edit listing” button to every item and set. This will become admin-only later.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${editToolsOn()}" aria-labelledby="editLabel" data-set="editTools"></button>
       </div>
+      ${liveOn() ? `<div class="srow">
+        <div class="stext"><b>Live catalogue</b>
+          <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
+          <div class="keyrow">
+            ${editKey ? '<button class="btn" type="button" data-set="clearKey">Remove key</button>' : '<input type="password" id="editKeyIn" placeholder="Editor key" autocomplete="off" aria-label="Editor key"><button class="btn primary" type="button" data-set="saveKey">Save key</button>'}
+            ${canPublish() && pendingCount() ? `<button class="btn" type="button" data-set="publish">Publish ${pendingCount()} unpublished ${pendingCount() === 1 ? 'change' : 'changes'}</button>` : ''}
+          </div></div>
+      </div>` : ''}
       <div class="srow">
         <div class="stext"><b>Download updated CSV</b>
           <span>${countText() ? countText() + ' in this browser.' : 'No edits yet.'}
@@ -1393,6 +1470,9 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
   if (b.dataset.set === 'export') { downloadCSV(); return; }
+  if (b.dataset.set === 'saveKey') { const v = ($('editKeyIn').value || '').trim(); if (v) { editKey = v; try { localStorage.setItem('kdmEditKey', v); } catch {} renderSettings(); publish(); } return; }
+  if (b.dataset.set === 'clearKey') { editKey = ''; try { localStorage.removeItem('kdmEditKey'); } catch {} renderSettings(); return; }
+  if (b.dataset.set === 'publish') { publish(); return; }
   if (b.dataset.set === 'discard') discardAsk = true;
   if (b.dataset.set === 'discard-no') discardAsk = false;
   if (b.dataset.set === 'discard-yes') { edits = {}; added = []; deleted = []; saveEdits(); saveAdded(); saveDeleted(); discardAsk = false; rebuild(); }
@@ -1790,9 +1870,16 @@ fetch('artists.csv', { cache:'no-cache' })
 
 fetch(MANIFEST_URL, { cache:'no-cache' })
   .then(r => r.ok ? r.json() : {}).catch(() => ({}))
-  .then(m => { imageManifest = m && typeof m === 'object' ? m : {}; return fetch(CSV_URL, { cache:'no-cache' }); })
+  .then(m => { imageManifest = m && typeof m === 'object' ? m : {}; })
+  .then(() => {
+    if (!liveOn()) return fetch(CSV_URL, { cache:'no-cache' });
+    return fetch(apiCsv(), { cache:'no-store' }).then(r => {
+      if (!r.ok) throw new Error(r.status);
+      apiEtag = r.headers.get('ETag') || ''; liveState = apiEtag ? 'live' : 'offline'; return r;
+    }).catch(() => { liveState = 'offline'; return fetch(CSV_URL, { cache:'no-cache' }); });   // can't reach it: show the copy that shipped with the site
+  })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-  .then(t => load(parseCSV(t)))
+  .then(t => { load(parseCSV(t)); if (liveState === 'live') publish(); })
   .catch(() => { $('notice').hidden = false; render(); });
 </script>
 </body>
