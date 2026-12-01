@@ -464,6 +464,9 @@
     .logo { font-size:17px; white-space:normal; line-height:1.05; max-width:120px; }
   }
   .toast { position:fixed; left:20px; bottom:20px; z-index:200; max-width:min(460px, calc(100vw - 40px)); display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:3px; background:var(--ink); color:var(--on-ink); font-size:14px; line-height:1.4; box-shadow:var(--sh2); }
+  .toast[hidden] { display:none; }
+  .toast { opacity:0; transform:translateY(8px); transition:opacity .35s ease, transform .35s ease; pointer-events:none; }
+  .toast.show { opacity:1; transform:none; pointer-events:auto; }
   .toast.err { background:var(--red); color:#fff; }
   .toast button { flex:none; background:transparent; border:2px solid currentColor; color:inherit; font:700 12px var(--display); letter-spacing:.05em; text-transform:uppercase; padding:5px 10px; border-radius:3px; cursor:pointer; }
   .keyrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
@@ -1347,12 +1350,17 @@ const liveOn = () => !!API_URL;
 const apiCsv = () => API_URL.replace(/\/+$/, '') + '/csv';
 const canPublish = () => liveOn() && !!editKey;
 const pendingCount = () => editCount() + added.length + deleted.length;
-let toastTimer = 0;
+let toastTimer = 0, toastHide = 0;
+function hideToast() {
+  clearTimeout(toastTimer); clearTimeout(toastHide);
+  $('toast').classList.remove('show'); toastHide = setTimeout(() => { $('toast').hidden = true; }, 400);   // after the fade
+}
 function toast(text, kind, action) {
-  clearTimeout(toastTimer);
-  $('toastText').textContent = text; $('toast').className = 'toast' + (kind === 'err' ? ' err' : ''); $('toast').hidden = false;
+  clearTimeout(toastTimer); clearTimeout(toastHide);
+  const t = $('toast');
+  $('toastText').textContent = text; t.className = 'toast' + (kind === 'err' ? ' err' : ''); t.hidden = false; void t.offsetWidth; t.classList.add('show');
   const b = $('toastBtn'); b.hidden = !action; if (action) { b.textContent = action.label; b.onclick = action.run; }
-  if (kind === 'ok') toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2600);
+  if (kind === 'ok') toastTimer = setTimeout(hideToast, 2200);
 }
 async function pullLatest() {
   const r = await fetch(apiCsv(), { cache:'no-store' });
