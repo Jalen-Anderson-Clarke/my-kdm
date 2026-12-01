@@ -471,6 +471,21 @@
   .toast button { flex:none; background:transparent; border:2px solid currentColor; color:inherit; font:700 12px var(--display); letter-spacing:.05em; text-transform:uppercase; padding:5px 10px; border-radius:3px; cursor:pointer; }
   .keyrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
   .keyrow input { flex:1 1 220px; min-width:0; padding:9px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; }
+  .acctbtn { font:700 12px var(--display); letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border:2px solid var(--ink); background:transparent; color:var(--ink); border-radius:3px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; margin-right:6px; }
+  .acctbtn[hidden] { display:none; }
+  .acctbtn:hover { border-color:var(--accent); color:var(--accent); }
+  .acctbtn .av { width:22px; height:22px; border-radius:50%; background:var(--ink); color:var(--on-ink); display:grid; place-items:center; font-size:11px; }
+  .acctbtn .nm { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #authDlg, #linkDlg { width:min(440px, 92vw); padding:26px 26px 22px; }
+  #authDlg h2, #linkDlg h2 { margin:0 0 8px; font:800 20px/1.2 var(--display); color:var(--head); letter-spacing:-.01em; }
+  #authDlg p, #linkDlg p { margin:0 0 8px; line-height:1.5; color:var(--text); }
+  #authDlg .crnote, #linkDlg .crnote { font-size:13px; color:var(--muted); }
+  #authDlg .stack, #linkDlg .stack { display:grid; gap:10px; margin:16px 0; }
+  #authDlg .or { text-align:center; color:var(--muted); font-size:13px; }
+  #authDlg input[type=email] { padding:10px 12px; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--text); font:inherit; min-width:0; }
+  #authDlg .crbtns, #linkDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
+  .rolepill { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:2px; background:var(--ink); color:var(--on-ink); font:700 11px var(--display); letter-spacing:.06em; text-transform:uppercase; vertical-align:middle; }
+  @media (max-width:700px) { .acctbtn .nm { display:none; } }
 </style>
 </head>
 <body>
@@ -486,6 +501,7 @@
       <input id="q" type="search" placeholder="Search releases…" aria-label="Search releases">
     </label>
     <div class="hicons">
+      <button class="acctbtn" id="acctBtn" type="button" hidden></button>
       <a class="iconbtn" id="settingsBtn" data-route="settings" href="#/settings" title="Settings" aria-label="Settings">
         <svg class="ico" viewBox="0 0 24 24" style="width:24px;height:24px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
       </a>
@@ -577,6 +593,30 @@
   </div>
 </dialog>
 <div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <h2 id="authTitle">Sign in</h2>
+  <p>Keep your collection and wishlist in sync across all your devices.</p>
+  <div class="stack">
+    <button class="btn primary" type="button" data-auth="discord">Continue with Discord</button>
+    <div class="or">or</div>
+    <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" aria-label="Email address">
+    <button class="btn" type="button" data-auth="email">Email me a sign-in link</button>
+  </div>
+  <p class="crnote" id="authMsg" role="status"></p>
+  <p class="crnote">Whatever is already in this browser’s collection is kept and added to your account.</p>
+  <div class="crbtns"><button class="btn" type="button" id="authCancel">Close</button></div>
+</dialog>
+<dialog id="linkDlg" aria-labelledby="linkTitle">
+  <h2 id="linkTitle">Your account already has a collection</h2>
+  <p id="linkText"></p>
+  <div class="stack">
+    <button class="btn primary" type="button" data-link="merge">Merge both</button>
+    <button class="btn" type="button" data-link="account">Use my account’s collection</button>
+    <button class="btn" type="button" data-link="replace">Replace my account with this browser’s</button>
+  </div>
+  <p class="crnote">Merging keeps everything from both. If the same item is in both, the account’s version is kept. Nothing is deleted from your account unless you pick “Replace”.</p>
+  <div class="crbtns"><button class="linkbtn" type="button" data-link="signout">Cancel and sign out</button></div>
+</dialog>
 <dialog id="delDlg" aria-labelledby="delTitle">
   <h2 id="delTitle">Delete this listing?</h2>
   <p id="delText"></p>
@@ -607,6 +647,15 @@ const CSV_URL = 'kdm-releases.csv';
 // Live catalogue: the address of your Worker (see kdm-api/README.md), e.g. 'https://kdm-api.yourname.workers.dev'.
 // Leave it empty and the site reads kdm-releases.csv next to index.html, with edits kept in this browser as before.
 const API_URL = 'https://kdm-api.archive-of-death.workers.dev';
+// Accounts (Supabase). Fill both in to turn sign-in and syncing on; leave them empty and the site works as a guest-only site.
+// SUPABASE_KEY is the project's public "anon / publishable" key. It is safe to put in a web page; your data is protected by the database rules.
+const SUPABASE_URL = 'https://fozsnrakjjjujildkfuy.supabase.co';   // e.g. 'https://abcdefgh.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_WpM1NlmEzahXxHlksNPEKw_SKT2i6Zw';
+var acctReady = false;   // becomes true once the account code below has loaded (saveColl can run before that)
+let session = null;      // { access_token, refresh_token, expires_at, user:{id,email}, role, name }
+try { session = JSON.parse(localStorage.getItem('kdmSession') || 'null'); } catch {}
+const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
+const isAdmin = () => !!(session && session.role === 'admin');
 // Images live in a Cloudflare R2 bucket. A short name in image_url, like "estate-hero-male.webp", is looked up there.
 // A full https:// address, or a path starting with ./ or /, is used as written. Later: swap this for your custom domain.
 const IMAGE_BASE_URL = 'https://pub-bf29e54969b5480d9ad560dc37331202.r2.dev';
@@ -863,7 +912,7 @@ function statusSeg(it, idx, short) {   // idx = which owned line this status bel
   return `<span class="statusseg">${STATUSES.map(([k, l, s]) =>
     `<button type="button" data-st="${k}" data-i="${it._id}" data-l="${idx}" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" title="${l}">${short ? s : l}</button>`).join('')}</span>`;
 }
-function saveColl() { try { localStorage.setItem('kdmCollection', JSON.stringify(coll)); } catch {} }
+function saveColl() { try { localStorage.setItem('kdmCollection', JSON.stringify(coll)); } catch {} if (acctReady) acctLocalChanged(); }
 const clampN = n => Math.max(0, Math.min(999, n));
 function ensureEntry(it) { return coll[it.id] || (coll[it.id] = { lines: [] }); }
 function addCopyOf(it, material, edition, num = null) {   // new copies start In Box, with every extra present
@@ -1202,7 +1251,7 @@ function effectiveRows() {   // CSV rows + edits + added listings, minus deleted
 }
 const editCount = () => baseRows.filter(r => edits[rowKey(r)]).length;
 const countText = () => [editCount() && `${editCount()} listing${editCount() === 1 ? '' : 's'} edited`, added.length && `${added.length} listing${added.length === 1 ? '' : 's'} added`, deleted.length && `${deleted.length} listing${deleted.length === 1 ? '' : 's'} deleted`].filter(Boolean).join(' · ');
-const editToolsOn = () => settings.editTools !== false;   // later: admin only
+const editToolsOn = () => acctOn() ? isAdmin() : settings.editTools !== false;   // with accounts on, only admins edit
 const canDelete = () => editToolsOn();   // later: admin only (check this before showing the button and again in deleteListing)
 const EDIT_FIELDS = [
   { k:'name', label:'Name', wide:true },
@@ -1287,10 +1336,16 @@ function saveEdit() {
   if (Object.keys(d).length) { if (!base.id) d.id = it.id; edits[it.id] = d; } else delete edits[it.id];
   saveEdits(); reopenAfterChange(it.id);
 }
-let pendingDelete = null;
+let pendingDelete = null, pendingAction = null;
+function askConfirm(o) {
+  pendingDelete = null; pendingAction = o.run;
+  $('delTitle').textContent = o.title; $('delText').textContent = o.text; $('delNote').textContent = o.note || ''; $('delOk').textContent = o.ok;
+  $('delDlg').showModal();
+}
 function askDelete(it) {
   if (!canDelete()) return;
-  pendingDelete = it.id;
+  pendingDelete = it.id; pendingAction = null;
+  $('delTitle').textContent = 'Delete this listing?'; $('delOk').textContent = 'Delete listing';
   const kids = it._children.length, owned = ownedWhere(it, () => true);
   $('delText').textContent = `“${it.name}” will be removed from the catalogue, and its row deleted from the CSV when you download it.`;
   $('delNote').textContent = [
@@ -1310,9 +1365,9 @@ function deleteListing(id) {
   saveAdded(); saveEdits(); saveDeleted(); editingId = null; currentDetail = null; detailStack = [];
   rebuild(); $('dlg').close(); publish();
 }
-$('delCancel').onclick = () => { pendingDelete = null; $('delDlg').close(); };
-$('delDlg').addEventListener('close', () => { pendingDelete = null; });
-$('delOk').onclick = () => { const id = pendingDelete; pendingDelete = null; $('delDlg').close(); if (id) deleteListing(id); };
+$('delCancel').onclick = () => { pendingDelete = null; pendingAction = null; $('delDlg').close(); };
+$('delDlg').addEventListener('close', () => { pendingDelete = null; pendingAction = null; });
+$('delOk').onclick = () => { const id = pendingDelete, act = pendingAction; pendingDelete = null; pendingAction = null; $('delDlg').close(); if (act) act(); else if (id) deleteListing(id); };
 function revertEdit(id) { delete edits[id]; saveEdits(); reopenAfterChange(id); }
 function reopenAfterChange(id) {
   editingId = null; rebuild(); publish();
@@ -1348,7 +1403,7 @@ let apiEtag = '', liveState = 'off';   // off | live | offline (couldn't reach t
 let editKey = ''; try { editKey = localStorage.getItem('kdmEditKey') || ''; } catch {}
 const liveOn = () => !!API_URL;
 const apiCsv = () => API_URL.replace(/\/+$/, '') + '/csv';
-const canPublish = () => liveOn() && !!editKey;
+const canPublish = () => liveOn() && (isAdmin() || (!acctOn() && !!editKey));
 const pendingCount = () => editCount() + added.length + deleted.length;
 let toastTimer = 0, toastHide = 0;
 function hideToast() {
@@ -1388,7 +1443,7 @@ async function publish() {
     if (!apiEtag) throw new Error("this page isn't connected to the live catalogue. Reload it and try again");
     for (let attempt = 0; attempt < 2; attempt++) {
       const sent = effectiveRows().map(r => ({ ...r, id: rowKey(r) })), snapshot = JSON.stringify([edits, added, deleted]);
-      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + editKey, 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag }, body: toCSV(sent, csvColumns()) });
+      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + (isAdmin() ? await ensureToken() : editKey), 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag }, body: toCSV(sent, csvColumns()) });
       if (res.status === 412) { await pullLatest(); continue; }   // someone saved first: take their version, keep our changes on top, try again
       if (!res.ok) { let m = ''; try { m = (await res.json()).error; } catch {} throw new Error(m || ('server said ' + res.status)); }
       apiEtag = (await res.json()).etag || res.headers.get('ETag') || '';
@@ -1420,6 +1475,7 @@ function renderSettings() {
   const dark = isDark();
   $('settingsView').innerHTML = `
     <h1>Settings</h1>
+    ${acctGroup()}
     <div class="sgroup">
       <h2>Appearance</h2>
       <div class="srow">
@@ -1444,16 +1500,16 @@ function renderSettings() {
     </div>
     <div class="sgroup">
       <h2>Catalogue data</h2>
-      <div class="srow">
+      ${acctOn() ? '' : `      <div class="srow">
         <div class="stext"><b id="editLabel">Show edit tools</b>
           <span>Adds an “Edit listing” button to every item and set. This will become admin-only later.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${editToolsOn()}" aria-labelledby="editLabel" data-set="editTools"></button>
-      </div>
-      ${liveOn() ? `<div class="srow">
+      </div>`}
+      ${liveOn() && (!acctOn() || isAdmin()) ? `<div class="srow">
         <div class="stext"><b>Live catalogue</b>
-          <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
+          <span>${liveState === 'live' ? 'Connected. ' : 'Not connected, so you are seeing the copy that shipped with the site. '}${acctOn() ? 'You are signed in as an admin: saving a listing publishes it for everyone.' : canPublish() ? 'Editor key saved on this device: saving a listing publishes it for everyone.' : 'Enter the editor key to publish your edits for everyone; without it, edits stay in this browser.'}</span>
           <div class="keyrow">
-            ${editKey ? '<button class="btn" type="button" data-set="clearKey">Remove key</button>' : '<input type="password" id="editKeyIn" placeholder="Editor key" autocomplete="off" aria-label="Editor key"><button class="btn primary" type="button" data-set="saveKey">Save key</button>'}
+            ${acctOn() ? '' : editKey ? '<button class="btn" type="button" data-set="clearKey">Remove key</button>' : '<input type="password" id="editKeyIn" placeholder="Editor key" autocomplete="off" aria-label="Editor key"><button class="btn primary" type="button" data-set="saveKey">Save key</button>'}
             ${canPublish() && pendingCount() ? `<button class="btn" type="button" data-set="publish">Publish ${pendingCount()} unpublished ${pendingCount() === 1 ? 'change' : 'changes'}</button>` : ''}
           </div></div>
       </div>` : ''}
@@ -1477,6 +1533,10 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
+  if (b.dataset.set === 'signin') { openAuth(); return; }
+  if (b.dataset.set === 'signout') { acctSignOut(false); return; }
+  if (b.dataset.set === 'syncnow') { syncNow(); return; }
+  if (b.dataset.set === 'delacct') { askDeleteAccount(); return; }
   if (b.dataset.set === 'export') { downloadCSV(); return; }
   if (b.dataset.set === 'saveKey') { const v = ($('editKeyIn').value || '').trim(); if (v) { editKey = v; try { localStorage.setItem('kdmEditKey', v); } catch {} renderSettings(); publish(); } return; }
   if (b.dataset.set === 'clearKey') { editKey = ''; try { localStorage.removeItem('kdmEditKey'); } catch {} renderSettings(); return; }
@@ -1507,7 +1567,7 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 $('q').addEventListener('input', () => { if (currentView() !== 'home') location.hash = '#/'; });
-function saveFavs() { try { localStorage.setItem('kdmFavs', JSON.stringify([...favs])); } catch {} }
+function saveFavs() { try { localStorage.setItem('kdmFavs', JSON.stringify([...favs])); } catch {} if (acctReady) acctLocalChanged(); }
 
 // ---- Collection actions ----
 // Removing copies asks first, unless the person ticked "Don't ask me again" (turn it back on in Settings)
@@ -1677,7 +1737,7 @@ function renderCollection() {
         ? 'Nothing in your collection yet. Browse the releases and use the + button on a card, or open an item or box set.'
         : 'Your wishlist is empty. Tap the heart on any release to add it.'}</div>`}
     </div>
-    <p class="cap">Your collection is saved in this browser only. Use Export to back it up or move it to another device.</p>`;
+    <p class="cap">${session ? 'Your collection is synced to your account. Export makes a backup file.' : acctOn() ? 'Your collection is saved in this browser. Sign in to keep it in sync across your devices. Export makes a backup file.' : 'Your collection is saved in this browser only. Use Export to back it up or move it to another device.'}</p>`;
 }
 function exportColl() {
   const data = { app:'my-kdm', version:2, exported:new Date().toISOString(), collection:coll, wishlist:[...favs] };
@@ -1865,6 +1925,281 @@ document.addEventListener('keydown', e => {
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 $('filePick').onchange = async e => { const f = e.target.files[0]; if (f) { load(parseCSV(await f.text())); $('notice').hidden = true; } };
 
+// ---- Accounts (Supabase): sign in with Discord or an emailed link; collection + wishlist sync across devices ----
+// Sign-in uses the PKCE flow over plain fetch (no library). Your collection stays in this browser as a cache and syncs to one row per account.
+// Sync merges by item: every changed item is stamped with the time it changed, and the newest stamp wins. A removed item leaves a small "removed" marker so deletions sync too.
+const sbHeaders = token => { const h = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }; if (token) h['Authorization'] = 'Bearer ' + token; return h; };   // new-style sb_publishable_ keys are not JWTs, so only a real user token goes in Authorization
+const sbBase = () => SUPABASE_URL.replace(/\/+$/, '');
+const authUrl = p => sbBase() + '/auth/v1/' + p, restUrl = p => sbBase() + '/rest/v1/' + p;
+const redirectTo = () => location.origin + location.pathname;
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pkcePair() {
+  const v = b64u(crypto.getRandomValues(new Uint8Array(48)));
+  return { v, c: b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) };
+}
+async function httpErr(r) {
+  let m = ''; try { const j = await r.json(); m = j.error_description || j.msg || j.message || j.error || ''; } catch {}
+  return new Error(m || ('server said ' + r.status));
+}
+const saveSession = () => { try { session ? localStorage.setItem('kdmSession', JSON.stringify(session)) : localStorage.removeItem('kdmSession'); } catch {} };
+
+// -- local sync bookkeeping: when each item last changed, so devices can merge --
+let meta = { uid:'', coll:{}, favs:{} };
+try { const m = JSON.parse(localStorage.getItem('kdmSyncMeta') || 'null'); if (m && typeof m === 'object') meta = { uid:m.uid || '', coll:m.coll || {}, favs:m.favs || {} }; } catch {}
+const saveMeta = () => { try { localStorage.setItem('kdmSyncMeta', JSON.stringify(meta)); } catch {} };
+const hashStr = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return h >>> 0; };
+const hashEntry = id => hashStr(JSON.stringify(normEntry(coll[id])));
+const canon = o => Array.isArray(o) ? '[' + o.map(canon).join(',') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}' : JSON.stringify(o);
+const linked = () => acctOn() && !!session && meta.uid === session.user.id;
+function touchLocal() {   // stamp whatever changed since the last time we looked
+  const now = Date.now();
+  Object.keys(coll).forEach(id => { const h = hashEntry(id), m = meta.coll[id]; if (!m || m.d || m.h !== h) meta.coll[id] = { t:now, h }; });
+  Object.keys(meta.coll).forEach(id => { if (!(id in coll) && !meta.coll[id].d) meta.coll[id] = { t:now, d:1 }; });
+  favs.forEach(id => { if (!meta.favs[id] || !meta.favs[id].v) meta.favs[id] = { t:now, v:1 }; });
+  Object.keys(meta.favs).forEach(id => { if (meta.favs[id].v && !favs.has(id)) meta.favs[id] = { t:now, v:0 }; });
+}
+function buildLocal() {
+  const c = {}, f = {};
+  Object.keys(meta.coll).forEach(id => { const m = meta.coll[id]; if (m.d) c[id] = { t:m.t, d:1 }; else if (coll[id]) c[id] = { t:m.t, v:coll[id] }; });
+  Object.keys(meta.favs).forEach(id => { f[id] = { t:meta.favs[id].t, v:meta.favs[id].v ? 1 : 0 }; });
+  return { collection:c, favs:f };
+}
+function mergeMap(a, b) {   // a = this device, b = account; the newest stamp wins, the account wins a tie
+  const out = {}; new Set([...Object.keys(a), ...Object.keys(b)]).forEach(id => { const x = a[id], y = b[id]; out[id] = !x ? y : !y ? x : (x.t > y.t ? x : y); });
+  return out;
+}
+function persistLocal() {
+  try { localStorage.setItem('kdmCollection', JSON.stringify(coll)); localStorage.setItem('kdmFavs', JSON.stringify([...favs])); } catch {}
+  saveMeta();
+}
+function applyMerged(doc) {
+  const before = canon([coll, [...favs].sort()]);
+  coll = {}; meta.coll = {}; meta.favs = {};
+  Object.entries(doc.collection).forEach(([id, e]) => {
+    if (e.d) { meta.coll[id] = { t:e.t, d:1 }; return; }
+    const n = normEntry(e.v); if (n) { coll[id] = n; meta.coll[id] = { t:e.t, h:hashStr(JSON.stringify(n)) }; }
+  });
+  const f = new Set();
+  Object.entries(doc.favs).forEach(([id, e]) => { meta.favs[id] = { t:e.t, v:e.v ? 1 : 0 }; if (e.v) f.add(id); });
+  favs = f; persistLocal();
+  if (canon([coll, [...favs].sort()]) !== before) { migrateColl(); refreshViews(); }
+}
+
+// -- session --
+let refreshing = null;
+function ensureToken() {
+  if (!session) return Promise.resolve(null);
+  if (session.expires_at - 60 > Date.now() / 1000) return Promise.resolve(session.access_token);
+  if (!refreshing) refreshing = (async () => {
+    const r = await fetch(authUrl('token?grant_type=refresh_token'), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ refresh_token: session.refresh_token }) });
+    if (!r.ok) {
+      if (r.status >= 400 && r.status < 500) { session = null; saveSession(); renderAcct(); }   // signed out elsewhere or expired: keep the local copy, just stop syncing
+      throw new Error('Your sign-in expired. Please sign in again.');
+    }
+    takeSession(await r.json(), true);
+  })().finally(() => { refreshing = null; });
+  return refreshing.then(() => session.access_token);
+}
+function takeSession(j, keepProfile) {
+  const u = j.user || {}, md = u.user_metadata || {};
+  session = { access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
+    user:{ id:u.id || session?.user?.id, email:u.email || session?.user?.email || '' },
+    role: keepProfile && session ? session.role : '', name: keepProfile && session ? session.name : (md.full_name || md.name || md.user_name || (u.email || '').split('@')[0] || '') };
+  saveSession();
+}
+async function loadProfile() {
+  const tok = await ensureToken(); if (!tok) return;
+  const r = await fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=role,display_name'), { headers: sbHeaders(tok) });
+  if (!r.ok) return;
+  const row = (await r.json())[0];
+  if (row) { session.role = row.role || 'user'; if (row.display_name) session.name = row.display_name; saveSession(); }
+}
+
+// -- signing in --
+async function startOAuth(provider) {
+  const { v, c } = await pkcePair(); try { localStorage.setItem('kdmPkce', v); } catch {}
+  location.href = authUrl('authorize') + '?' + new URLSearchParams({ provider, redirect_to: redirectTo(), code_challenge:c, code_challenge_method:'s256' });
+}
+async function emailLink(email) {
+  const { v, c } = await pkcePair(); try { localStorage.setItem('kdmPkce', v); } catch {}
+  const r = await fetch(authUrl('otp?' + new URLSearchParams({ redirect_to: redirectTo() })), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ email, create_user:true, code_challenge:c, code_challenge_method:'s256' }) });
+  if (!r.ok) throw await httpErr(r);
+}
+async function exchangeCode(code) {
+  let v = ''; try { v = localStorage.getItem('kdmPkce') || ''; localStorage.removeItem('kdmPkce'); } catch {}
+  if (!v) throw new Error('Open the sign-in link in the same browser you asked for it in.');
+  const r = await fetch(authUrl('token?grant_type=pkce'), { method:'POST', headers: sbHeaders(), body: JSON.stringify({ auth_code:code, code_verifier:v }) });
+  if (!r.ok) throw await httpErr(r);
+  takeSession(await r.json(), false);
+  await loadProfile().catch(() => {});
+}
+const bootParams = new URLSearchParams(location.search);   // read before the page cleans the address bar
+const bootCode = bootParams.get('code'), bootError = bootParams.get('error_description') || bootParams.get('error');
+if (bootCode || bootError) { history.replaceState(null, '', location.pathname + '#/settings'); }
+
+// -- the sign-in / account UI --
+function openAuth() { $('authMsg').textContent = ''; $('authEmail').value = ''; $('authDlg').showModal(); $('authEmail').blur(); }
+$('authCancel').onclick = () => $('authDlg').close();
+$('authDlg').addEventListener('click', async e => {
+  const b = e.target.closest('[data-auth]'); if (!b) return;
+  const msg = $('authMsg');
+  try {
+    if (b.dataset.auth === 'discord') { msg.textContent = 'Taking you to Discord…'; await startOAuth('discord'); }
+    if (b.dataset.auth === 'email') {
+      const em = $('authEmail').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(em)) { msg.textContent = 'Enter your email address first.'; return; }
+      msg.textContent = 'Sending…'; await emailLink(em);
+      msg.textContent = 'Check your email for the sign-in link. Open it in this same browser.';
+    }
+  } catch (err) { msg.textContent = 'Could not sign in: ' + (err.message || err); }
+});
+$('acctBtn').onclick = () => { if (session) location.hash = '#/settings'; else openAuth(); };
+function renderAcct() {
+  const b = $('acctBtn');
+  b.hidden = !acctOn();
+  if (acctOn()) b.innerHTML = session ? `<span class="av">${esc((session.name || session.user.email || '?').trim().charAt(0).toUpperCase())}</span><span class="nm">${esc(session.name || 'Account')}</span>` : 'Sign in';
+  syncEditUI();
+  if (currentView() === 'settings') renderSettings();
+  if (currentView() === 'collection') renderCollection();
+}
+const syncInfo = { state:'idle', at:0, msg:'' };
+function setSync(state, msg) { syncInfo.state = state; syncInfo.msg = msg || ''; if (state === 'ok') syncInfo.at = Date.now(); if (currentView() === 'settings') renderSettings(); }
+function ago(t) { const s = Math.round((Date.now() - t) / 1000); return s < 10 ? 'just now' : s < 60 ? s + ' seconds ago' : s < 3600 ? Math.round(s / 60) + ' minutes ago' : Math.round(s / 3600) + ' hours ago'; }
+function acctGroup() {
+  if (!acctOn()) return '';
+  if (!session) return `<div class="sgroup"><h2>Account</h2><div class="srow">
+      <div class="stext"><b>Not signed in</b><span>Sign in to keep your collection and wishlist in sync across your devices. Until then they are saved in this browser only.</span></div>
+      <button class="btn primary" type="button" data-set="signin">Sign in</button></div></div>`;
+  const st = syncInfo.state === 'syncing' ? 'Syncing…' : syncInfo.state === 'err' ? 'Could not sync: ' + esc(syncInfo.msg) + ' Your changes are kept in this browser and will retry.' : syncInfo.at ? 'Synced ' + ago(syncInfo.at) + '.' : 'Waiting to sync.';
+  return `<div class="sgroup"><h2>Account</h2>
+    <div class="srow"><div class="stext"><b>${esc(session.name || 'Signed in')}${session.role && session.role !== 'user' ? `<span class="rolepill">${esc(session.role)}</span>` : ''}</b>
+      <span>${esc(session.user.email || 'Signed in with Discord')}. Signing out removes the collection from this browser; it stays safe in your account.</span></div>
+      <button class="btn" type="button" data-set="signout">Sign out</button></div>
+    <div class="srow"><div class="stext"><b>Sync</b><span>${st}</span></div>
+      <button class="btn" type="button" data-set="syncnow" ${syncInfo.state === 'syncing' ? 'disabled' : ''}>Sync now</button></div>
+    <div class="srow"><div class="stext"><b>Delete account</b><span>Permanently deletes your account and the synced copy of your collection and wishlist.</span></div>
+      <button class="btn danger" type="button" data-set="delacct">Delete account</button></div></div>`;
+}
+function askDeleteAccount() {
+  askConfirm({ title:'Delete your account?', text:'This permanently deletes your account and the synced copy of your collection and wishlist. It cannot be undone.',
+    note:'The collection already on this device stays here as a guest collection. Export it first if you want a backup file.', ok:'Delete account',
+    run: async () => {
+      try {
+        const tok = await ensureToken();
+        const r = await fetch(restUrl('rpc/delete_my_account'), { method:'POST', headers: sbHeaders(tok), body:'{}' });
+        if (!r.ok) throw await httpErr(r);
+        session = null; saveSession(); meta = { uid:'', coll:{}, favs:{} }; saveMeta(); renderAcct(); toast('Your account was deleted.', 'ok');
+      } catch (e) { toast('Could not delete the account: ' + (e.message || e), 'err'); }
+    } });
+}
+async function acctSignOut(force) {
+  if (!force && linked()) {
+    await syncNow();
+    if (syncInfo.state === 'err') { toast("Your latest changes couldn't be saved to your account.", 'err', { label:'Sign out anyway', run: () => acctSignOut(true) }); return; }
+  }
+  try { if (session) await fetch(authUrl('logout'), { method:'POST', headers: sbHeaders(session.access_token) }); } catch {}
+  session = null; saveSession();
+  coll = {}; favs = new Set(); meta = { uid:'', coll:{}, favs:{} }; persistLocal();
+  syncInfo.state = 'idle'; syncInfo.at = 0; hideToast();
+  renderAcct(); refreshViews();
+}
+
+// -- syncing --
+async function fetchRow() {
+  const tok = await ensureToken();
+  const r = await fetch(restUrl('user_data?user_id=eq.' + session.user.id + '&select=collection,favs,updated_at'), { headers: sbHeaders(tok) });
+  if (!r.ok) throw await httpErr(r);
+  return (await r.json())[0] || null;
+}
+async function pushRow(row, doc) {
+  const tok = await ensureToken(), uid = session.user.id, body = JSON.stringify({ collection:doc.collection, favs:doc.favs });
+  const h = { ...sbHeaders(tok), 'Prefer': 'return=representation' };
+  if (!row) {
+    const r = await fetch(restUrl('user_data'), { method:'POST', headers:h, body: JSON.stringify({ user_id:uid, collection:doc.collection, favs:doc.favs }) });
+    if (r.status === 409) return false;   // another device created the row first
+    if (!r.ok) throw await httpErr(r);
+    return true;
+  }
+  const r = await fetch(restUrl('user_data?user_id=eq.' + uid + '&updated_at=eq.' + encodeURIComponent(row.updated_at)), { method:'PATCH', headers:h, body });
+  if (!r.ok) throw await httpErr(r);
+  const out = await r.json(); return Array.isArray(out) && out.length > 0;   // empty = someone saved in between
+}
+let syncPromise = null, syncAgain = false, syncTimer = 0;
+function syncNow() {
+  if (!linked()) return Promise.resolve();
+  if (syncPromise) { syncAgain = true; return syncPromise; }
+  syncPromise = (async () => {
+    setSync('syncing');
+    try {
+      for (let i = 0; i < 4; i++) {
+        const row = await fetchRow();
+        touchLocal();
+        const remote = { collection:row?.collection || {}, favs:row?.favs || {} }, local = buildLocal();
+        const merged = { collection:mergeMap(local.collection, remote.collection), favs:mergeMap(local.favs, remote.favs) };
+        const old = Date.now() - 90 * 864e5;   // forget "removed" markers after 90 days
+        Object.keys(merged.collection).forEach(id => { if (merged.collection[id].d && merged.collection[id].t < old) delete merged.collection[id]; });
+        Object.keys(merged.favs).forEach(id => { if (!merged.favs[id].v && merged.favs[id].t < old) delete merged.favs[id]; });
+        applyMerged(merged);
+        if (row && canon(merged.collection) === canon(remote.collection) && canon(merged.favs) === canon(remote.favs)) { setSync('ok'); return; }
+        if (await pushRow(row, merged)) { setSync('ok'); return; }
+      }
+      throw new Error('your data kept changing on another device');
+    } catch (e) { setSync('err', e.message || String(e)); }
+  })().finally(() => { syncPromise = null; if (syncAgain) { syncAgain = false; syncNow(); } });
+  return syncPromise;
+}
+function acctLocalChanged() {   // called whenever the collection or wishlist is saved
+  if (!linked()) return;
+  touchLocal(); saveMeta();
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200);
+}
+let linkResolve = null;
+function askLink(n) {
+  $('linkText').textContent = `This browser has ${n.localN} owned ${n.localN === 1 ? 'item' : 'items'} and ${n.localF} on the wishlist. Your account has ${n.remoteN} owned and ${n.remoteF} on the wishlist. What should happen?`;
+  $('linkDlg').showModal();
+  return new Promise(res => { linkResolve = res; });
+}
+$('linkDlg').addEventListener('cancel', e => e.preventDefault());   // must pick one
+$('linkDlg').addEventListener('click', e => { const b = e.target.closest('[data-link]'); if (b && linkResolve) { const f = linkResolve; linkResolve = null; $('linkDlg').close(); f(b.dataset.link); } });
+async function linkAndSync() {   // first time this browser meets this account
+  const uid = session.user.id; if (meta.uid === uid) return syncNow();
+  let row; try { row = await fetchRow(); } catch (e) { setSync('err', e.message); return; }
+  const remoteN = row ? Object.values(row.collection).filter(e => !e.d).length : 0, remoteF = row ? Object.values(row.favs).filter(e => e.v).length : 0;
+  let choice = 'merge';
+  if ((Object.keys(coll).length || favs.size) && (remoteN || remoteF)) choice = await askLink({ localN:Object.keys(coll).length, localF:favs.size, remoteN, remoteF });
+  if (choice === 'signout') return acctSignOut(true);
+  meta = { uid, coll:{}, favs:{} };
+  if (choice === 'account') { coll = {}; favs = new Set(); }
+  const now = Date.now(), base = choice === 'replace' ? now : 1;   // merging: this browser's items are "older", so the account's version wins a clash
+  Object.keys(coll).forEach(id => { meta.coll[id] = { t:base, h:hashEntry(id) }; });
+  favs.forEach(id => { meta.favs[id] = { t:base, v:1 }; });
+  if (choice === 'replace' && row) {
+    Object.keys(row.collection).forEach(id => { if (!(id in coll) && !row.collection[id].d) meta.coll[id] = { t:now, d:1 }; });
+    Object.keys(row.favs).forEach(id => { if (row.favs[id].v && !favs.has(id)) meta.favs[id] = { t:now, v:0 }; });
+  }
+  persistLocal(); await syncNow();
+}
+async function acctStart() {   // once the catalogue has loaded
+  if (!acctOn()) return;
+  try {
+    if (bootError) toast('Sign-in failed: ' + bootError, 'err');
+    else if (bootCode) { await exchangeCode(bootCode); toast('Signed in.', 'ok'); }
+    else if (session) await loadProfile();
+  } catch (e) { toast('Sign-in failed: ' + (e.message || e), 'err'); }
+  renderAcct();
+  if (session) await linkAndSync();
+  if (isAdmin() && liveState === 'live') publish();
+}
+async function refreshRole() {   // e.g. you were just made an admin: pick it up when you come back to the tab
+  if (!session) return; const was = session.role;
+  try { await loadProfile(); if (session && session.role !== was) renderAcct(); } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncNow(); refreshRole(); } });
+window.addEventListener('online', () => syncNow());
+setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+acctReady = true;
+renderAcct();
+
 route();
 
 // Optional: artists.csv with columns  name,website  (applies to sculptors and illustrators alike)
@@ -1887,8 +2222,8 @@ fetch(MANIFEST_URL, { cache:'no-cache' })
     }).catch(() => { liveState = 'offline'; return fetch(CSV_URL, { cache:'no-cache' }); });   // can't reach it: show the copy that shipped with the site
   })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-  .then(t => { load(parseCSV(t)); if (liveState === 'live') publish(); })
-  .catch(() => { $('notice').hidden = false; render(); });
+  .then(t => { load(parseCSV(t)); if (liveState === 'live') publish(); acctStart(); })
+  .catch(() => { $('notice').hidden = false; render(); acctStart(); });
 </script>
 </body>
 </html>
