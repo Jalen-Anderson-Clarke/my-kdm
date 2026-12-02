@@ -222,6 +222,88 @@
   .ctile img { width:100%; height:100%; object-fit:cover; display:block; }
   .ctile .cname { padding:10px 12px 12px; font-size:14px; font-weight:500; color:var(--ink); line-height:1.3; }
 
+  /* ---------- Hobby menu and pages ---------- */
+  .ddbtn { background:none; border:0; cursor:pointer; padding:6px 0; display:inline-flex; align-items:center; gap:6px; color:var(--ink); font-family:var(--display); text-transform:uppercase; letter-spacing:.06em; font-size:13px; font-weight:700; }
+  .ddbtn svg { width:11px; height:11px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .ddbtn.on { color:var(--accent-text); box-shadow:inset 0 -2px 0 var(--accent); }
+  .ddmenu { position:fixed; z-index:60; min-width:200px; background:var(--surface); border:1px solid var(--line); padding:6px 0; }
+  .ddmenu[hidden] { display:none; }
+  .ddmenu a { display:block; padding:11px 20px; color:var(--ink); text-decoration:none; font-family:var(--display); text-transform:uppercase; letter-spacing:.06em; font-size:13px; font-weight:700; }
+  .ddmenu a:hover { background:var(--soft); }
+  .ddmenu a.on { color:var(--accent-text); }
+  .ddmenu a[hidden] { display:none; }
+  .hobby { max-width:1200px; margin:0 auto; padding:36px 24px 60px; }
+  .hobby[hidden] { display:none; }
+  .hobby h1 { margin:0 0 18px; font-size:44px; font-weight:600; line-height:1.1; color:var(--ink); letter-spacing:-.015em; }
+  .hlead { margin:0 0 20px; color:var(--muted); max-width:70ch; }
+  .htabs { display:flex; gap:30px; border-bottom:1px solid var(--line); margin:0 0 18px; }
+  .htabs button { background:none; border:0; padding:10px 0; margin-bottom:-1px; border-bottom:3px solid transparent; cursor:pointer; font:700 13px var(--display); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .htabs button.on { color:var(--ink); border-bottom-color:var(--accent); }
+  .htools { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:24px; }
+  .htools .spacer { flex:1; }
+  .hsearch { width:min(340px, 100%); background:var(--surface); border:1px solid var(--line); border-radius:0; padding:10px 14px; font-size:15px; color:var(--text); }
+  .hsearch:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
+  .hgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:22px; }
+  .hgrid.sqgrid { grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
+  .hempty { grid-column:1 / -1; border:1px solid var(--line); padding:28px 22px; color:var(--muted); }
+  .hcard { background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; cursor:pointer; min-width:0; }
+  .hcard:hover, .hcard:focus-visible { border-color:var(--accent); outline:none; }
+  .hthumb { position:relative; aspect-ratio:16 / 10; background:var(--soft); display:grid; place-items:center; overflow:hidden; }
+  .hcard.sq .hthumb { aspect-ratio:1 / 1; }
+  .hthumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hnoimg { color:var(--muted); font:700 12px var(--display); letter-spacing:.06em; text-transform:uppercase; }
+  .hplay { position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:rgba(0,0,0,.72); display:grid; place-items:center; }
+  .hplay svg { width:24px; height:24px; fill:#fff; margin-left:3px; }
+  .hbody { padding:12px 14px 14px; display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .hname { font:700 16px/1.25 var(--display); color:var(--head); overflow-wrap:anywhere; }
+  .hmeta { font-size:13px; color:var(--muted); }
+  .hchips { display:flex; flex-wrap:wrap; gap:6px; }
+  .hchip { font-size:12px; border:1px solid var(--rule); padding:3px 9px; color:var(--text); text-decoration:none; background:var(--surface); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  a.hchip:hover { border-color:var(--accent); color:var(--accent-text); }
+  .hchip.more { color:var(--muted); }
+  #hobDlg { width:min(960px, 95vw); }
+  .hdhead { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:24px 26px 14px; }
+  .hdhead h2 { margin:4px 0 6px; font:800 28px/1.15 var(--display); color:var(--head); overflow-wrap:anywhere; }
+  .hkind { font:700 12px var(--display); letter-spacing:.06em; text-transform:uppercase; color:var(--accent-text); }
+  .hact { display:flex; align-items:center; gap:10px; flex:none; }
+  .hdbody { padding:0 26px 28px; display:flex; flex-direction:column; gap:18px; }
+  .hvideo { aspect-ratio:16 / 9; background:#000; }
+  .hvideo iframe { width:100%; height:100%; border:0; display:block; }
+  .hbig { background:var(--soft); display:grid; place-items:center; }
+  .hbig img { max-width:100%; max-height:66vh; object-fit:contain; display:block; }
+  .hthumbs { display:flex; gap:8px; flex-wrap:wrap; }
+  .hthumbs button { width:72px; height:72px; padding:0; border:2px solid var(--line); background:var(--soft); cursor:pointer; }
+  .hthumbs button.on { border-color:var(--accent); }
+  .hthumbs img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hbodytext { margin:0; white-space:pre-wrap; line-height:1.65; max-width:75ch; }
+  .hsteps { margin:0; padding-left:24px; display:flex; flex-direction:column; gap:18px; }
+  .hsteps li p { margin:0 0 10px; line-height:1.6; white-space:pre-wrap; }
+  .hsteps li img { max-width:100%; max-height:420px; display:block; }
+  #hobForm { width:min(640px, 94vw); padding:26px; }
+  #hobForm h2 { margin:0 0 14px; font-size:22px; color:var(--head); }
+  #hobForm .fld { margin-bottom:14px; }
+  #hobForm .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
+  .hrow { display:flex; gap:10px; }
+  .hrow input { flex:1; min-width:0; }
+  .hferr { color:var(--accent-text); margin:0 0 10px; font-size:14px; }
+  .hferr[hidden] { display:none; }
+  .hstep { display:grid; grid-template-columns:24px 1fr auto; gap:10px; align-items:start; margin-bottom:12px; }
+  .hstep > b { padding-top:9px; text-align:center; }
+  .hstepf { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .hstepf textarea { min-height:70px; }
+  .pair a { color:var(--accent-text); }
+  .admin .pend { display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:start; border:1px solid var(--line); padding:14px; margin-bottom:12px; }
+  .admin .pimgs { display:grid; grid-template-columns:repeat(2, 76px); gap:6px; }
+  .admin .pimgs img { width:76px; height:76px; object-fit:cover; background:var(--soft); display:block; }
+  .admin .pinfo2 { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .admin .pinfo2 p { margin:0; white-space:pre-wrap; }
+  .admin .pact { display:flex; flex-direction:column; gap:8px; }
+  @media (max-width:640px) {
+    .hobby h1 { font-size:30px; }
+    .hgrid, .hgrid.sqgrid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+    .hdhead { padding:18px 16px 10px; } .hdhead h2 { font-size:22px; } .hdbody { padding:0 16px 22px; }
+    .admin .pend { grid-template-columns:1fr; } .admin .pact { flex-direction:row; }
+  }
   /* ---------- admin panel ---------- */
   .admin { max-width:1200px; margin:0 auto; padding:36px 24px 60px; }
   .admin[hidden] { display:none; }
@@ -372,7 +454,7 @@
     .hwrap { flex-wrap:wrap; row-gap:0; gap:12px 24px; }
     .links { order:9; flex:0 0 calc(100% + 48px); gap:22px; margin:0 -24px -14px; padding:0 24px; border-top:1px solid var(--line); overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
     .links::-webkit-scrollbar { display:none; }
-    .links a { padding:11px 0; }
+    .links a, .ddbtn { padding:11px 0; }
   }
   @media (max-width:900px) {
     .shell { grid-template-columns:1fr; padding:20px 16px 50px; }
@@ -738,7 +820,7 @@
   <div class="hwrap">
     <a class="logo" href="#/"><span>Archive of Death</span></a>
     <nav class="links">
-      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="artists" id="navArtists" href="#/artists" hidden>Artists</a><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
+      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><span id="navHobbyWrap" hidden><button type="button" class="ddbtn" id="navHobby" data-route="hobby" aria-haspopup="true" aria-expanded="false" aria-controls="hobbyMenu">Hobby<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
     </nav>
     <label class="search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -822,6 +904,8 @@
 <section class="market" id="marketView" hidden></section>
 <section class="collection" id="collectionView" hidden></section>
 <section class="about" id="aboutView" hidden></section>
+<section class="hobby" id="guidesView" hidden></section>
+<section class="hobby" id="paintView" hidden></section>
 <section class="admin" id="adminView" hidden></section>
 <section class="settings" id="settingsView" hidden></section>
 <section class="profile" id="profileView" hidden></section>
@@ -911,6 +995,9 @@
 </dialog>
 <dialog id="listDlg" aria-labelledby="listTitle"><h2 id="listTitle">List an item</h2><div id="listBody"></div></dialog>
 <dialog id="lstDlg" aria-labelledby="lstTitle"><div id="lstBody"></div></dialog>
+<dialog id="hobDlg" aria-labelledby="hobTitle"><div id="hobBody"></div></dialog>
+<dialog id="hobForm" aria-labelledby="hobFormTitle"><div id="hobFormBody"></div></dialog>
+<div class="ddmenu" id="hobbyMenu" role="menu" aria-label="Hobby" hidden><a role="menuitem" data-route="artists" id="ddArtists" href="#/artists">Artists</a><a role="menuitem" data-route="guides" id="ddGuides" href="#/build-guides">Build Guides</a><a role="menuitem" data-route="paint" id="ddPaint" href="#/painting">Painting</a></div>
 <dialog id="dlg">
   <div class="dhead">
     <div class="dtitlewrap">
@@ -1127,7 +1214,6 @@ function money(it, m, ed) {   // with a material / edition: that price; otherwis
 }
 function valuesFor(it, key) {
   if (key === 'year') return it._year ? [it._year] : [];
-  if (key === 'category' && it._isSet && !it._category.some(c => c.toLowerCase() === 'box set')) return ['Box Set', ...it._category];   // anything that holds other listings counts as a Box Set
   if (key === 'included') {   // a set with a set_group is filed under that group name, so related boxes share one selector
     const out = new Set(it._parentItems.map(p => p._setGroup || p.name));
     if (it._setGroup && !it._children.length) out.add(it._setGroup);   // a grouped box with no listed contents is reachable through its group
@@ -1430,7 +1516,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
       <div id="collPanel" class="collpanel"></div>
       <div class="sec">
         <h3>Information</h3>
-        <div class="info-grid">${pairs.map(([k, v]) => `<div class="pair"><b>${k}:</b><span>${esc(v)}</span></div>`).join('')}</div>
+        <div class="info-grid" id="infoGrid">${pairs.map(([k, v]) => `<div class="pair"><b>${k}:</b><span>${esc(v)}</span></div>`).join('')}</div>
         ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
       </div>
       ${contents}
@@ -1439,6 +1525,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
       ${src}
     </div>`;
   renderCollPanel(it);
+  fillHobLinks(it);
   if (!$('dlg').open) $('dlg').showModal();
   if (!keepScroll) $('dlg').scrollTop = 0;
 }
@@ -1569,6 +1656,295 @@ $('artistsView').addEventListener('click', e => {
   if (location.hash === '#/' ) route(); else location.hash = '#/';
 });
 
+// ---- Hobby pages: Build Guides and Painting (tutorials + gallery). Posts live in Supabase (supabase/migrate-hobby.sql) ----
+const HOBBY_PUBLIC = false;   // false: only admins see the Hobby pages while they are being built. true: everyone, with members submitting gallery pieces for approval
+const hobbyOn = () => acctOn() && (HOBBY_PUBLIC || adminToolsOn()) && settings.hobby !== false;
+const hob = { posts:[], mine:[], loaded:false, error:'', uid:null };
+let hobPromise = null;
+const hobUI = { tab:'gallery', q:'', listing:'', base:'' };
+const KIND_LABEL = { tutorial:'Tutorial', guide:'Build guide', gallery:'Painted mini' };
+const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+const itemById = id => items.find(i => i.id === id);
+const tabKind = t => t === 'guides' ? 'guide' : t === 'tutorials' ? 'tutorial' : 'gallery';
+const hobHash = (tab, extra) => (tab === 'guides' ? '#/build-guides' : '#/painting/' + tab) + (extra ? '/' + extra : '');
+const hobDate = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); };
+const hobErr = e => /hobby_list|hobby_posts|does not exist|Could not find/i.test(String(e && e.message || e)) ? 'The Hobby tables are not set up yet. Run supabase/migrate-hobby.sql in the Supabase SQL editor.' : String(e && e.message || e);
+
+function hobRoute() {   // build-guides[/<id> | /for/<listing>]   painting[/gallery | /tutorials][/<id> | /for/<listing>]
+  const parts = location.hash.replace(/^#\//, '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'build-guides') { const r = { view:'guides', tab:'guides' }; if (parts[1] === 'for') r.listing = parts[2] || ''; else if (parts[1]) r.post = parts[1]; return r; }
+  const r = { view:'paint', tab: parts[1] === 'tutorials' ? 'tutorials' : 'gallery' };
+  if (parts[2] === 'for') r.listing = parts[3] || ''; else if (parts[2]) r.post = parts[2];
+  return r;
+}
+
+function videoOf(u) {   // YouTube and Vimeo links only; anything else is not embedded
+  try {
+    const x = new URL(String(u || '').trim()), h = x.hostname.replace(/^(www|m)\./, '');
+    let id = '';
+    if (h === 'youtu.be') id = x.pathname.slice(1).split('/')[0];
+    else if (h === 'youtube.com') id = x.searchParams.get('v') || (/^\/(?:embed|shorts|live)\/([\w-]{11})/.exec(x.pathname) || [])[1] || '';
+    if (/^[\w-]{11}$/.test(id)) return { id, src:'https://www.youtube-nocookie.com/embed/' + id, thumb:'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' };
+    if (h === 'vimeo.com') { const m = /^\/(\d+)/.exec(x.pathname); if (m) return { id:m[1], src:'https://player.vimeo.com/video/' + m[1], thumb:'' }; }
+  } catch {}
+  return null;
+}
+const postThumb = p => {
+  const v = videoOf(p.video_url); if (v && v.thumb) return v.thumb;
+  const s = (p.steps || []).find(x => safeUrl(x.image));
+  return safeUrl((p.images || [])[0]) || (s ? safeUrl(s.image) : '');
+};
+const hobText = p => [p.title, p.body, p.author_name, ...(p.listing_ids || []).map(id => (itemById(id) || {}).name || ''), ...(p.steps || []).map(s => s.text)].join(' ').toLowerCase();
+const hobChips = (ids, max) => {
+  ids = ids || [];
+  const shown = (max ? ids.slice(0, max) : ids).map(id => { const it = itemById(id); return it ? `<a class="hchip" href="#/" data-hob-listing="${esc(id)}">${esc(it.name)}</a>` : ''; }).join('');
+  return shown + (max && ids.length > max ? `<span class="hchip more">+${ids.length - max} more</span>` : '');
+};
+const PLAY = '<span class="hplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+
+async function loadHobby(force) {
+  if (!hobbyOn()) return;
+  const uid = session ? session.user.id : '';
+  if (hob.uid !== uid) { force = true; hob.uid = uid; }
+  if (hobPromise && !force) return hobPromise;
+  hobPromise = (async () => {
+    try {
+      hob.posts = (await sbRpc('hobby_list', { p_scope:'approved' })) || [];
+      hob.mine = session ? ((await sbRpc('hobby_list', { p_scope:'mine' }).catch(() => [])) || []) : [];
+      hob.error = ''; hob.loaded = true;
+    } catch (e) { hob.error = hobErr(e); hob.posts = []; hob.mine = []; hobPromise = null; }
+  })();
+  return hobPromise;
+}
+
+function hobCard(p) {
+  const th = postThumb(p), isV = !!videoOf(p.video_url), sq = p.kind === 'gallery';
+  const meta = [p.kind === 'gallery' && p.author_name ? 'by ' + esc(p.author_name) : '', esc(hobDate(p.created_at))].filter(Boolean).join(' · ');
+  return `<div class="hcard${sq ? ' sq' : ''}" tabindex="0" role="button" data-hob-open="${esc(p.id)}" aria-label="${esc(p.title)}">
+    <div class="hthumb">${th ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(th)}" alt="">` : `<span class="hnoimg">${esc(KIND_LABEL[p.kind])}</span>`}${isV ? PLAY : ''}</div>
+    <div class="hbody"><div class="hname">${esc(p.title)}</div><div class="hmeta">${meta}</div>
+      ${(p.listing_ids || []).length ? `<div class="hchips">${hobChips(p.listing_ids, 2)}</div>` : ''}</div></div>`;
+}
+function hobList() {
+  const kind = tabKind(hobUI.tab), q = hobUI.q.trim().toLowerCase();
+  return hob.posts.filter(p => p.kind === kind && (!hobUI.listing || (p.listing_ids || []).includes(hobUI.listing)) && (!q || hobText(p).includes(q)));
+}
+function renderHobGrid() {
+  const el = $('hobGrid'); if (!el) return;
+  if (hob.error) { el.innerHTML = `<div class="hempty">${esc(hob.error)}</div>`; return; }
+  if (!hob.loaded) { el.innerHTML = '<div class="hempty">Loading…</div>'; return; }
+  const list = hobList(), filtered = hobUI.q.trim() || hobUI.listing;
+  const what = { guides:'build guides', tutorials:'tutorials', gallery:'painted minis' }[hobUI.tab];
+  el.innerHTML = list.length ? list.map(hobCard).join('') : `<div class="hempty">${filtered ? 'Nothing matches.' : 'No ' + what + ' yet.'}</div>`;
+}
+function renderHobbyPage() {
+  const tab = hobUI.tab, root = $(tab === 'guides' ? 'guidesView' : 'paintView'); if (!root) return;
+  const other = $(tab === 'guides' ? 'paintView' : 'guidesView'); if (other) other.innerHTML = '';   // keep #hobGrid and #hobSearch unique
+  const staff = isStaff(), kind = tabKind(tab);
+  const lead = { guides:'Guides for assembling and building Kingdom Death miniatures.', tutorials:'Painting tutorials, each linked to the miniatures it covers.', gallery:'Painted miniatures from the community. Search by name, sculpt, or painter.' }[tab];
+  const add = tab === 'guides' ? (staff ? '<button class="btn primary" type="button" data-hob-new="guide">Add a build guide</button>' : '')
+    : tab === 'tutorials' ? (staff ? '<button class="btn primary" type="button" data-hob-new="tutorial">Add a tutorial</button>' : '')
+    : (session ? `<button class="btn primary" type="button" data-hob-new="gallery">${staff ? 'Add a painted mini' : 'Submit a painted mini'}</button>` : '');
+  const forIt = hobUI.listing ? itemById(hobUI.listing) : null;
+  const waiting = tab === 'gallery' && hob.mine.length ? `<div class="notice">You have ${hob.mine.length} ${hob.mine.length === 1 ? 'piece' : 'pieces'} waiting for approval. ${hob.mine.length === 1 ? 'It' : 'They'} will appear here once an admin approves ${hob.mine.length === 1 ? 'it' : 'them'}.</div>` : '';
+  root.innerHTML = `<h1>${tab === 'guides' ? 'Build Guides' : 'Painting'}</h1>
+    ${tab === 'guides' ? '' : `<div class="htabs" role="tablist"><button type="button" role="tab" class="${tab === 'gallery' ? 'on' : ''}" aria-selected="${tab === 'gallery'}" data-hob-tab="gallery">Gallery</button><button type="button" role="tab" class="${tab === 'tutorials' ? 'on' : ''}" aria-selected="${tab === 'tutorials'}" data-hob-tab="tutorials">Tutorials</button></div>`}
+    <p class="hlead">${lead}</p>
+    ${waiting}
+    <div class="htools"><input class="hsearch" id="hobSearch" type="search" placeholder="${tab === 'gallery' ? 'Search the gallery…' : tab === 'guides' ? 'Search build guides…' : 'Search tutorials…'}" aria-label="Search" value="${esc(hobUI.q)}">
+      ${forIt ? `<button class="tag link" type="button" data-hob-clearfor>For: ${esc(forIt.name)} ✕</button>` : ''}<span class="spacer"></span>${add}</div>
+    <div class="hgrid${tab === 'gallery' ? ' sqgrid' : ''}" id="hobGrid"></div>`;
+  renderHobGrid();
+}
+async function openHobby() {   // called by route() for #/build-guides and #/painting
+  const r = hobRoute();
+  if (hobUI.tab !== r.tab) hobUI.q = '';
+  hobUI.tab = r.tab; hobUI.listing = r.listing || '';
+  renderHobbyPage();
+  await loadHobby();
+  if (hobRoute().tab !== r.tab || !['guides', 'paint'].includes(currentView())) return;
+  renderHobbyPage();
+  if (r.post) openHobPost(r.post); else if ($('hobDlg').open) $('hobDlg').close();
+}
+
+// ---- A post, opened in a pop-up ----
+function openHobPost(id) {
+  const p = hob.posts.find(x => x.id === id);
+  if (!p) { toast('That post is no longer available.', 'err'); return; }
+  const v = videoOf(p.video_url), imgs = (p.images || []).map(safeUrl).filter(Boolean), steps = (p.steps || []).filter(s => s && (s.text || safeUrl(s.image)));
+  const canDel = isAdmin() || (!!session && p.author_id === session.user.id);
+  const tab = p.kind === 'guide' ? 'guides' : p.kind === 'tutorial' ? 'tutorials' : 'gallery';
+  hobUI.base = hobHash(tab, hobUI.listing ? 'for/' + encodeURIComponent(hobUI.listing) : '');
+  history.replaceState(null, '', hobHash(tab, encodeURIComponent(p.id)));
+  $('hobBody').innerHTML = `
+    <div class="hdhead"><div><span class="hkind">${esc(KIND_LABEL[p.kind])}</span><h2 id="hobTitle">${esc(p.title)}</h2>
+      <div class="hmeta">${[p.author_name ? 'by ' + esc(p.author_name) : '', esc(hobDate(p.created_at))].filter(Boolean).join(' · ')}</div></div>
+      <div class="hact">${isStaff() ? '<button class="btn" type="button" data-hob-edit>Edit</button>' : ''}${canDel ? '<button class="btn" type="button" data-hob-del>Delete</button>' : ''}
+        <button class="dclose" type="button" data-hob-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+    <div class="hdbody">
+      ${v ? `<div class="hvideo"><iframe src="${esc(v.src)}" title="${esc(p.title)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"></iframe></div>`
+        : p.video_url && safeUrl(p.video_url) ? `<p><a href="${esc(safeUrl(p.video_url))}" target="_blank" rel="noopener noreferrer">Watch the video</a></p>` : ''}
+      ${imgs.length ? `<div class="hbig"><img id="hobMain" referrerpolicy="no-referrer" src="${esc(imgs[0])}" alt="${esc(p.title)}"></div>
+        ${imgs.length > 1 ? `<div class="hthumbs">${imgs.map((u, n) => `<button type="button" class="${n ? '' : 'on'}" data-hob-img="${esc(u)}" aria-label="Image ${n + 1}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}` : ''}
+      ${p.body ? `<p class="hbodytext">${esc(p.body)}</p>` : ''}
+      ${steps.length ? `<div class="sec"><h3>Steps</h3><ol class="hsteps">${steps.map(s => `<li>${s.text ? `<p>${esc(s.text)}</p>` : ''}${safeUrl(s.image) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(safeUrl(s.image))}" alt="">` : ''}</li>`).join('')}</ol></div>` : ''}
+      ${(p.listing_ids || []).length ? `<div class="sec"><h3>${p.listing_ids.length === 1 ? 'Related listing' : 'Related listings'}</h3><div class="hchips">${hobChips(p.listing_ids)}</div></div>` : ''}
+    </div>`;
+  $('hobDlg').dataset.id = p.id;
+  if (!$('hobDlg').open) $('hobDlg').showModal();
+  $('hobDlg').scrollTop = 0;
+}
+$('hobDlg').addEventListener('close', () => {
+  $('hobBody').innerHTML = '';   // stops a playing video
+  if (['guides', 'paint'].includes(currentView()) && hobUI.base) history.replaceState(null, '', hobUI.base);
+});
+
+// ---- Add / edit form ----
+const hf = { kind:'', id:'', ids:[], steps:[], names:new Map() };
+function hfChipsHTML() {
+  $('hfChips').innerHTML = hf.ids.map(id => { const it = itemById(id); return `<button type="button" class="tag link" data-hf-rm="${esc(id)}" title="Remove">${esc(it ? it.name : id)} ✕</button>`; }).join('');
+}
+function hfStepsHTML() {
+  const el = $('hfSteps'); if (!el) return;
+  el.innerHTML = hf.steps.map((s, i) => `<div class="hstep"><b>${i + 1}</b><div class="hstepf"><textarea data-hf-st="${i}" data-k="text" placeholder="What to do in this step" maxlength="1000">${esc(s.text)}</textarea><input data-hf-st="${i}" data-k="image" placeholder="Photo link (optional, https://…)" value="${esc(s.image)}"></div><button type="button" class="btn" data-hf-strm="${i}" aria-label="Remove step ${i + 1}">✕</button></div>`).join('');
+}
+function openHobForm(kind, post) {
+  Object.assign(hf, { kind, id: post ? post.id : '', ids: post ? [...(post.listing_ids || [])] : [], steps: post ? (post.steps || []).map(s => ({ text:s.text || '', image:s.image || '' })) : [] });
+  if (kind === 'guide' && !hf.steps.length) hf.steps = [{ text:'', image:'' }];
+  const staff = isStaff(), label = { tutorial:'tutorial', guide:'build guide', gallery:'painted mini' }[kind];
+  hf.names = new Map(); const seen = new Map();
+  items.forEach(it => seen.set(it.name, (seen.get(it.name) || 0) + 1));
+  const opts = items.map(it => { const v = seen.get(it.name) > 1 ? `${it.name} (${it.id})` : it.name; hf.names.set(v, it.id); return `<option value="${esc(v)}"></option>`; }).join('');
+  $('hobFormBody').innerHTML = `
+    <h2 id="hobFormTitle">${post ? 'Edit' : 'Add'} ${label === 'painted mini' && !staff ? 'a painted mini' : 'a ' + label}</h2>
+    <div class="fld"><span>Title</span><input id="hfTitle" maxlength="120" value="${esc(post ? post.title : '')}"></div>
+    ${kind !== 'gallery' ? `<div class="fld"><span>Video link${kind === 'guide' ? ' (optional)' : ''}</span><input id="hfVideo" placeholder="https://www.youtube.com/watch?v=…" value="${esc(post ? post.video_url || '' : '')}"><small>YouTube or Vimeo.</small></div>` : ''}
+    ${kind === 'gallery' ? `<div class="fld"><span>Image links</span><textarea id="hfImages" placeholder="One link per line">${esc(post ? (post.images || []).join('\n') : '')}</textarea><small>Up to 8 links that start with https://. Only post photos you took, or have permission to share.</small></div>` : ''}
+    <div class="fld"><span>${kind === 'gallery' ? 'Notes (paints, techniques…)' : 'Description'}</span><textarea id="hfBody" maxlength="5000">${esc(post ? post.body || '' : '')}</textarea></div>
+    ${kind === 'guide' ? '<div class="fld"><span>Steps (optional)</span><div id="hfSteps"></div><div><button type="button" class="btn" data-hf-addstep>Add a step</button></div></div>' : ''}
+    <div class="fld"><span>Related listings</span><div class="hchips" id="hfChips"></div>
+      <div class="hrow"><input id="hfListing" list="hobListings" placeholder="Start typing a listing name…" autocomplete="off"><button type="button" class="btn" data-hf-addl>Add</button></div><datalist id="hobListings">${opts}</datalist></div>
+    <p class="hferr" id="hfErr" role="alert" hidden></p>
+    <div class="crbtns"><button class="btn" type="button" data-hf-cancel>Cancel</button><button class="btn primary" type="button" data-hf-save>${post ? 'Save changes' : staff ? 'Post' : 'Submit for approval'}</button></div>`;
+  hfChipsHTML(); hfStepsHTML();
+  if ($('hobDlg').open) $('hobDlg').close();
+  $('hobForm').showModal();
+}
+function hfAddListing() {
+  const box = $('hfListing'), v = box.value.trim(); if (!v) return;
+  let id = hf.names.get(v) || '';
+  if (!id) { const m = items.filter(it => it.name.toLowerCase() === v.toLowerCase()); if (m.length === 1) id = m[0].id; }
+  if (!id) { const m = items.filter(it => it.name.toLowerCase().includes(v.toLowerCase())); if (m.length === 1) id = m[0].id; }
+  if (!id) { hfError('Pick a listing from the list that appears as you type.'); return; }
+  if (!hf.ids.includes(id)) { if (hf.ids.length >= 12) { hfError('Up to 12 related listings.'); return; } hf.ids.push(id); }
+  box.value = ''; hfError(''); hfChipsHTML();
+}
+function hfError(m) { const e = $('hfErr'); if (!e) return; e.hidden = !m; e.textContent = m || ''; }
+async function hfSave(btn) {
+  const kind = hf.kind, title = $('hfTitle').value.trim(), body = $('hfBody').value.trim();
+  const video = $('hfVideo') ? $('hfVideo').value.trim() : '';
+  if ($('hfListing').value.trim()) { hfAddListing(); if ($('hfListing').value.trim()) return; }   // a name typed but not added yet
+  if (!title) return hfError('Give it a title.');
+  if (kind === 'tutorial' && !video) return hfError('Paste a YouTube or Vimeo link for the tutorial.');
+  if (video && !videoOf(video)) return hfError('That video link is not a YouTube or Vimeo link.');
+  let images = [], steps = [];
+  if (kind === 'gallery') {
+    const lines = $('hfImages').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!lines.length) return hfError('Add at least one image link.');
+    if (lines.length > 8) return hfError('Up to 8 image links.');
+    if (lines.some(l => !safeUrl(l))) return hfError('Every image link has to start with https://');
+    images = lines;
+  }
+  if (kind === 'guide') {
+    document.querySelectorAll('#hfSteps [data-hf-st]').forEach(el => { hf.steps[+el.dataset.hfSt][el.dataset.k] = el.value.trim(); });
+    steps = hf.steps.filter(s => s.text || s.image);
+    if (steps.some(s => s.image && !safeUrl(s.image))) return hfError('Step photo links have to start with https://');
+    if (!video && !steps.length && !body) return hfError('Add a video, some steps, or a description.');
+  }
+  const row = { title, body: body || null, video_url: video || null, images, steps, listing_ids: hf.ids };
+  btn.disabled = true; hfError('');
+  try {
+    if (hf.id) await sbTable('PATCH', 'hobby_posts?id=eq.' + encodeURIComponent(hf.id), row);
+    else await sbTable('POST', 'hobby_posts', { ...row, kind, author_id: session.user.id, status: isStaff() ? 'approved' : 'pending' });
+    const editedId = hf.id, pending = !hf.id && !isStaff();
+    $('hobForm').close();
+    await loadHobby(true);
+    if (['guides', 'paint'].includes(currentView())) renderHobbyPage();
+    toast(pending ? 'Submitted. It will appear once an admin approves it.' : editedId ? 'Saved.' : 'Posted.', 'ok');
+    if (editedId) openHobPost(editedId);
+  } catch (e) { hfError('Could not save: ' + hobErr(e)); }
+  btn.disabled = false;
+}
+
+// ---- Links from a listing to its guides, tutorials and painted examples (shown in the Information section) ----
+async function fillHobLinks(it) {
+  if (!hobbyOn()) return;
+  await loadHobby();
+  if (currentDetail !== it._id || !$('dlg').open) return;
+  const g = $('infoGrid'); if (!g || g.querySelector('[data-hobrow]')) return;
+  const mine = hob.posts.filter(p => (p.listing_ids || []).includes(it.id)), by = k => mine.filter(p => p.kind === k);
+  const link = (p, tab) => `<a href="${hobHash(tab, encodeURIComponent(p.id))}" data-hob-nav>${esc(p.title)}</a>`;
+  const rows = [];
+  if (by('guide').length) rows.push(['Build guides', by('guide').map(p => link(p, 'guides')).join(', ')]);
+  if (by('tutorial').length) rows.push(['Painting tutorials', by('tutorial').map(p => link(p, 'tutorials')).join(', ')]);
+  if (by('gallery').length) rows.push(['Painted examples', `<a href="${hobHash('gallery', 'for/' + encodeURIComponent(it.id))}" data-hob-nav>${by('gallery').length} in the gallery</a>`]);
+  g.insertAdjacentHTML('beforeend', rows.map(([k, v]) => `<div class="pair" data-hobrow><b>${k}:</b><span>${v}</span></div>`).join(''));
+}
+
+// ---- Clicks inside the Hobby pages, pop-ups and the Hobby menu ----
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-hob-nav]');
+  if (nav) { e.preventDefault(); $('dlg').close(); location.hash = nav.getAttribute('href'); return; }
+  const lst = e.target.closest('[data-hob-listing]');
+  if (lst) { e.preventDefault(); const it = itemById(lst.dataset.hobListing); if (!it) return; if ($('hobDlg').open) $('hobDlg').close(); if (location.hash !== '#/') location.hash = '#/'; openDetail(it._id); return; }
+  const t = e.target.closest('[data-hob-tab]'); if (t) { location.hash = hobHash(t.dataset.hobTab); return; }
+  if (e.target.closest('[data-hob-clearfor]')) { hobUI.listing = ''; location.hash = hobHash(hobUI.tab); return; }
+  const nw = e.target.closest('[data-hob-new]'); if (nw) return openHobForm(nw.dataset.hobNew);
+  const op = e.target.closest('[data-hob-open]'); if (op && (e.target.closest('#hobGrid'))) return openHobPost(op.dataset.hobOpen);
+  if (e.target.closest('[data-hob-close]')) return $('hobDlg').close();
+  const im = e.target.closest('[data-hob-img]');
+  if (im) { $('hobMain').src = im.dataset.hobImg; document.querySelectorAll('#hobBody .hthumbs button').forEach(b => b.classList.toggle('on', b === im)); return; }
+  const ed = e.target.closest('[data-hob-edit]');
+  if (ed) { const p = hob.posts.find(x => x.id === $('hobDlg').dataset.id); if (p) openHobForm(p.kind, p); return; }
+  const del = e.target.closest('[data-hob-del]');
+  if (del) {
+    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Really delete?'; setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Delete'; } }, 4000); return; }
+    const id = $('hobDlg').dataset.id; del.disabled = true;
+    sbTable('DELETE', 'hobby_posts?id=eq.' + encodeURIComponent(id)).then(async () => { $('hobDlg').close(); await loadHobby(true); renderHobbyPage(); toast('Deleted.', 'ok'); })
+      .catch(err => { del.disabled = false; toast('Could not delete: ' + hobErr(err), 'err'); });
+    return;
+  }
+  if (e.target.closest('[data-hf-cancel]')) return $('hobForm').close();
+  const sv = e.target.closest('[data-hf-save]'); if (sv) return hfSave(sv);
+  if (e.target.closest('[data-hf-addl]')) return hfAddListing();
+  const rm = e.target.closest('[data-hf-rm]'); if (rm) { hf.ids = hf.ids.filter(x => x !== rm.dataset.hfRm); return hfChipsHTML(); }
+  if (e.target.closest('[data-hf-addstep]')) { document.querySelectorAll('#hfSteps [data-hf-st]').forEach(el => { hf.steps[+el.dataset.hfSt][el.dataset.k] = el.value; }); if (hf.steps.length < 40) hf.steps.push({ text:'', image:'' }); return hfStepsHTML(); }
+  const sr = e.target.closest('[data-hf-strm]'); if (sr) { document.querySelectorAll('#hfSteps [data-hf-st]').forEach(el => { hf.steps[+el.dataset.hfSt][el.dataset.k] = el.value; }); hf.steps.splice(+sr.dataset.hfStrm, 1); return hfStepsHTML(); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('#hobGrid .hcard')) { e.preventDefault(); openHobPost(e.target.dataset.hobOpen); }
+  if (e.key === 'Enter' && e.target.id === 'hfListing') { e.preventDefault(); hfAddListing(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'hobSearch') { hobUI.q = e.target.value; renderHobGrid(); } });
+// Picking a name from the suggestion list adds it at once. Typing does not, and neither does clicking away, which would move the buttons under the pointer.
+document.addEventListener('input', e => { if (e.target.id === 'hfListing' && (!e.inputType || e.inputType === 'insertReplacementText') && hf.names.has(e.target.value.trim())) hfAddListing(); });
+
+
+const hobMenu = $('hobbyMenu'), hobBtn = $('navHobby');
+function hobMenuClose() { hobMenu.hidden = true; hobBtn.setAttribute('aria-expanded', 'false'); }
+hobBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!hobMenu.hidden) return hobMenuClose();
+  const r = hobBtn.getBoundingClientRect(); hobMenu.hidden = false;
+  hobMenu.style.top = r.bottom + 'px'; hobMenu.style.left = Math.max(8, Math.min(r.left, innerWidth - hobMenu.offsetWidth - 8)) + 'px';
+  hobBtn.setAttribute('aria-expanded', 'true');
+});
+document.addEventListener('click', e => { if (!hobMenu.hidden && !hobMenu.contains(e.target) && !hobBtn.contains(e.target)) hobMenuClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !hobMenu.hidden) { hobMenuClose(); hobBtn.focus(); } });
+hobMenu.addEventListener('click', hobMenuClose);
+window.addEventListener('hashchange', hobMenuClose); window.addEventListener('resize', hobMenuClose);
+document.querySelector('.links').addEventListener('scroll', hobMenuClose, { passive:true });
+
 // ---- About page (admin-only while it is being written) ----
 // Put an email address or a web address here and every "contact us" on the About page becomes a link.
 const ABOUT_CONTACT = '';
@@ -1610,10 +1986,10 @@ function renderAbout() {
 }
 
 // ---- Admin panel: a changelog of listing changes, kept by the Worker (admins only) ----
-const adm = { state:'idle', entries:[], msg:'', limit:50 };
+const adm = { state:'idle', entries:[], msg:'', limit:50, pstate:'idle', pending:[], pmsg:'' };
 const whenText = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleString('en-US', { dateStyle:'medium', timeStyle:'short' }); };
 async function openAdmin() {
-  renderAdmin();
+  renderAdmin(); loadPending();
   if (!liveOn()) { adm.state = 'err'; adm.msg = 'The live catalogue is not set up, so there is no changelog.'; renderAdmin(); return; }
   adm.state = 'loading'; renderAdmin();
   try {
@@ -1622,6 +1998,28 @@ async function openAdmin() {
     adm.entries = (await res.json()).entries || []; adm.state = 'ok';
   } catch (e) { adm.state = 'err'; adm.msg = 'Could not load the changelog: ' + (e.message || e); }
   if (currentView() === 'admin') renderAdmin();
+}
+async function loadPending() {
+  if (!hobbyOn()) return;
+  adm.pstate = 'loading';
+  try { adm.pending = (await sbRpc('hobby_list', { p_scope:'pending' })) || []; adm.pstate = 'ok'; }
+  catch (e) { adm.pstate = 'err'; adm.pmsg = 'Could not load submissions: ' + hobErr(e); }
+  if (currentView() === 'admin') renderAdmin();
+}
+function pendingHTML() {
+  if (!hobbyOn()) return '';
+  let body;
+  if (adm.pstate === 'loading' || adm.pstate === 'idle') body = '<div class="state">Loading…</div>';
+  else if (adm.pstate === 'err') body = `<div class="state">${esc(adm.pmsg)}</div>`;
+  else if (!adm.pending.length) body = '<div class="state">Nothing is waiting for approval.</div>';
+  else body = adm.pending.map(p => {
+    const imgs = (p.images || []).map(safeUrl).filter(Boolean);
+    return `<div class="pend"><div class="pimgs">${imgs.slice(0, 4).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt=""></a>`).join('')}</div>
+      <div class="pinfo2"><b>${esc(p.title)}</b><div class="fields">${[p.author_name ? 'by ' + esc(p.author_name) : '', esc(hobDate(p.created_at)), imgs.length + (imgs.length === 1 ? ' image' : ' images')].filter(Boolean).join(' · ')}</div>
+        ${p.body ? `<p>${esc(p.body)}</p>` : ''}${(p.listing_ids || []).length ? `<div class="hchips">${hobChips(p.listing_ids)}</div>` : ''}</div>
+      <div class="pact"><button class="btn primary" type="button" data-pend-ok="${esc(p.id)}">Approve</button><button class="btn" type="button" data-pend-no="${esc(p.id)}">Reject</button></div></div>`;
+  }).join('');
+  return `<div class="sec"><div class="ahead2"><h3>Gallery submissions${adm.pstate === 'ok' && adm.pending.length ? ' (' + adm.pending.length + ')' : ''}</h3></div>${body}</div>`;
 }
 function renderAdmin() {
   const root = $('adminView'); if (!root) return;
@@ -1640,6 +2038,7 @@ function renderAdmin() {
   else body = `<div class="tablewrap"><table class="atable"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Listing</th><th>What changed</th></tr></thead><tbody>${adm.entries.slice(0, adm.limit).map(row).join('')}</tbody></table></div>
     ${adm.entries.length > adm.limit ? `<div class="more"><button class="btn" type="button" data-admmore>Show more (${adm.entries.length - adm.limit} left)</button></div>` : ''}`;
   root.innerHTML = `<h1>Admin panel</h1>
+    ${pendingHTML()}
     <div class="sec"><div class="ahead2"><h3>Changelog</h3><button class="btn" type="button" data-admrefresh>Refresh</button></div>
       ${body}</div>`;
 }
@@ -1647,7 +2046,21 @@ $('adminView').addEventListener('click', e => {
   const a = e.target.closest('[data-open-listing]');
   if (a) { e.preventDefault(); const it = items.find(i => i.id === a.dataset.openListing); if (!it) return; if (location.hash !== '#/') location.hash = '#/'; openDetail(it._id); return; }
   if (e.target.closest('[data-admmore]')) { adm.limit += 50; renderAdmin(); return; }
-  if (e.target.closest('[data-admrefresh]')) openAdmin();
+  if (e.target.closest('[data-admrefresh]')) return openAdmin();
+  const ok = e.target.closest('[data-pend-ok]'), no = e.target.closest('[data-pend-no]');
+  if (ok) {
+    ok.disabled = true;
+    sbTable('PATCH', 'hobby_posts?id=eq.' + encodeURIComponent(ok.dataset.pendOk), { status:'approved' })
+      .then(async () => { toast('Approved. It is now in the gallery.', 'ok'); hobPromise = null; await loadPending(); loadHobby(true); })
+      .catch(err => { ok.disabled = false; toast('Could not approve: ' + hobErr(err), 'err'); });
+  }
+  if (no) {
+    if (!no.dataset.armed) { no.dataset.armed = '1'; no.textContent = 'Really reject?'; setTimeout(() => { if (no.isConnected) { delete no.dataset.armed; no.textContent = 'Reject'; } }, 4000); return; }
+    no.disabled = true;
+    sbTable('DELETE', 'hobby_posts?id=eq.' + encodeURIComponent(no.dataset.pendNo))
+      .then(async () => { toast('Rejected and removed.', 'ok'); await loadPending(); })
+      .catch(err => { no.disabled = false; toast('Could not reject: ' + hobErr(err), 'err'); });
+  }
 });
 
 // ---- Listing edits: kept in this browser, applied over the CSV. Download the CSV to make them permanent. ----
@@ -1798,7 +2211,7 @@ const adminPanelOn = () => acctOn() && isAdmin();   // the Admin panel is for ad
 const aboutOn = () => adminToolsOn() && settings.about !== false;   // the About page is for admins only while it is being written, and admins can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
-  $('navMarket').hidden = !marketOn(); $('navArtists').hidden = !artistsOn(); $('navAbout').hidden = !aboutOn();
+  $('navMarket').hidden = !marketOn(); { const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn();
   const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
@@ -1944,6 +2357,11 @@ function renderSettings() {
           <span>Only admins see the About page for now, while it is being written. Turn it off to hide it from the menu; the page itself is kept.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${aboutOn()}" aria-labelledby="aboutLabel" data-set="about"></button>
       </div>` : ''}
+      ${acctOn() && adminToolsOn() ? `<div class="srow">
+        <div class="stext"><b id="hobbyLabel">Show the Hobby pages</b>
+          <span>Build Guides and Painting. Only admins see them for now, while they are being built. Turn it off to hide them from the menu; the posts are kept.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${hobbyOn()}" aria-labelledby="hobbyLabel" data-set="hobby"></button>
+      </div>` : ''}
       ${acctOn() && isAdmin() ? `<div class="srow">
         <div class="stext"><b id="mktLabel">Show the Market tab</b>
           <span>Only admins see the Market for now, while it is being finished. Turn it off to hide it from the menu; nothing is deleted.</span></div>
@@ -1977,6 +2395,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'theme-reset') delete settings.theme;
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
+  if (b.dataset.set === 'hobby') { settings.hobby = settings.hobby === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'about') { settings.about = settings.about === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'artists') { settings.artists = settings.artists === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'market') { settings.market = settings.market === false; saveSettings(); syncNav(); if (!marketOn() && currentView() === 'market') location.replace('#/'); }
@@ -2007,11 +2426,12 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
+  return h.startsWith('#/build-guides') ? 'guides' : h.startsWith('#/painting') ? 'paint' : h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 let prevView = '';
 function route() {
   const v = currentView();
+  if ((v === 'guides' || v === 'paint') && !hobbyOn()) { location.replace('#/'); return; }
   if (v === 'admin' && !adminPanelOn()) { location.replace('#/'); return; }
   if (v === 'about' && !aboutOn()) { location.replace('#/'); return; }
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
@@ -2022,10 +2442,15 @@ function route() {
   $('artistsView').hidden = v !== 'artists';
   $('aboutView').hidden = v !== 'about';
   $('adminView').hidden = v !== 'admin';
+  $('guidesView').hidden = v !== 'guides';
+  $('paintView').hidden = v !== 'paint';
+  if ($('hobDlg').open) $('hobDlg').close();   // the back button, or any link, closes an open post or form
+  if ($('hobForm').open) $('hobForm').close();
   $('collectionView').hidden = v !== 'collection';
   $('settingsView').hidden = v !== 'settings';
   $('profileView').hidden = v !== 'profile';
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === v));
+  $('navHobby').classList.toggle('on', ['artists', 'guides', 'paint'].includes(v));
   if (!(v === 'market' && prevView === 'market')) window.scrollTo(0, 0);   // opening a listing on top of the Market should not jump the page
   prevView = v; syncEditUI();
   if (v === 'home') render();
@@ -2033,6 +2458,7 @@ function route() {
   if (v === 'collection') renderCollection();
   if (v === 'about') renderAbout();
   if (v === 'admin') openAdmin();
+  if (v === 'guides' || v === 'paint') openHobby();
   if (v === 'settings') renderSettings();
   if (v === 'profile') openProfile();
 }
@@ -2682,6 +3108,7 @@ function renderAcct() {
   syncEditUI();
   if (currentView() === 'about' && !aboutOn()) { route(); return; }
   if (currentView() === 'admin' && !adminPanelOn()) { route(); return; }
+  if ((currentView() === 'guides' || currentView() === 'paint') && !hobbyOn()) { route(); return; }
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') openProfile();
