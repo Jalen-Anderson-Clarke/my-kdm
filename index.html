@@ -114,6 +114,7 @@
 
   /* ---------- toolbar ---------- */
   .toolbar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:26px; }
+  .toolbar .xfer { display:flex; gap:14px; }
   .count { font-size:18px; color:var(--ink); margin-right:auto; }
   .fbtn { display:none; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:0; padding:10px 14px; cursor:pointer; }
   .seg { display:flex; border:1px solid var(--line); border-radius:0; overflow:hidden; background:var(--surface); }
@@ -125,6 +126,15 @@
   .kinds { display:flex; align-items:center; gap:22px; padding:0 6px; }
   .kinds .opt { padding:0; gap:10px; }
   .kinds .opt span { flex:none; }
+  .pager { display:flex; flex-direction:column; align-items:center; gap:12px; margin:32px 0 8px; }
+  .pgnums { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; }
+  .pg { min-width:42px; height:42px; padding:0 12px; border:1px solid var(--rule); border-radius:0; background:var(--surface); color:var(--ink); font:700 13px/1 var(--display); letter-spacing:.04em; cursor:pointer; }
+  .pg:hover:not(:disabled) { border-color:var(--accent); color:var(--accent-text); }
+  .pg.on { background:var(--ink); border-color:var(--ink); color:var(--on-ink); }
+  .pg:disabled { opacity:.35; cursor:default; }
+  .pgdots { min-width:22px; text-align:center; color:var(--muted); }
+  .pgnote { font-size:13px; color:var(--muted); }
+  .pager[hidden] { display:none; }
   .sort:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
 
   /* ---------- cards ---------- */
@@ -765,10 +775,21 @@
           <option value="price-desc">Sort by: MSRP high–low</option>
         </select>
       </label>
+      <label class="sort">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <select id="perPage" aria-label="Releases per page">
+          <option value="24">Show: 24 per page</option>
+          <option value="48">Show: 48 per page</option>
+          <option value="96">Show: 96 per page</option>
+          <option value="192">Show: 192 per page</option>
+          <option value="0">Show: All</option>
+        </select>
+      </label>
       <button class="btn" id="addListing" type="button" hidden>+ Add listing</button>
     </div>
 
     <div id="results" class="grid"></div>
+    <nav class="pager" id="pager" aria-label="Pages" hidden></nav>
   </main>
 </div>
 
@@ -898,10 +919,6 @@ const isStaff = () => !!(session && (session.role === 'admin' || session.role ==
 // Images live in a Cloudflare R2 bucket. A short name in image_url, like "estate-hero-male.webp", is looked up there.
 // A full https:// address, or a path starting with ./ or /, is used as written. Later: swap this for your custom domain.
 const IMAGE_BASE_URL = 'https://pub-bf29e54969b5480d9ad560dc37331202.r2.dev';
-// image-manifest.json (made by prep_images.py, kept next to index.html) lists the image files for each listing id,
-// so a listing with no image_url still shows the images named after its id.
-const MANIFEST_URL = 'image-manifest.json';
-let imageManifest = {};
 const imgUrl = u => /^(https?:)?\/\/|^data:|^\.?\//i.test(u) ? u : IMAGE_BASE_URL.replace(/\/+$/, '') + '/' + u.replace(/^\/+/, '');
 const MULTI = ['material','sculptor','illustrator','category','genre','extras']; // semicolon-separated columns
 // Sidebar facets: key = CSV column (or 'year'), label shown in sidebar
@@ -929,6 +946,9 @@ const matColor = m => MATERIAL_COLORS[normMat(m)] || '#9ca3af';
 let items = [];
 let viewMode = 'grid';
 let favOnly = false;
+// Page size: how many releases show per page (0 = all). Remembered in this browser.
+let perPage = 48, page = 1, lastSig = '', collPage = 1, collSig = '';
+try { const v = parseInt(localStorage.getItem('kdmPerPage'), 10); if ([0, 24, 48, 96, 192].includes(v)) perPage = v; } catch {}
 const RESERVED_NO = 13;   // First Run number held back by Team Death for promotional use
 let favs = new Set();
 const sel = {}; FACETS.forEach(f => sel[f.key] = new Set());
@@ -1044,8 +1064,8 @@ function prepare(rows) {
     it._priceInfo = parsePrices(r.msrp);
     it._price = it._priceInfo.min;                 // lowest price: used for sorting, filtering and cards
     // image_url: "a.jpg; b.jpg", or tagged per material "Resin|a.jpg; Plastic|b.jpg" (untagged images show for every material)
-    // With no image_url, the images found for this id (image-manifest.json) are used instead.
-    const imgSrc = String(r.image_url || '').trim() ? r.image_url : (imageManifest[rowKey(r)] || []).join(';');
+    // Images only come from image_url; a listing with none shows "No image".
+    const imgSrc = String(r.image_url || '').trim();
     it._imgs = imgSrc.split(';').map(s => s.trim()).filter(Boolean).map(s => {
       const i = s.indexOf('|');
       return i > 0 ? { mat: normMat(s.slice(0, i)), url: imgUrl(s.slice(i + 1).trim()) } : { mat: '', url: imgUrl(s) };
@@ -1251,9 +1271,55 @@ function render() {
   updateFavUI();
   const res = $('results');
   res.className = 'grid' + (viewMode === 'list' ? ' list' : '');
-  if (!list.length) { res.innerHTML = '<div class="empty">No items match your filters.</div>'; return; }
-  res.innerHTML = list.map(it => cardHTML(it)).join('');
+  $('perPage').value = String(perPage);
+  const sig = filterSig(); if (sig !== lastSig) { page = 1; lastSig = sig; }   // a new search, filter or sort starts back on page 1
+  if (!list.length) { res.innerHTML = '<div class="empty">No items match your filters.</div>'; $('pager').hidden = true; return; }
+  const pages = perPage ? Math.ceil(list.length / perPage) : 1;
+  page = Math.min(Math.max(page, 1), pages);
+  const from = perPage ? (page - 1) * perPage : 0, to = perPage ? Math.min(from + perPage, list.length) : list.length;
+  res.innerHTML = list.slice(from, to).map(it => cardHTML(it)).join('');
+  renderPager(pages, from, to, list.length);
 }
+function filterSig() {
+  return [$('q').value, $('pmin').value, $('pmax').value, $('sort').value, favOnly, FACETS.map(f => [...sel[f.key]].sort().join(',')).join(';')].join('|');
+}
+function pageList(n, c) {   // 1 … 4 5 [6] 7 8 … 20
+  const keep = new Set([1, n, c - 1, c, c + 1]);
+  if (c <= 3) [2, 3, 4].forEach(p => keep.add(p));
+  if (c >= n - 2) [n - 1, n - 2, n - 3].forEach(p => keep.add(p));
+  const a = [...keep].filter(p => p >= 1 && p <= n).sort((x, y) => x - y), out = [];
+  a.forEach((p, i) => { if (i && p - a[i - 1] > 1) out.push(p - a[i - 1] === 2 ? a[i - 1] + 1 : '…'); out.push(p); });
+  return out;
+}
+function pagerMarkup(pages, cur, from, to, total, attr) {   // attr: the data attribute that carries the page number
+  const b = (label, p, on) => `<button type="button" class="pg${on ? ' on' : ''}" ${attr}="${p}"${on ? ' aria-current="page"' : ''}>${label}</button>`;
+  return `<div class="pgnums">
+      <button type="button" class="pg" ${attr}="${cur - 1}" ${cur === 1 ? 'disabled' : ''} aria-label="Previous page">‹ Prev</button>
+      ${pageList(pages, cur).map(p => p === '…' ? '<span class="pgdots">…</span>' : b(p, p, p === cur)).join('')}
+      <button type="button" class="pg" ${attr}="${cur + 1}" ${cur === pages ? 'disabled' : ''} aria-label="Next page">Next ›</button>
+    </div>
+    <div class="pgnote">Showing ${from + 1}–${to} of ${total}</div>`;
+}
+function renderPager(pages, from, to, total) {
+  const el = $('pager');
+  if (pages < 2) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false; el.innerHTML = pagerMarkup(pages, page, from, to, total, 'data-page');
+}
+$('collectionView').addEventListener('click', e => {
+  const b = e.target.closest('[data-cpage]'); if (!b || b.disabled) return;
+  collPage = parseInt(b.dataset.cpage, 10); renderCollection();
+  $('collectionView').querySelector('.toolbar').scrollIntoView({ block:'start' });
+});
+$('pager').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]'); if (!b || b.disabled) return;
+  page = parseInt(b.dataset.page, 10); render();
+  document.querySelector('.toolbar').scrollIntoView({ block:'start' });
+});
+$('perPage').addEventListener('change', () => {
+  perPage = parseInt($('perPage').value, 10); page = 1; collPage = 1;
+  try { localStorage.setItem('kdmPerPage', String(perPage)); } catch {}
+  render();
+});
 
 // ---- Detail dialog with gallery ----
 let galleryImgs = [], galleryIdx = 0;
@@ -1512,7 +1578,7 @@ const EDIT_FIELDS = [
   { k:'encore', label:'Encore run', hint:'yes if there was an Encore run (in the same material as the First Run); blank if not. Rare exception: list the materials, e.g. Photoresin; Deathgrey' },
   { k:'preorder', label:'Preorder', hint:'yes while the item is on preorder; blank when it has shipped' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
-  { k:'image_url', label:'Image URLs', hint:'Leave blank to use the images named after this id. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
+  { k:'image_url', label:'Image URLs', hint:'Leave blank for no image. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
   { k:'description', label:'Description', area:true, wide:true },
 ];
 function formHTML(it) {   // it === null: a new listing
@@ -1972,6 +2038,10 @@ function renderCollection() {
         .filter(r => !collStatus || (!it._isSet && r.line.status === collStatus))
         .sort((a, b) => (a.line.num ?? 1e9) - (b.line.num ?? 1e9)))
     : list.map(it => ({ it }));
+  const sig = [collTab, collSort, collStatus, collSets, collMinis].join('|'); if (sig !== collSig) { collPage = 1; collSig = sig; }
+  const cpages = perPage ? Math.ceil(cards.length / perPage) : 1;
+  collPage = Math.min(Math.max(collPage, 1), cpages);
+  const cfrom = perPage ? (collPage - 1) * perPage : 0, cto = perPage ? Math.min(cfrom + perPage, cards.length) : cards.length;
   const pct = pieces ? Math.round(painted / pieces * 100) : 0;
   const catalogue = items.filter(it => !it._isSet);
   const ownedKinds = singles.length;   // distinct catalogue items owned (any material/edition/copies)
@@ -2016,17 +2086,22 @@ function renderCollection() {
           ${STATUSES.map(([k, l]) => `<option value="${k}" ${collStatus === k ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </label>` : ''}
+      <label class="sort">
+        <select id="collPerPage" aria-label="Items per page">
+          ${[[24, '24 per page'], [48, '48 per page'], [96, '96 per page'], [192, '192 per page'], [0, 'All']].map(([v, l]) => `<option value="${v}" ${perPage === v ? 'selected' : ''}>Show: ${l}</option>`).join('')}
+        </select>
+      </label>
       <span class="spacer"></span>
-      <button class="btn" type="button" data-export>Export</button>
-      <button class="btn" type="button" data-import>Import</button>
+      <span class="xfer"><button class="btn" type="button" data-export>Export</button><button class="btn" type="button" data-import>Import</button></span>
     </div>
     <div class="grid${viewMode === 'list' ? ' list' : ''}">
-      ${cards.length ? cards.map(r => cardHTML(r.it, r.line, r.idx)).join('') : `<div class="empty">${kindHidden
+      ${cards.length ? cards.slice(cfrom, cto).map(r => cardHTML(r.it, r.line, r.idx)).join('') : `<div class="empty">${kindHidden
         ? `Nothing to show. Tick ${collSets ? 'Miniatures' : collMinis ? 'Sets' : 'Sets or Miniatures'} above to see ${collTab === 'owned' ? 'your collection' : 'your wishlist'}.`
         : collTab === 'owned'
         ? 'Nothing in your collection yet. Browse the releases and use the + button on a card, or open an item or box set.'
         : 'Your wishlist is empty. Tap the heart on any release to add it.'}</div>`}
     </div>
+    ${cpages > 1 ? `<nav class="pager" aria-label="Pages">${pagerMarkup(cpages, collPage, cfrom, cto, cards.length, 'data-cpage')}</nav>` : ''}
     <p class="cap">${session ? 'Your collection is synced to your account. Export makes a backup file.' : acctOn() ? 'Your collection is saved in this browser. Sign in to keep it in sync across your devices. Export makes a backup file.' : 'Your collection is saved in this browser only. Use Export to back it up or move it to another device.'}</p>`;
 }
 function exportColl() {
@@ -2056,6 +2131,11 @@ $('collectionView').addEventListener('click', e => {
 $('collectionView').addEventListener('change', e => {
   if (e.target.id === 'collSort') { collSort = e.target.value; renderCollection(); }
   if (e.target.id === 'collStatus') { collStatus = e.target.value; renderCollection(); }
+  if (e.target.id === 'collPerPage') {
+    perPage = parseInt(e.target.value, 10); collPage = 1; page = 1;
+    try { localStorage.setItem('kdmPerPage', String(perPage)); } catch {}
+    renderCollection(); render();
+  }
   if (e.target.dataset && e.target.dataset.kind) { if (e.target.dataset.kind === 'sets') collSets = e.target.checked; else collMinis = e.target.checked; renderCollection(); }
 });
 $('collectionView').addEventListener('keydown', e => handleCardKey(e));
@@ -3197,9 +3277,7 @@ fetch('artists.csv', { cache:'no-cache' })
   })
   .catch(() => {});
 
-fetch(MANIFEST_URL, { cache:'no-cache' })
-  .then(r => r.ok ? r.json() : {}).catch(() => ({}))
-  .then(m => { imageManifest = m && typeof m === 'object' ? m : {}; })
+Promise.resolve()
   .then(() => {
     if (!liveOn()) return fetch(CSV_URL, { cache:'no-cache' });
     return fetch(apiCsv(), { cache:'no-store' }).then(r => {
