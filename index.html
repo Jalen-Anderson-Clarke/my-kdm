@@ -222,6 +222,20 @@
   .ctile img { width:100%; height:100%; object-fit:cover; display:block; }
   .ctile .cname { padding:10px 12px 12px; font-size:14px; font-weight:500; color:var(--ink); line-height:1.3; }
 
+  /* ---------- admin panel ---------- */
+  .admin { max-width:1100px; margin:0 auto; padding:36px 24px 60px; }
+  .admin[hidden] { display:none; }
+  .admin h1 { margin:0 0 22px; font-size:44px; font-weight:600; line-height:1.1; color:var(--ink); letter-spacing:-.015em; }
+  .admin .cap { margin:0 0 16px; max-width:70ch; }
+  .admin .ahead2 { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+  .admin .ahead2 h3 { margin:0; }
+  .admin .atable td { vertical-align:top; }
+  .admin .when { white-space:nowrap; }
+  .admin .act { font-family:var(--display); font-weight:700; font-size:12px; letter-spacing:.05em; text-transform:uppercase; }
+  .admin .act.deleted { color:var(--accent-text); }
+  .admin .fields { color:var(--muted); font-size:14px; }
+  .admin .state { border:1px solid var(--line); padding:28px 22px; color:var(--muted); }
+  .admin .more { text-align:center; margin-top:18px; }
   /* ---------- about page ---------- */
   .about { max-width:820px; margin:0 auto; padding:36px 24px 60px; }
   .about[hidden] { display:none; }
@@ -392,9 +406,9 @@
     --sh3:0 19px 38px rgba(0,0,0,.6), 0 15px 12px rgba(0,0,0,.4);
   }
   ::selection { background:var(--accent-line); color:var(--ink); }
-  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
+  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .admin h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
   .lore { font-family:inherit; font-weight:400; font-style:normal; }
-  .settings h1, .collection h1, .artists h1, .about h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
+  .settings h1, .collection h1, .artists h1, .about h1, .admin h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .dhead h2 { font-size:32px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .sec h3 { font-size:22px; color:var(--head); border-bottom:0; padding-bottom:14px; position:relative; }
   .sec h3::after { content:''; position:absolute; left:0; bottom:0; width:56px; height:3px; background:var(--accent); }
@@ -489,7 +503,7 @@
   :root[data-theme="dark"] .sort select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   @media (max-width:700px) {
     .dhead h2 { font-size:24px; }
-    .settings h1, .collection h1, .artists h1, .about h1 { font-size:30px; }
+    .settings h1, .collection h1, .artists h1, .about h1, .admin h1 { font-size:30px; }
     .about .stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .logo { font-size:17px; white-space:normal; line-height:1.05; max-width:120px; }
   }
@@ -808,6 +822,7 @@
 <section class="market" id="marketView" hidden></section>
 <section class="collection" id="collectionView" hidden></section>
 <section class="about" id="aboutView" hidden></section>
+<section class="admin" id="adminView" hidden></section>
 <section class="settings" id="settingsView" hidden></section>
 <section class="profile" id="profileView" hidden></section>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -1594,6 +1609,48 @@ function renderAbout() {
     ${!href && isAdmin() ? `<p class="adminnote">Admin note: set <code>ABOUT_CONTACT</code> near <code>renderAbout</code> in index.html to an email address or web address, and every “contact us” on this page becomes a link. This note is only shown to admins.</p>` : ''}`;
 }
 
+// ---- Admin panel: a changelog of listing changes, kept by the Worker (admins only) ----
+const adm = { state:'idle', entries:[], msg:'', limit:50 };
+const whenText = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleString('en-US', { dateStyle:'medium', timeStyle:'short' }); };
+async function openAdmin() {
+  renderAdmin();
+  if (!liveOn()) { adm.state = 'err'; adm.msg = 'The live catalogue is not set up, so there is no changelog.'; renderAdmin(); return; }
+  adm.state = 'loading'; renderAdmin();
+  try {
+    const res = await fetch(API_URL.replace(/\/+$/, '') + '/changelog', { headers: { 'Authorization': 'Bearer ' + await ensureToken() }, cache:'no-store' });
+    if (!res.ok) { let m = ''; try { m = (await res.json()).error; } catch {} throw new Error(m || (res.status === 404 ? 'The server has not been updated with the changelog yet.' : 'server said ' + res.status)); }
+    adm.entries = (await res.json()).entries || []; adm.state = 'ok';
+  } catch (e) { adm.state = 'err'; adm.msg = 'Could not load the changelog: ' + (e.message || e); }
+  if (currentView() === 'admin') renderAdmin();
+}
+function renderAdmin() {
+  const root = $('adminView'); if (!root) return;
+  const row = en => {
+    const who = en.by && en.by.id ? `<a href="#/u/${esc(en.by.id)}">${esc(en.by.name)}</a>` : esc(en.by ? en.by.name : '');
+    const role = en.by && en.by.role ? ` <span class="fields">(${esc(en.by.role)})</span>` : '';
+    if (en.action === 'bulk') return `<tr><td class="when">${esc(whenText(en.at))}</td><td>${who}${role}</td><td><span class="act">Bulk</span></td><td colspan="2">${[['created', en.created], ['edited', en.edited], ['deleted', en.deleted]].filter(x => x[1]).map(x => x[1] + ' ' + x[0]).join(', ')}</td></tr>`;
+    const it = items.find(i => i.id === en.listing);
+    const link = it && en.action !== 'deleted' ? `<a href="#/" data-open-listing="${esc(en.listing)}">${esc(en.name || it.name || en.listing)}</a>` : esc(en.name || en.listing) + (en.action === 'deleted' ? '' : ' <span class="fields">(no longer listed)</span>');
+    return `<tr><td class="when">${esc(whenText(en.at))}</td><td>${who}${role}</td><td><span class="act ${esc(en.action)}">${esc(en.action)}</span></td><td>${link}</td><td class="fields">${(en.fields || []).map(f => esc(f.replace(/_/g, ' '))).join(', ')}</td></tr>`;
+  };
+  let body;
+  if (adm.state === 'loading' || adm.state === 'idle') body = '<div class="state">Loading the changelog…</div>';
+  else if (adm.state === 'err') body = `<div class="state">${esc(adm.msg)}</div>`;
+  else if (!adm.entries.length) body = '<div class="state">Nothing yet. Listings that are created, edited or deleted from now on will appear here.</div>';
+  else body = `<div class="tablewrap"><table class="atable"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Listing</th><th>What changed</th></tr></thead><tbody>${adm.entries.slice(0, adm.limit).map(row).join('')}</tbody></table></div>
+    ${adm.entries.length > adm.limit ? `<div class="more"><button class="btn" type="button" data-admmore>Show more (${adm.entries.length - adm.limit} left)</button></div>` : ''}`;
+  root.innerHTML = `<h1>Admin panel</h1>
+    <div class="sec"><div class="ahead2"><h3>Changelog</h3><button class="btn" type="button" data-admrefresh>Refresh</button></div>
+      <p class="cap">Listings that were created, edited or deleted, newest first. An entry is added when a change is published to the live catalogue, so the time is when it went live.</p>
+      ${body}</div>`;
+}
+$('adminView').addEventListener('click', e => {
+  const a = e.target.closest('[data-open-listing]');
+  if (a) { e.preventDefault(); const it = items.find(i => i.id === a.dataset.openListing); if (!it) return; if (location.hash !== '#/') location.hash = '#/'; openDetail(it._id); return; }
+  if (e.target.closest('[data-admmore]')) { adm.limit += 50; renderAdmin(); return; }
+  if (e.target.closest('[data-admrefresh]')) openAdmin();
+});
+
 // ---- Listing edits: kept in this browser, applied over the CSV. Download the CSV to make them permanent. ----
 let baseRows = [], edits = {}, added = [], deleted = [], editingId = null, discardAsk = false;
 try { edits = JSON.parse(localStorage.getItem('kdmEdits') || '{}') || {}; } catch {}
@@ -1607,7 +1664,8 @@ const rowKey = r => String(r.id || '').trim() || slug(r.name || '');
 const unlinkIds = (c, ids) => String(c || '').split(';').map(x => x.trim()).filter(x => x && !ids.includes(x)).join('; ');
 function effectiveRows() {   // CSV rows + edits + added listings, minus deleted ones (and any set links pointing at them)
   const all = [...baseRows.filter(r => !deleted.includes(rowKey(r))).map(r => edits[rowKey(r)] ? { ...r, ...edits[rowKey(r)] } : r), ...added];
-  return deleted.length ? all.map(r => r.contained_in ? { ...r, contained_in: unlinkIds(r.contained_in, deleted) } : r) : all;
+  const refsDeleted = r => String(r.contained_in || '').split(';').some(x => deleted.includes(x.trim()));   // only rows that point at a deleted listing are touched
+  return deleted.length ? all.map(r => refsDeleted(r) ? { ...r, contained_in: unlinkIds(r.contained_in, deleted) } : r) : all;
 }
 const editCount = () => baseRows.filter(r => edits[rowKey(r)]).length;
 const countText = () => [editCount() && `${editCount()} listing${editCount() === 1 ? '' : 's'} edited`, added.length && `${added.length} listing${added.length === 1 ? '' : 's'} added`, deleted.length && `${deleted.length} listing${deleted.length === 1 ? '' : 's'} deleted`].filter(Boolean).join(' · ');
@@ -1737,6 +1795,7 @@ function reopenAfterChange(id) {
 $('addListing').onclick = openAdd;
 const marketOn = () => acctOn() && isAdmin() && settings.market !== false;   // the Market is admin-only while it is being finished, and admins can hide it in Settings
 const artistsOn = () => adminToolsOn() && settings.artists !== false;   // the Artists tab is for admins only, and they can hide it in Settings
+const adminPanelOn = () => acctOn() && isAdmin();   // the Admin panel is for admins only; it is reached from their own profile page
 const aboutOn = () => adminToolsOn() && settings.about !== false;   // the About page is for admins only while it is being written, and admins can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
@@ -1949,11 +2008,12 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
+  return h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 let prevView = '';
 function route() {
   const v = currentView();
+  if (v === 'admin' && !adminPanelOn()) { location.replace('#/'); return; }
   if (v === 'about' && !aboutOn()) { location.replace('#/'); return; }
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
   if (v === 'market' && !marketOn()) { location.replace('#/'); return; }
@@ -1962,6 +2022,7 @@ function route() {
   $('marketView').hidden = v !== 'market';
   $('artistsView').hidden = v !== 'artists';
   $('aboutView').hidden = v !== 'about';
+  $('adminView').hidden = v !== 'admin';
   $('collectionView').hidden = v !== 'collection';
   $('settingsView').hidden = v !== 'settings';
   $('profileView').hidden = v !== 'profile';
@@ -1972,6 +2033,7 @@ function route() {
   if (v === 'market') openMarket();
   if (v === 'collection') renderCollection();
   if (v === 'about') renderAbout();
+  if (v === 'admin') openAdmin();
   if (v === 'settings') renderSettings();
   if (v === 'profile') openProfile();
 }
@@ -2620,6 +2682,7 @@ function renderAcct() {
   if (!session && (mkt.mine.length || mkt.offers.length)) { mkt.mine = []; mkt.offers = []; }   // someone else may sign in next
   syncEditUI();
   if (currentView() === 'about' && !aboutOn()) { route(); return; }
+  if (currentView() === 'admin' && !adminPanelOn()) { route(); return; }
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') openProfile();
@@ -2913,7 +2976,7 @@ function renderProfile() {
         ${badges.length ? `<div class="pbadges" role="group" aria-label="Badges">${badges.map(badgeHTML).join('')}</div>` : ''}
         <div class="psub">${[since ? 'Collector since ' + since : '', owned ? pieces + (pieces === 1 ? ' item' : ' items') : ''].filter(Boolean).map(esc).join(' · ')}</div>
         ${d.bio ? `<p class="pbio">${esc(d.bio)}</p>` : ''}
-        ${mine ? '<a class="plink" href="#/settings">Edit profile</a>' : ''}</div>
+        ${mine ? '<a class="plink" href="#/settings">Edit profile</a>' : ''}${mine && adminPanelOn() ? '<a class="plink" href="#/admin" style="margin-left:24px">Admin panel</a>' : ''}</div>
     </div></div>
     <div class="pwrap"><div class="pcard">
       <div class="ptabs" role="group" aria-label="Profile sections">
