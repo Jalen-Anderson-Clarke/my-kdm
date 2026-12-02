@@ -222,6 +222,16 @@
   .ctile img { width:100%; height:100%; object-fit:cover; display:block; }
   .ctile .cname { padding:10px 12px 12px; font-size:14px; font-weight:500; color:var(--ink); line-height:1.3; }
 
+  /* ---------- about page ---------- */
+  .about { max-width:820px; margin:0 auto; padding:36px 24px 60px; }
+  .about[hidden] { display:none; }
+  .about h1 { margin:0 0 22px; font-size:44px; font-weight:600; line-height:1.1; color:var(--ink); letter-spacing:-.015em; }
+  .about .lead { font-size:19px; line-height:1.6; margin:0 0 28px; }
+  .about .sec p, .about .sec li { line-height:1.65; margin:0 0 12px; }
+  .about .sec ul { margin:0 0 12px; padding-left:22px; }
+  .about .stats { margin-bottom:38px; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
+  .about .stat { padding:16px 18px; }
+  .about .adminnote { border-left:4px solid var(--accent); background:var(--soft); padding:12px 16px; margin:0 0 28px; font-size:14px; color:var(--muted); }
   /* ---------- artists page ---------- */
   .shell[hidden], .artists[hidden] { display:none; }
   .artists { max-width:1200px; margin:0 auto; padding:36px 24px 60px; }
@@ -382,9 +392,9 @@
     --sh3:0 19px 38px rgba(0,0,0,.6), 0 15px 12px rgba(0,0,0,.4);
   }
   ::selection { background:var(--accent-line); color:var(--ink); }
-  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
+  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
   .lore { font-family:inherit; font-weight:400; font-style:normal; }
-  .settings h1, .collection h1, .artists h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
+  .settings h1, .collection h1, .artists h1, .about h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .dhead h2 { font-size:32px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .sec h3 { font-size:22px; color:var(--head); border-bottom:0; padding-bottom:14px; position:relative; }
   .sec h3::after { content:''; position:absolute; left:0; bottom:0; width:56px; height:3px; background:var(--accent); }
@@ -479,7 +489,8 @@
   :root[data-theme="dark"] .sort select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   @media (max-width:700px) {
     .dhead h2 { font-size:24px; }
-    .settings h1, .collection h1, .artists h1 { font-size:30px; }
+    .settings h1, .collection h1, .artists h1, .about h1 { font-size:30px; }
+    .about .stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .logo { font-size:17px; white-space:normal; line-height:1.05; max-width:120px; }
   }
   .toast { position:fixed; left:20px; bottom:20px; z-index:200; max-width:min(460px, calc(100vw - 40px)); display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:3px; background:var(--ink); color:var(--on-ink); font-size:14px; line-height:1.4; box-shadow:var(--sh2); }
@@ -713,7 +724,7 @@
   <div class="hwrap">
     <a class="logo" href="#/"><span>Archive of Death</span></a>
     <nav class="links">
-      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="artists" id="navArtists" href="#/artists" hidden>Artists</a><a href="#">About</a>
+      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="artists" id="navArtists" href="#/artists" hidden>Artists</a><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
     </nav>
     <label class="search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -796,6 +807,7 @@
 <section class="artists" id="artistsView" hidden></section>
 <section class="market" id="marketView" hidden></section>
 <section class="collection" id="collectionView" hidden></section>
+<section class="about" id="aboutView" hidden></section>
 <section class="settings" id="settingsView" hidden></section>
 <section class="profile" id="profileView" hidden></section>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -1483,6 +1495,7 @@ function load(rows) { baseRows = rows; rebuild(); }
 function rebuild() {
   items = prepare(effectiveRows()); migrateColl(); buildSidebar(); render(); renderArtists();
   if (currentView() === 'collection') renderCollection();
+  if (currentView() === 'about') renderAbout();
   if (currentView() === 'profile') renderProfile();
   if (currentView() === 'market') { renderMarket(); mktOpenFromHash(); }
 }
@@ -1540,6 +1553,43 @@ $('artistsView').addEventListener('click', e => {
   buildSidebar();
   if (location.hash === '#/' ) route(); else location.hash = '#/';
 });
+
+// ---- About page (admin-only while it is being written) ----
+// Put an email address or a web address here to show a "Corrections" section with a link.
+const ABOUT_CONTACT = '';
+function renderAbout() {
+  const uniq = k => new Set(items.flatMap(it => it['_' + k])).size;
+  const sets = items.filter(it => it._isSet).length;
+  const years = items.map(it => it._year).filter(Boolean).sort();
+  const stat = (n, l) => `<div class="stat"><b>${n.toLocaleString()}</b><span>${l}</span></div>`;
+  const contact = /^https?:\/\//i.test(ABOUT_CONTACT) ? `<a href="${esc(ABOUT_CONTACT)}" target="_blank" rel="noopener">${esc(ABOUT_CONTACT)}</a>`
+    : ABOUT_CONTACT ? `<a href="mailto:${esc(ABOUT_CONTACT)}">${esc(ABOUT_CONTACT)}</a>` : '';
+  $('aboutView').innerHTML = `
+    <h1>About Archive of Death</h1>
+    <p class="lead">Archive of Death is an unofficial, fan-made catalogue of every Kingdom Death: Monster release: the miniatures, the box sets, and the models inside them. It helps collectors find things, see what is in each set, and keep track of what they own and want.</p>
+    <div class="stats">
+      ${stat(items.length, 'Listings')}${stat(sets, 'Box sets')}${stat(uniq('sculptor'), 'Sculptors')}${stat(uniq('illustrator'), 'Illustrators')}
+    </div>
+    <div class="sec"><h3>What you can do here</h3>
+      <ul>
+        <li>Search and filter the catalogue by genre, sculptor, illustrator, material, year, price and more.</li>
+        <li>Open any box set to see every miniature it contains, and any miniature to see which sets it came in.</li>
+        <li>Mark what you own, by edition, material and status, and keep a wishlist.</li>
+        <li>Sign in to keep your collection in sync between devices. Without an account it is saved in your browser, and you can always export a backup file.</li>
+      </ul>
+    </div>
+    <div class="sec"><h3>Where the information comes from</h3>
+      <p>Listings are compiled by hand, mainly from Kingdom Death's own shop listings${years.length ? `, and run from ${esc(years[0])} to ${esc(years[years.length - 1])}` : ''}. Prices are the original MSRP in the currency shown, not current resale values. Mistakes and gaps are likely, and they get fixed as they are found.</p>
+    </div>
+    <div class="sec"><h3>Images and descriptions</h3>
+      <p>Product photos, artwork and descriptive text belong to the people who made them. This site only shows them with the owner's permission, so many listings have no image yet. They are added as permission is given. Sculptors and illustrators are credited on every listing.</p>
+    </div>
+    <div class="sec"><h3>Not affiliated</h3>
+      <p>This is a fan project. It is not made, endorsed or supported by Kingdom Death. Kingdom Death, Kingdom Death: Monster, and the names, artwork and characters in the game belong to their respective owners.</p>
+    </div>
+    ${contact ? `<div class="sec"><h3>Corrections and contact</h3><p>Found a mistake, or want something added or taken down? Get in touch: ${contact}</p></div>` : ''}
+    ${!contact && isAdmin() ? `<p class="adminnote">Admin note: set <code>ABOUT_CONTACT</code> near <code>renderAbout</code> in index.html to an email address or web address, and a “Corrections and contact” section will appear here. This note is only shown to admins.</p>` : ''}`;
+}
 
 // ---- Listing edits: kept in this browser, applied over the CSV. Download the CSV to make them permanent. ----
 let baseRows = [], edits = {}, added = [], deleted = [], editingId = null, discardAsk = false;
@@ -1684,9 +1734,10 @@ function reopenAfterChange(id) {
 $('addListing').onclick = openAdd;
 const marketOn = () => acctOn() && isAdmin() && settings.market !== false;   // the Market is admin-only while it is being finished, and admins can hide it in Settings
 const artistsOn = () => adminToolsOn() && settings.artists !== false;   // the Artists tab is for admins only, and they can hide it in Settings
+const aboutOn = () => adminToolsOn() && settings.about !== false;   // the About page is for admins only while it is being written, and admins can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
-  $('navMarket').hidden = !marketOn(); $('navArtists').hidden = !artistsOn();
+  $('navMarket').hidden = !marketOn(); $('navArtists').hidden = !artistsOn(); $('navAbout').hidden = !aboutOn();
   const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
@@ -1827,6 +1878,11 @@ function renderSettings() {
           <span>Only admins ever see this tab. Turn it off to hide it from the menu for now; the page itself is kept.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${artistsOn()}" aria-labelledby="artLabel" data-set="artists"></button>
       </div>` : ''}
+      ${adminToolsOn() ? `<div class="srow">
+        <div class="stext"><b id="aboutLabel">Show the About page</b>
+          <span>Only admins see the About page for now, while it is being written. Turn it off to hide it from the menu; the page itself is kept.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${aboutOn()}" aria-labelledby="aboutLabel" data-set="about"></button>
+      </div>` : ''}
       ${acctOn() && isAdmin() ? `<div class="srow">
         <div class="stext"><b id="mktLabel">Show the Market tab</b>
           <span>Only admins see the Market for now, while it is being finished. Turn it off to hide it from the menu; nothing is deleted.</span></div>
@@ -1860,6 +1916,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'theme-reset') delete settings.theme;
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
+  if (b.dataset.set === 'about') { settings.about = settings.about === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'artists') { settings.artists = settings.artists === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'market') { settings.market = settings.market === false; saveSettings(); syncNav(); if (!marketOn() && currentView() === 'market') location.replace('#/'); }
   if (b.dataset.set === 'editTools') { settings.editTools = !editToolsOn(); saveSettings(); syncEditUI(); }
@@ -1889,17 +1946,19 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
+  return h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 let prevView = '';
 function route() {
   const v = currentView();
+  if (v === 'about' && !aboutOn()) { location.replace('#/'); return; }
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
   if (v === 'market' && !marketOn()) { location.replace('#/'); return; }
   if (v !== 'market') { $('listDlg').close(); $('lstDlg').close(); }
   $('catalogue').hidden = v !== 'home';
   $('marketView').hidden = v !== 'market';
   $('artistsView').hidden = v !== 'artists';
+  $('aboutView').hidden = v !== 'about';
   $('collectionView').hidden = v !== 'collection';
   $('settingsView').hidden = v !== 'settings';
   $('profileView').hidden = v !== 'profile';
@@ -1909,6 +1968,7 @@ function route() {
   if (v === 'home') render();
   if (v === 'market') openMarket();
   if (v === 'collection') renderCollection();
+  if (v === 'about') renderAbout();
   if (v === 'settings') renderSettings();
   if (v === 'profile') openProfile();
 }
@@ -2556,6 +2616,7 @@ function renderAcct() {
   if (acctOn()) b.innerHTML = session ? `<span class="av">${esc((session.name || session.user.email || '?').trim().charAt(0).toUpperCase())}${avatarImg(session.avatar)}</span><span class="nm">${esc(session.name || 'Account')}</span>` : 'Sign in';
   if (!session && (mkt.mine.length || mkt.offers.length)) { mkt.mine = []; mkt.offers = []; }   // someone else may sign in next
   syncEditUI();
+  if (currentView() === 'about' && !aboutOn()) { route(); return; }
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') openProfile();
