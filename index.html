@@ -1555,40 +1555,43 @@ $('artistsView').addEventListener('click', e => {
 });
 
 // ---- About page (admin-only while it is being written) ----
-// Put an email address or a web address here to show a "Corrections" section with a link.
+// Put an email address or a web address here and every "contact us" on the About page becomes a link.
 const ABOUT_CONTACT = '';
 function renderAbout() {
   const uniq = k => new Set(items.flatMap(it => it['_' + k])).size;
   const sets = items.filter(it => it._isSet).length;
   const years = items.map(it => it._year).filter(Boolean).sort();
   const stat = (n, l) => `<div class="stat"><b>${n.toLocaleString()}</b><span>${l}</span></div>`;
-  const contact = /^https?:\/\//i.test(ABOUT_CONTACT) ? `<a href="${esc(ABOUT_CONTACT)}" target="_blank" rel="noopener">${esc(ABOUT_CONTACT)}</a>`
-    : ABOUT_CONTACT ? `<a href="mailto:${esc(ABOUT_CONTACT)}">${esc(ABOUT_CONTACT)}</a>` : '';
+  const href = /^https?:\/\//i.test(ABOUT_CONTACT) ? ABOUT_CONTACT : ABOUT_CONTACT ? 'mailto:' + ABOUT_CONTACT : '';
+  const contactUs = href ? `<a href="${esc(href)}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>contact us</a>` : 'contact us';
   $('aboutView').innerHTML = `
     <h1>About Archive of Death</h1>
-    <p class="lead">Archive of Death is an unofficial, fan-made catalogue of every Kingdom Death: Monster release: the miniatures, the box sets, and the models inside them. It helps collectors find things, see what is in each set, and keep track of what they own and want.</p>
+    <p class="lead">Archive of Death is an unofficial, fan-made catalogue of every Kingdom Death: Monster release, as well as a platform for arranging the sale/trade of models in your collection with other players, and even sharing guides for painting and building. We initially intended for this resource to be a backup in case the great <a href="http://kdm-collector.com/" target="_blank" rel="noopener">kdm-collector.com</a> went inactive, but have since expanded the scope of the project to be a more unified hub for players to quickly find all things related to the hobby of KD:M.</p>
     <div class="stats">
       ${stat(items.length, 'Listings')}${stat(sets, 'Box sets')}${stat(uniq('sculptor'), 'Sculptors')}${stat(uniq('illustrator'), 'Illustrators')}
     </div>
     <div class="sec"><h3>What you can do here</h3>
       <ul>
-        <li>Search and filter the catalogue by genre, sculptor, illustrator, material, year, price and more.</li>
+        <li>Find any release quickly: search and filter the catalogue by genre, sculptor, illustrator, material, year, price and more.</li>
         <li>Open any box set to see every miniature it contains, and any miniature to see which sets it came in.</li>
-        <li>Mark what you own, by edition, material and status, and keep a wishlist.</li>
-        <li>Sign in to keep your collection in sync between devices. Without an account it is saved in your browser, and you can always export a backup file.</li>
+        <li>Keep track of your collection and wishlist, by edition, material and status. Sign in to keep it in sync between devices, or use it without an account and export a backup file.</li>
+        <li>Arrange the sale or trade of models from your collection with other players.</li>
+        <li>Coming later: guides for painting and building your miniatures, shared by the community.</li>
       </ul>
     </div>
     <div class="sec"><h3>Where the information comes from</h3>
-      <p>Listings are compiled by hand, mainly from Kingdom Death's own shop listings${years.length ? `, and run from ${esc(years[0])} to ${esc(years[years.length - 1])}` : ''}. Prices are the original MSRP in the currency shown, not current resale values. Mistakes and gaps are likely, and they get fixed as they are found.</p>
-    </div>
-    <div class="sec"><h3>Images and descriptions</h3>
-      <p>Product photos, artwork and descriptive text belong to the people who made them. This site only shows them with the owner's permission, so many listings have no image yet. They are added as permission is given. Sculptors and illustrators are credited on every listing.</p>
+      <p>Listings are compiled by hand, mainly from Kingdom Death's own shop listings${years.length ? `, and run from ${esc(years[0])} to ${esc(years[years.length - 1])}` : ''}. Prices are the original MSRP in the currency shown, not current resale values. Mistakes and gaps are likely, and they get fixed as they are found. If you spot one, please ${contactUs}.</p>
     </div>
     <div class="sec"><h3>Not affiliated</h3>
       <p>This is a fan project. It is not made, endorsed or supported by Kingdom Death. Kingdom Death, Kingdom Death: Monster, and the names, artwork and characters in the game belong to their respective owners.</p>
     </div>
-    ${contact ? `<div class="sec"><h3>Corrections and contact</h3><p>Found a mistake, or want something added or taken down? Get in touch: ${contact}</p></div>` : ''}
-    ${!contact && isAdmin() ? `<p class="adminnote">Admin note: set <code>ABOUT_CONTACT</code> near <code>renderAbout</code> in index.html to an email address or web address, and a “Corrections and contact” section will appear here. This note is only shown to admins.</p>` : ''}`;
+    <div class="sec"><h3>Copyright information</h3>
+      <p><strong>Kingdom Death © Poots 2007-2026</strong></p>
+      <p>Kingdom Death, its logos and all associated marks, places, names, creatures, insignia, symbols, locations, weapons, units, characters, products and illustrations from the Kingdom Death game setting are either ®, ™ and/or © Poots 2007-2026, variously registered in the United States and other countries around the world.</p>
+      <p>All rights are reserved by their respective owners. Product photos, artwork and descriptive text are only shown on this site with the owner's permission, which is why many listings have no image or description yet. Please ${contactUs} if you think an image or any text should not be displayed on this site.</p>
+      <p>Unless you are the owner or have been given explicit permission by the respective owner, <strong>you do not</strong> have permission to use any of the information or images on this site, especially not for eBay, Craigslist or other commerce websites.</p>
+    </div>
+    ${!href && isAdmin() ? `<p class="adminnote">Admin note: set <code>ABOUT_CONTACT</code> near <code>renderAbout</code> in index.html to an email address or web address, and every “contact us” on this page becomes a link. This note is only shown to admins.</p>` : ''}`;
 }
 
 // ---- Listing edits: kept in this browser, applied over the CSV. Download the CSV to make them permanent. ----
