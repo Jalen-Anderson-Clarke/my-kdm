@@ -1641,7 +1641,6 @@ function renderAdmin() {
     ${adm.entries.length > adm.limit ? `<div class="more"><button class="btn" type="button" data-admmore>Show more (${adm.entries.length - adm.limit} left)</button></div>` : ''}`;
   root.innerHTML = `<h1>Admin panel</h1>
     <div class="sec"><div class="ahead2"><h3>Changelog</h3><button class="btn" type="button" data-admrefresh>Refresh</button></div>
-      <p class="cap">Listings that were created, edited or deleted, newest first. An entry is added when a change is published to the live catalogue, so the time is when it went live.</p>
       ${body}</div>`;
 }
 $('adminView').addEventListener('click', e => {
