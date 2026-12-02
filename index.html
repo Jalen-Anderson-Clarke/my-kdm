@@ -1572,24 +1572,24 @@ function renderAbout() {
     </div>
     <div class="sec"><h3>What you can do here</h3>
       <ul>
-        <li>Find any release quickly: search and filter the catalogue by genre, sculptor, illustrator, material, year, price and more.</li>
+        <li>Find any release quickly: search and filter the catalogue by genre, sculptor, illustrator, material, year, price, and more.</li>
         <li>Open any box set to see every miniature it contains, and any miniature to see which sets it came in.</li>
-        <li>Keep track of your collection and wishlist, by edition, material and status. Sign in to keep it in sync between devices, or use it without an account and export a backup file.</li>
+        <li>Keep track of your collection and wishlist, by edition, material, and status. Sign in to keep it in sync between devices, or use it without an account and export a backup file.</li>
         <li>Arrange the sale or trade of models from your collection with other players.</li>
         <li>Coming later: guides for painting and building your miniatures, shared by the community.</li>
       </ul>
     </div>
     <div class="sec"><h3>Where the information comes from</h3>
-      <p>Listings are compiled by hand, mainly from Kingdom Death's own shop listings${years.length ? `, and run from ${esc(years[0])} to ${esc(years[years.length - 1])}` : ''}. Prices are the original MSRP in the currency shown, not current resale values. Mistakes and gaps are likely, and they get fixed as they are found. If you spot one, please ${contactUs}.</p>
+      <p>Listings date from ${years.length ? `${esc(years[0])} to ${esc(years[years.length - 1])}` : '2009 to 2026'}, and are compiled from Kingdom Death's own shop listings, the KDM Collector catalogue, the Fandom wiki, personal collections, second-hand markets, and anywhere else we can get our hands on hard-to-find information! Prices are the original MSRP in USD, not current resale values. Mistakes and gaps are likely, and we'll fix them as soon as they're found. If you spot one, please ${contactUs}!</p>
     </div>
     <div class="sec"><h3>Not affiliated</h3>
-      <p>This is a fan project. It is not made, endorsed or supported by Kingdom Death. Kingdom Death, Kingdom Death: Monster, and the names, artwork and characters in the game belong to their respective owners.</p>
+      <p>This is a fan project. It is not made, endorsed, or supported by Kingdom Death. Kingdom Death, Kingdom Death: Monster, and the names, artwork, and characters in the game belong to their respective owners.</p>
     </div>
     <div class="sec"><h3>Copyright information</h3>
       <p><strong>Kingdom Death © Poots 2007-2026</strong></p>
-      <p>Kingdom Death, its logos and all associated marks, places, names, creatures, insignia, symbols, locations, weapons, units, characters, products and illustrations from the Kingdom Death game setting are either ®, ™ and/or © Poots 2007-2026, variously registered in the United States and other countries around the world.</p>
-      <p>All rights are reserved by their respective owners. Product photos, artwork and descriptive text are only shown on this site with the owner's permission, which is why many listings have no image or description yet. Please ${contactUs} if you think an image or any text should not be displayed on this site.</p>
-      <p>Unless you are the owner or have been given explicit permission by the respective owner, <strong>you do not</strong> have permission to use any of the information or images on this site, especially not for eBay, Craigslist or other commerce websites.</p>
+      <p>Kingdom Death, its logos and all associated marks, places, names, creatures, insignia, symbols, locations, weapons, units, characters, products, and illustrations from the Kingdom Death game setting are either ®, ™, and/or © Poots 2007-2026, variously registered in the United States and other countries around the world.</p>
+      <p>All rights are reserved by their respective owners. Product photos, artwork, and descriptive text are only shown on this site with the owner's permission, which is why many listings have no image or description yet. Please ${contactUs} if you think an image or any text should not be displayed on this site.</p>
+      <p>Unless you are the owner or have been given explicit permission by the respective owner, <strong>you do not</strong> have permission to use any of the information or images on this site, especially not for eBay, Craigslist, or other commerce websites.</p>
     </div>
     ${!href && isAdmin() ? `<p class="adminnote">Admin note: set <code>ABOUT_CONTACT</code> near <code>renderAbout</code> in index.html to an email address or web address, and every “contact us” on this page becomes a link. This note is only shown to admins.</p>` : ''}`;
 }
