@@ -1662,18 +1662,18 @@ const hobbyOn = () => acctOn() && (HOBBY_PUBLIC || adminToolsOn()) && settings.h
 const hob = { posts:[], mine:[], loaded:false, error:'', uid:null };
 let hobPromise = null;
 const hobUI = { tab:'gallery', q:'', listing:'', base:'' };
-const KIND_LABEL = { tutorial:'Tutorial', guide:'Build guide', gallery:'Painted mini' };
+const KIND_LABEL = { tutorial:'Video', guide:'Build guide', gallery:'Painted mini' };
 const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
 const itemById = id => items.find(i => i.id === id);
-const tabKind = t => t === 'guides' ? 'guide' : t === 'tutorials' ? 'tutorial' : 'gallery';
-const hobHash = (tab, extra) => (tab === 'guides' ? '#/build-guides' : '#/painting/' + tab) + (extra ? '/' + extra : '');
+const tabKind = t => t === 'guides' ? 'guide' : t === 'tutorials' ? 'tutorial' : 'gallery';   // internal names stay 'tutorial(s)'; the page calls them Videos
+const hobHash = (tab, extra) => (tab === 'guides' ? '#/build-guides' : '#/painting/' + (tab === 'tutorials' ? 'videos' : tab)) + (extra ? '/' + extra : '');
 const hobDate = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); };
 const hobErr = e => /hobby_list|hobby_posts|does not exist|Could not find/i.test(String(e && e.message || e)) ? 'The Hobby tables are not set up yet. Run supabase/migrate-hobby.sql in the Supabase SQL editor.' : String(e && e.message || e);
 
-function hobRoute() {   // build-guides[/<id> | /for/<listing>]   painting[/gallery | /tutorials][/<id> | /for/<listing>]
+function hobRoute() {   // build-guides[/<id> | /for/<listing>]   painting[/gallery | /videos][/<id> | /for/<listing>]
   const parts = location.hash.replace(/^#\//, '').split('/').filter(Boolean).map(decodeURIComponent);
   if (parts[0] === 'build-guides') { const r = { view:'guides', tab:'guides' }; if (parts[1] === 'for') r.listing = parts[2] || ''; else if (parts[1]) r.post = parts[1]; return r; }
-  const r = { view:'paint', tab: parts[1] === 'tutorials' ? 'tutorials' : 'gallery' };
+  const r = { view:'paint', tab: parts[1] === 'videos' ? 'tutorials' : 'gallery' };
   if (parts[2] === 'for') r.listing = parts[3] || ''; else if (parts[2]) r.post = parts[2];
   return r;
 }
@@ -1734,24 +1734,24 @@ function renderHobGrid() {
   if (hob.error) { el.innerHTML = `<div class="hempty">${esc(hob.error)}</div>`; return; }
   if (!hob.loaded) { el.innerHTML = '<div class="hempty">Loading…</div>'; return; }
   const list = hobList(), filtered = hobUI.q.trim() || hobUI.listing;
-  const what = { guides:'build guides', tutorials:'tutorials', gallery:'painted minis' }[hobUI.tab];
+  const what = { guides:'build guides', tutorials:'videos', gallery:'painted minis' }[hobUI.tab];
   el.innerHTML = list.length ? list.map(hobCard).join('') : `<div class="hempty">${filtered ? 'Nothing matches.' : 'No ' + what + ' yet.'}</div>`;
 }
 function renderHobbyPage() {
   const tab = hobUI.tab, root = $(tab === 'guides' ? 'guidesView' : 'paintView'); if (!root) return;
   const other = $(tab === 'guides' ? 'paintView' : 'guidesView'); if (other) other.innerHTML = '';   // keep #hobGrid and #hobSearch unique
   const staff = isStaff(), kind = tabKind(tab);
-  const lead = { guides:'Guides for assembling and building Kingdom Death miniatures.', tutorials:'Painting tutorials, each linked to the miniatures it covers.', gallery:'Painted miniatures from the community. Search by name, sculpt, or painter.' }[tab];
+  const lead = { guides:'Guides for assembling and building Kingdom Death miniatures.', tutorials:'Painting tutorials, timelapses, and showcases, each linked to the miniatures it covers.', gallery:'Painted miniatures from the community. Search by name, sculpt, or painter.' }[tab];
   const add = tab === 'guides' ? (staff ? '<button class="btn primary" type="button" data-hob-new="guide">Add a build guide</button>' : '')
-    : tab === 'tutorials' ? (staff ? '<button class="btn primary" type="button" data-hob-new="tutorial">Add a tutorial</button>' : '')
+    : tab === 'tutorials' ? (staff ? '<button class="btn primary" type="button" data-hob-new="tutorial">Add a video</button>' : '')
     : (session ? `<button class="btn primary" type="button" data-hob-new="gallery">${staff ? 'Add a painted mini' : 'Submit a painted mini'}</button>` : '');
   const forIt = hobUI.listing ? itemById(hobUI.listing) : null;
   const waiting = tab === 'gallery' && hob.mine.length ? `<div class="notice">You have ${hob.mine.length} ${hob.mine.length === 1 ? 'piece' : 'pieces'} waiting for approval. ${hob.mine.length === 1 ? 'It' : 'They'} will appear here once an admin approves ${hob.mine.length === 1 ? 'it' : 'them'}.</div>` : '';
   root.innerHTML = `<h1>${tab === 'guides' ? 'Build Guides' : 'Painting'}</h1>
-    ${tab === 'guides' ? '' : `<div class="htabs" role="tablist"><button type="button" role="tab" class="${tab === 'gallery' ? 'on' : ''}" aria-selected="${tab === 'gallery'}" data-hob-tab="gallery">Gallery</button><button type="button" role="tab" class="${tab === 'tutorials' ? 'on' : ''}" aria-selected="${tab === 'tutorials'}" data-hob-tab="tutorials">Tutorials</button></div>`}
+    ${tab === 'guides' ? '' : `<div class="htabs" role="tablist"><button type="button" role="tab" class="${tab === 'gallery' ? 'on' : ''}" aria-selected="${tab === 'gallery'}" data-hob-tab="gallery">Gallery</button><button type="button" role="tab" class="${tab === 'tutorials' ? 'on' : ''}" aria-selected="${tab === 'tutorials'}" data-hob-tab="tutorials">Videos</button></div>`}
     <p class="hlead">${lead}</p>
     ${waiting}
-    <div class="htools"><input class="hsearch" id="hobSearch" type="search" placeholder="${tab === 'gallery' ? 'Search the gallery…' : tab === 'guides' ? 'Search build guides…' : 'Search tutorials…'}" aria-label="Search" value="${esc(hobUI.q)}">
+    <div class="htools"><input class="hsearch" id="hobSearch" type="search" placeholder="${tab === 'gallery' ? 'Search the gallery…' : tab === 'guides' ? 'Search build guides…' : 'Search videos…'}" aria-label="Search" value="${esc(hobUI.q)}">
       ${forIt ? `<button class="tag link" type="button" data-hob-clearfor>For: ${esc(forIt.name)} ✕</button>` : ''}<span class="spacer"></span>${add}</div>
     <div class="hgrid${tab === 'gallery' ? ' sqgrid' : ''}" id="hobGrid"></div>`;
   renderHobGrid();
@@ -1811,7 +1811,7 @@ function hfStepsHTML() {
 function openHobForm(kind, post) {
   Object.assign(hf, { kind, id: post ? post.id : '', ids: post ? [...(post.listing_ids || [])] : [], steps: post ? (post.steps || []).map(s => ({ text:s.text || '', image:s.image || '' })) : [] });
   if (kind === 'guide' && !hf.steps.length) hf.steps = [{ text:'', image:'' }];
-  const staff = isStaff(), label = { tutorial:'tutorial', guide:'build guide', gallery:'painted mini' }[kind];
+  const staff = isStaff(), label = { tutorial:'video', guide:'build guide', gallery:'painted mini' }[kind];
   hf.names = new Map(); const seen = new Map();
   items.forEach(it => seen.set(it.name, (seen.get(it.name) || 0) + 1));
   const opts = items.map(it => { const v = seen.get(it.name) > 1 ? `${it.name} (${it.id})` : it.name; hf.names.set(v, it.id); return `<option value="${esc(v)}"></option>`; }).join('');
@@ -1845,7 +1845,7 @@ async function hfSave(btn) {
   const video = $('hfVideo') ? $('hfVideo').value.trim() : '';
   if ($('hfListing').value.trim()) { hfAddListing(); if ($('hfListing').value.trim()) return; }   // a name typed but not added yet
   if (!title) return hfError('Give it a title.');
-  if (kind === 'tutorial' && !video) return hfError('Paste a YouTube or Vimeo link for the tutorial.');
+  if (kind === 'tutorial' && !video) return hfError('Paste a YouTube or Vimeo link for the video.');
   if (video && !videoOf(video)) return hfError('That video link is not a YouTube or Vimeo link.');
   let images = [], steps = [];
   if (kind === 'gallery') {
@@ -1876,7 +1876,7 @@ async function hfSave(btn) {
   btn.disabled = false;
 }
 
-// ---- Links from a listing to its guides, tutorials and painted examples (shown in the Information section) ----
+// ---- Links from a listing to its guides, videos and painted examples (shown in the Information section) ----
 async function fillHobLinks(it) {
   if (!hobbyOn()) return;
   await loadHobby();
@@ -1886,7 +1886,7 @@ async function fillHobLinks(it) {
   const link = (p, tab) => `<a href="${hobHash(tab, encodeURIComponent(p.id))}" data-hob-nav>${esc(p.title)}</a>`;
   const rows = [];
   if (by('guide').length) rows.push(['Build guides', by('guide').map(p => link(p, 'guides')).join(', ')]);
-  if (by('tutorial').length) rows.push(['Painting tutorials', by('tutorial').map(p => link(p, 'tutorials')).join(', ')]);
+  if (by('tutorial').length) rows.push(['Painting videos', by('tutorial').map(p => link(p, 'tutorials')).join(', ')]);
   if (by('gallery').length) rows.push(['Painted examples', `<a href="${hobHash('gallery', 'for/' + encodeURIComponent(it.id))}" data-hob-nav>${by('gallery').length} in the gallery</a>`]);
   g.insertAdjacentHTML('beforeend', rows.map(([k, v]) => `<div class="pair" data-hobrow><b>${k}:</b><span>${v}</span></div>`).join(''));
 }
