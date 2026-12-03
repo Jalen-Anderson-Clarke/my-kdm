@@ -1075,7 +1075,6 @@ const FACETS = [
   { key:'genre',       label:'Genre' },
   { key:'run',         label:'First Run / Encore' },
   { key:'extras',      label:'Includes' },
-  { key:'included',    label:'Set' },
   { key:'material',    label:'Material' },
   { key:'sculptor',    label:'Sculptor' },
   { key:'illustrator', label:'Illustrator' },
@@ -1248,11 +1247,6 @@ function money(it, m, ed) {   // with a material / edition: that price; otherwis
 }
 function valuesFor(it, key) {
   if (key === 'year') return it._year ? [it._year] : [];
-  if (key === 'included') {   // a set with a set_group is filed under that group name, so related boxes share one selector
-    const out = new Set(it._parentItems.map(p => p._setGroup || p.name));
-    if (it._setGroup && !it._children.length) out.add(it._setGroup);   // a grouped box with no listed contents is reachable through its group
-    return [...out];
-  }
   if (key === 'run') return [...(it._firstRun ? ['First Run'] : []), ...(it._encore ? ['Encore'] : [])];
   if (MULTI.includes(key)) return it['_' + key];
   return it[key] ? [it[key]] : [];
@@ -2324,7 +2318,7 @@ const EDIT_FIELDS = [
   { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Game Scale; Promotional' },
   { k:'genre', label:'Genre', hint:'The series or theme. Several allowed, separated by ;  e.g. Death High; Sci-Fi; Halloween; Seasonal' },
   { k:'contained_in', label:'Set', hint:'Id of the set it comes in; blank if none', list:'dlSets' },
-  { k:'set_group', label:'Set group', hint:'On a set only: a shared name for the Set filter, so related boxes share one selector (e.g. Expansions of Death Vol. 1)' },
+  { k:'set_group', label:'Set group', hint:'On a set only: a shared name for a family of related boxes (e.g. Expansions of Death Vol. 1). Not shown as a filter at the moment' },
   { k:'release_date', label:'Release date', hint:'YYYY-MM-DD (year or year-month also work)' },
   { k:'msrp', label:'MSRP', hint:'27.00, or per material/edition: Photoresin|32.00; Deathgrey|37.00' },
   { k:'currency', label:'Currency', hint:'e.g. USD' },
