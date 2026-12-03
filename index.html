@@ -981,7 +981,7 @@
   <p class="crnote" id="authMsg" role="status"></p>
   <p class="crnote" id="authResend" hidden><button class="linkbtn" type="button" data-auth="resend">Send the confirmation email again</button></p>
   <p class="crnote" data-only="in up">Whatever is already in this browser’s collection is kept and added to your account.</p>
-  <p class="crnote" id="authLegal" hidden>By continuing you confirm you are 18 or older and agree to the <a href="#/terms" target="_blank" rel="noopener">Terms of Use</a> and <a href="#/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+  <p class="crnote" id="authLegal" hidden>How we handle your data is in the <a href="#/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
   <div class="authfoot">
     <span data-only="in">Don’t have an account yet?</span><button class="btn" type="button" data-auth="mode-up" data-only="in">Sign up</button>
     <span data-only="up reset">Already have an account?</span><button class="btn" type="button" data-auth="mode-in" data-only="up reset">Sign in</button>
@@ -1021,12 +1021,12 @@
 <dialog id="listDlg" aria-labelledby="listTitle"><h2 id="listTitle">List an item</h2><div id="listBody"></div></dialog>
 <dialog id="lstDlg" aria-labelledby="lstTitle"><div id="lstBody"></div></dialog>
 <dialog id="legalDlg" aria-labelledby="lgTitle">
-  <h2 id="lgTitle">Before you continue</h2>
+  <h2 id="lgTitle">Before you use the Market</h2>
   <p id="lgRe" hidden>We have updated our terms since you last agreed.</p>
   <p id="lgShort"></p>
   <label class="opt"><input type="checkbox" id="lgAge"><span>I am 18 or older, and I agree to the <a href="#/terms" target="_blank" rel="noopener">Terms of Use</a>, the <a href="#/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and the <a href="#/market-rules" target="_blank" rel="noopener">Market Rules</a>.</span></label>
   <p class="crnote" id="lgErr" role="alert" hidden></p>
-  <div class="crbtns"><button class="btn" type="button" id="lgOut">Sign out</button><button class="btn primary" type="button" id="lgGo" disabled>Agree and continue</button></div>
+  <div class="crbtns"><button class="btn" type="button" id="lgOut">Not now</button><button class="btn primary" type="button" id="lgGo" disabled>Agree and continue</button></div>
 </dialog>
 <dialog id="hobDlg" aria-labelledby="hobTitle"><div id="hobBody"></div></dialog>
 <dialog id="hobForm" aria-labelledby="hobFormTitle"><div id="hobFormBody"></div></dialog>
@@ -1702,7 +1702,7 @@ const legalContact = () => { const c = String(ABOUT_CONTACT || '').trim(); if (!
 
 const LEGAL_DOCS = {
   terms: { title:'Terms of Use', path:'#/terms',
-    intro:'These Terms of Use are the rules for using Archive of Death (“the site”). By creating an account or using the Market, you agree to them. If you do not agree, please do not use accounts or the Market.',
+    intro:'These Terms of Use are the rules for using Archive of Death (“the site”). By using the site you accept them, and you are asked to agree to them in so many words before you first use the Market. If you do not agree, please do not use the Market.',
     short:true,
     sections:[
       ['1. Who we are', [
@@ -1710,7 +1710,7 @@ const LEGAL_DOCS = {
          'It is not affiliated with, endorsed by, or connected to Kingdom Death or its owners. Kingdom Death and Kingdom Death: Monster are trademarks of their owners.',
          'You can reach us at ' + '{{CONTACT}}' + '.']]],
       ['2. Who can use the site', [
-        ['You must be at least 18 years old to create an account or use the Market. If you are under 18 you can still browse the catalogue without an account.',
+        ['You must be at least 18 years old to use the Market, and you confirm this when you first open it. If you are under 18 you can still browse the catalogue.',
          'Give accurate information, keep your sign-in details secure, and use one account. You are responsible for what happens under your account.',
          'Our admins and support team are volunteers. A role badge shows a job on this site. It does not mean we vouch for that person or for anyone else.']]],
       ['3. What the site is, and what it is not', [
@@ -1803,7 +1803,7 @@ const LEGAL_DOCS = {
          '**Your collection and wishlist.** What you have marked as owned or wanted, with copy details such as material, edition, number, and condition. These are private unless you turn on the public switches in Settings.',
          '**Market activity.** Listings you create and offers you send or receive, including messages and the items offered.',
          '**Hobby posts.** Gallery pieces, videos, and build guides you submit, including image and video links.',
-         '**Your agreement.** Which version of the Terms you agreed to and when.',
+         '**Your agreement.** Which version of the Terms you agreed to when you first used the Market, and when.',
          '**Technical data.** Like any website, the services that host this site receive your IP address and basic request information. Your browser also stores a sign-in session and your settings on your own device (local storage). If you are not signed in, your collection stays in your browser.',
          'We do not use advertising cookies or analytics tools.']]],
       ['Why we use it', [
@@ -1835,7 +1835,7 @@ const LEGAL_DOCS = {
       ['Legal bases (EU and UK)', [
         ['We use your data to carry out the service you asked for (contract), for our legitimate interests in running a safe site (such as security and preventing abuse), where you give consent (such as turning on a public profile switch), and to meet legal duties.']]],
       ['Children', [
-        ['The site is for people aged 18 and over. We do not knowingly collect data from anyone under 18. If you think a child has an account, contact us and we will remove it.']]],
+        ['The Market is for people aged 18 and over, and you confirm this when you first open it. The rest of the site is not aimed at children, and we do not knowingly collect personal data from children under {{minimum age: lawyer to confirm, often 13 to 16 depending on the country}}. If you think a child has an account, contact us and we will remove it.']]],
       ['Security', [
         ['Your data is sent over encrypted connections and protected by access rules in the database. No system is perfectly secure. If a breach affects you, we will tell you as the law requires.']]],
       ['Changes', [
@@ -1865,30 +1865,29 @@ function renderLegal(which) {
 }
 
 // ---- The "please agree" step: shown once after sign-in, and again whenever LEGAL_VERSION changes ----
-function needsTerms() { return !!(session && legalOn() && session.terms !== undefined && session.terms !== LEGAL_VERSION); }
+// Asked once per version, and only when a signed-in member opens the Market. Browsing, collections, and everything else need no agreement.
+function needsTerms() { return !!(session && legalOn() && session.terms !== undefined && session.terms !== LEGAL_VERSION && currentView() === 'market'); }
 function maybeGate() {
   const dlg = $('legalDlg'); if (!dlg) return;
   if (!needsTerms()) { if (dlg.open) dlg.close(); return; }
-  if (['terms', 'privacy', 'rules'].includes(currentView())) { if (dlg.open) dlg.close(); return; }   // let people read the pages they are being asked to agree to
   if (dlg.open) return;
   $('lgShort').textContent = LEGAL_SHORT; $('lgAge').checked = false; $('lgGo').disabled = true; $('lgErr').hidden = true;
   $('lgRe').hidden = !session.terms;   // they agreed to an older version before
   dlg.showModal();
 }
-$('legalDlg').addEventListener('cancel', e => e.preventDefault());   // it cannot be dismissed with Escape: agree, or sign out
+$('legalDlg').addEventListener('cancel', e => { e.preventDefault(); $('lgOut').click(); });   // Escape means "not now"
 $('lgAge').addEventListener('change', () => { $('lgGo').disabled = !$('lgAge').checked; });
 $('lgGo').addEventListener('click', async () => {
   const btn = $('lgGo'); btn.disabled = true; $('lgErr').hidden = true;
   try {
     await sbRpc('accept_terms', { p_version: LEGAL_VERSION });
     session.terms = LEGAL_VERSION; saveSession(); $('legalDlg').close(); toast('Thanks. You can read these any time from the footer.', 'ok');
-    refreshViews();
   } catch (e) {
     btn.disabled = !$('lgAge').checked;
     const m = String((e && e.message) || e); $('lgErr').textContent = /accept_terms|function|schema cache/i.test(m) ? 'The database is not set up for this yet. Run migrate-legal.sql in Supabase.' : 'Could not save your agreement: ' + m; $('lgErr').hidden = false;
   }
 });
-$('lgOut').addEventListener('click', async () => { $('legalDlg').close(); await acctSignOut(true); });
+$('lgOut').addEventListener('click', () => { $('legalDlg').close(); location.hash = '#/'; });   // not now: back to the catalogue
 
 // ---- Hobby pages: Build Guides and Painting (tutorials + gallery). Posts live in Supabase (supabase/migrate-hobby.sql) ----
 const HOBBY_PUBLIC = false;   // false: only admins see the Hobby pages while they are being built. true: everyone, with members submitting gallery pieces for approval
