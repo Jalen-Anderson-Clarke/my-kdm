@@ -1225,7 +1225,9 @@ function prepare(rows) {
     it._encoreMats = new Set(enc.split(';').map(normMat).filter(m => m && !['yes', 'y', 'true', '1'].includes(m)));
     it._runMat = pickRunMat(it);
     it._year = (r.release_date || '').slice(0, 4);
-    it._search = Object.values(r).join(' ').toLowerCase();
+    // Search only what people can see. The id, the parent ids in contained_in, the set group and the image file name are internal, so a changed title never still matches its old id.
+    const HIDDEN = ['id', 'contained_in', 'set_group', 'image_url'];
+    it._search = Object.entries(r).filter(([k]) => !HIDDEN.includes(k)).map(([, v]) => v).join(' ').toLowerCase();
     return it;
   });
   // Link sets and their contents via id / contained_in
