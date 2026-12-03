@@ -2321,7 +2321,7 @@ const canDelete = () => acctOn() ? isAdmin() : editToolsOn();   // with accounts
 const adminToolsOn = () => acctOn() ? isAdmin() : editToolsOn();   // for tabs that stay admin-only
 const EDIT_FIELDS = [
   { k:'name', label:'Name', wide:true },
-  { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Miniature; Bust; Painter\'s Scale' },
+  { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Game Scale; Promotional' },
   { k:'genre', label:'Genre', hint:'The series or theme. Several allowed, separated by ;  e.g. Death High; Sci-Fi; Halloween; Seasonal' },
   { k:'contained_in', label:'Set', hint:'Id of the set it comes in; blank if none', list:'dlSets' },
   { k:'set_group', label:'Set group', hint:'On a set only: a shared name for the Set filter, so related boxes share one selector (e.g. Expansions of Death Vol. 1)' },
