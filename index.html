@@ -222,6 +222,29 @@
   .ctile img { width:100%; height:100%; object-fit:cover; display:block; }
   .ctile .cname { padding:10px 12px 12px; font-size:14px; font-weight:500; color:var(--ink); line-height:1.3; }
 
+  /* ---------- Legal pages and the agree step ---------- */
+  .legal { max-width:820px; margin:0 auto; padding:36px 24px 60px; }
+  .legal[hidden] { display:none; }
+  .legal h1 { margin:0 0 14px; font-size:44px; font-weight:600; line-height:1.1; color:var(--ink); letter-spacing:-.015em; }
+  .legal .lead { font-size:18px; line-height:1.6; margin:0 0 22px; }
+  .legal .sec p, .legal .sec li { line-height:1.65; margin:0 0 12px; }
+  .legal .sec ul { margin:0 0 12px; padding-left:22px; }
+  .legal .adminnote { border-left:4px solid var(--accent); background:var(--soft); padding:12px 16px; margin:0 0 20px; font-size:14px; color:var(--muted); }
+  .legal .lmeta { margin:0 0 14px; font-size:13px; color:var(--muted); }
+  .ltabs { display:flex; flex-wrap:wrap; gap:6px 26px; border-bottom:1px solid var(--line); margin:0 0 22px; }
+  .ltabs a { padding:8px 0; margin-bottom:-1px; border-bottom:3px solid transparent; font:700 13px var(--display); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-decoration:none; }
+  .ltabs a.on { color:var(--ink); border-bottom-color:var(--accent); }
+  .lshort { border:1px solid var(--line); border-left:4px solid var(--accent); padding:14px 16px; margin:0 0 26px; line-height:1.6; }
+  mark.ph { background:#FFE66B; color:#111; padding:0 3px; }
+  .legal a, .mnotice a, #legalDlg a { color:var(--accent-text); }
+  #legalLinks a { color:inherit; }
+  #legalDlg { width:min(560px, 94vw); padding:28px; }
+  #legalDlg h2 { margin:0 0 12px; font-size:24px; color:var(--head); }
+  #legalDlg p { line-height:1.6; margin:0 0 14px; }
+  #legalDlg .opt { display:flex; gap:10px; align-items:flex-start; margin:0 0 16px; line-height:1.5; }
+  #legalDlg .opt input { margin-top:4px; }
+  #legalDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; }
+  .mnotice { margin:0 0 18px; padding:12px 16px; border:1px solid var(--line); border-left:4px solid var(--accent); font-size:14px; line-height:1.55; }
   /* ---------- Hobby menu and pages ---------- */
   .ddbtn { background:none; border:0; cursor:pointer; padding:6px 0; display:inline-flex; align-items:center; gap:6px; color:var(--ink); font-family:var(--display); text-transform:uppercase; letter-spacing:.06em; font-size:13px; font-weight:700; }
   .ddbtn svg { width:11px; height:11px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
@@ -488,9 +511,9 @@
     --sh3:0 19px 38px rgba(0,0,0,.6), 0 15px 12px rgba(0,0,0,.4);
   }
   ::selection { background:var(--accent-line); color:var(--ink); }
-  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .admin h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
+  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
   .lore { font-family:inherit; font-weight:400; font-style:normal; }
-  .settings h1, .collection h1, .artists h1, .about h1, .admin h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
+  .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .dhead h2 { font-size:32px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .sec h3 { font-size:22px; color:var(--head); border-bottom:0; padding-bottom:14px; position:relative; }
   .sec h3::after { content:''; position:absolute; left:0; bottom:0; width:56px; height:3px; background:var(--accent); }
@@ -585,7 +608,7 @@
   :root[data-theme="dark"] .sort select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   @media (max-width:700px) {
     .dhead h2 { font-size:24px; }
-    .settings h1, .collection h1, .artists h1, .about h1, .admin h1 { font-size:30px; }
+    .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1 { font-size:30px; }
     .about .stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .logo { font-size:17px; white-space:normal; line-height:1.05; max-width:120px; }
   }
@@ -904,6 +927,7 @@
 <section class="market" id="marketView" hidden></section>
 <section class="collection" id="collectionView" hidden></section>
 <section class="about" id="aboutView" hidden></section>
+<section class="legal" id="legalView" hidden></section>
 <section class="hobby" id="guidesView" hidden></section>
 <section class="hobby" id="paintView" hidden></section>
 <section class="admin" id="adminView" hidden></section>
@@ -957,6 +981,7 @@
   <p class="crnote" id="authMsg" role="status"></p>
   <p class="crnote" id="authResend" hidden><button class="linkbtn" type="button" data-auth="resend">Send the confirmation email again</button></p>
   <p class="crnote" data-only="in up">Whatever is already in this browser’s collection is kept and added to your account.</p>
+  <p class="crnote" id="authLegal" hidden>By continuing you confirm you are 18 or older and agree to the <a href="#/terms" target="_blank" rel="noopener">Terms of Use</a> and <a href="#/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
   <div class="authfoot">
     <span data-only="in">Don’t have an account yet?</span><button class="btn" type="button" data-auth="mode-up" data-only="in">Sign up</button>
     <span data-only="up reset">Already have an account?</span><button class="btn" type="button" data-auth="mode-in" data-only="up reset">Sign in</button>
@@ -995,6 +1020,14 @@
 </dialog>
 <dialog id="listDlg" aria-labelledby="listTitle"><h2 id="listTitle">List an item</h2><div id="listBody"></div></dialog>
 <dialog id="lstDlg" aria-labelledby="lstTitle"><div id="lstBody"></div></dialog>
+<dialog id="legalDlg" aria-labelledby="lgTitle">
+  <h2 id="lgTitle">Before you continue</h2>
+  <p id="lgRe" hidden>We have updated our terms since you last agreed.</p>
+  <p id="lgShort"></p>
+  <label class="opt"><input type="checkbox" id="lgAge"><span>I am 18 or older, and I agree to the <a href="#/terms" target="_blank" rel="noopener">Terms of Use</a>, the <a href="#/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and the <a href="#/market-rules" target="_blank" rel="noopener">Market Rules</a>.</span></label>
+  <p class="crnote" id="lgErr" role="alert" hidden></p>
+  <div class="crbtns"><button class="btn" type="button" id="lgOut">Sign out</button><button class="btn primary" type="button" id="lgGo" disabled>Agree and continue</button></div>
+</dialog>
 <dialog id="hobDlg" aria-labelledby="hobTitle"><div id="hobBody"></div></dialog>
 <dialog id="hobForm" aria-labelledby="hobFormTitle"><div id="hobFormBody"></div></dialog>
 <div class="ddmenu" id="hobbyMenu" role="menu" aria-label="Hobby" hidden><a role="menuitem" data-route="artists" id="ddArtists" href="#/artists">Artists</a><a role="menuitem" data-route="guides" id="ddGuides" href="#/build-guides">Build Guides</a><a role="menuitem" data-route="paint" id="ddPaint" href="#/painting">Painting</a></div>
@@ -1012,7 +1045,7 @@
   <div class="dbody" id="dBody"></div>
 </dialog>
 
-<footer>Unofficial fan-made catalogue, not affiliated with Kingdom Death. Data lives in <code>kdm-releases.csv</code>.</footer>
+<footer>Unofficial fan-made catalogue, not affiliated with Kingdom Death. Data lives in <code>kdm-releases.csv</code>.<span id="legalLinks" hidden><br><a href="#/terms">Terms of Use</a> · <a href="#/privacy">Privacy Policy</a> · <a href="#/market-rules">Market Rules</a></span></footer>
 
 <script>
 const CSV_URL = 'kdm-releases.csv';
@@ -1656,6 +1689,207 @@ $('artistsView').addEventListener('click', e => {
   if (location.hash === '#/' ) route(); else location.hash = '#/';
 });
 
+// ---- Legal pages: Terms of Use, Market Rules, Privacy Policy, and the "please agree" step ----
+// DRAFTS. Have a lawyer review them (see the review brief) before LEGAL_REVIEWED and LEGAL_PUBLIC are set to true.
+// Anything in {{double braces}} is a blank for the lawyer or for you to fill in; it shows highlighted on the page.
+const LEGAL_VERSION = '2026-12-03';          // change this whenever the text changes in a way people should agree to again: everyone is asked once more
+const LEGAL_UPDATED = 'December 3, 2026';
+const LEGAL_PUBLIC = false;                  // false: only admins see these pages and the agree step while they are drafted. true: everyone
+const LEGAL_REVIEWED = false;                // false: the pages show a "draft, not reviewed by a lawyer" banner
+const legalOn = () => LEGAL_PUBLIC || adminToolsOn();
+const LEGAL_SHORT = 'Archive of Death is a catalogue and a bulletin board for collectors. It is not a shop. We never touch the items or the money, we do not check anyone or anything, and every trade is a deal between you and the other collector, at your own risk.';
+const legalContact = () => { const c = String(ABOUT_CONTACT || '').trim(); if (!c) return '{{contact address}}'; return /^https?:\/\//i.test(c) ? `⟦${c}|${c.replace(/^https?:\/\//i, '')}⟧` : `⟦mailto:${c}|${c}⟧`; };
+
+const LEGAL_DOCS = {
+  terms: { title:'Terms of Use', path:'#/terms',
+    intro:'These Terms of Use are the rules for using Archive of Death (“the site”). By creating an account or using the Market, you agree to them. If you do not agree, please do not use accounts or the Market.',
+    short:true,
+    sections:[
+      ['1. Who we are', [
+        ['Archive of Death is a free, unofficial, fan-made catalogue and community tool for Kingdom Death: Monster. It is run by a small group of volunteers (“we” and “us”): {{legal name and address of the person or company that runs the site}}.',
+         'It is not affiliated with, endorsed by, or connected to Kingdom Death or its owners. Kingdom Death and Kingdom Death: Monster are trademarks of their owners.',
+         'You can reach us at ' + '{{CONTACT}}' + '.']]],
+      ['2. Who can use the site', [
+        ['You must be at least 18 years old to create an account or use the Market. If you are under 18 you can still browse the catalogue without an account.',
+         'Give accurate information, keep your sign-in details secure, and use one account. You are responsible for what happens under your account.',
+         'Our admins and support team are volunteers. A role badge shows a job on this site. It does not mean we vouch for that person or for anyone else.']]],
+      ['3. What the site is, and what it is not', [
+        ['The catalogue lists Kingdom Death: Monster releases for reference. Prices are original MSRP, not valuations, and the information may contain mistakes.',
+         '**Archive of Death is not a store, shop, dealer, auction, broker, agent, escrow service, or payment service.** The Market is a bulletin board that helps collectors find each other. We do not buy, sell, own, hold, inspect, store, authenticate, or ship any item. We do not take, hold, or transfer money. We are not a party to any trade, swap, sale, or agreement between users.',
+         'When two users agree to a trade, that agreement is only between them.']]],
+      ['4. Trades are between you and the other user', [
+        ['You alone decide whether to trade, who with, and on what terms: the price, payment method, shipping, insurance, customs, taxes, fees, and anything else.',
+         'We do not verify identities, ownership, condition, authenticity, edition, numbering, descriptions, photos, reputations, or whether anyone will keep a promise. Do your own checks. The ⟦#/market-rules|Market Rules⟧ include practical tips.',
+         'We cannot refund money, return items, reverse a trade, or guarantee any trade, and we have no duty to settle disputes between users. A dispute is between you and the other user. We may remove content or accounts connected to a dispute, but we do not have to.',
+         '**You trade at your own risk.**']]],
+      ['5. Rules of the site', [
+        ['Follow the ⟦#/market-rules|Market Rules⟧ and the laws that apply to you, including import, export, customs, tax, and consumer rules.',
+         'Do not harass or threaten anyone, post unlawful or abusive content, pretend to be someone else, deceive other users, interfere with the site or its security, copy its data in bulk, or use it to send spam.',
+         'Do not post counterfeit, bootleg, or stolen goods, or goods you have no right to sell.']]],
+      ['6. Your content', [
+        ['You keep ownership of what you post, such as listings, offers, profile text, and gallery images or video links.',
+         'You give us a free, worldwide, non-exclusive licence to store, display, and share your content on the site so that we can run it. This ends when you delete the content or your account, except for copies in backups for a limited time and content other users have already received.',
+         'You promise you have the right to post what you post. Only post images you took or have permission to use. Images you add as links stay on the other website and are loaded from there.',
+         'We can remove any content, including content that breaks these Terms.']]],
+      ['7. Reporting and moderation', [
+        ['To report a listing, post, user, or anything you believe is illegal or breaks these Terms, contact us at {{CONTACT}} with a link and a short explanation.',
+         'We may remove content, hide listings, limit features, or suspend or end accounts if we believe these Terms or the Market Rules were broken, if the law requires it, or to protect users or the site. Where we reasonably can, we will tell you what we did and why. If you think we got it wrong, reply and ask us to look again.',
+         'We are volunteers and do not watch everything. We have no duty to review content or to stop every problem.',
+         'If you own a copyright or trademark and believe something here infringes it, send us the link, what you own, and a statement that you are the owner or their agent, and we will look at it promptly.']]],
+      ['8. Changes to the site and these Terms', [
+        ['The site is free and run as a hobby. It may change, break, or go away at any time.',
+         'We may update these Terms. We will change the date at the top and, for important changes, ask you to agree again. If you keep using the site after a change, you accept it.']]],
+      ['9. Ending your account', [
+        ['You can delete your account at any time in Settings. That deletes your profile, synced collection and wishlist, Market listings, and offers. Gallery posts you submitted stay on the site without your name unless you ask us to remove them. See the ⟦#/privacy|Privacy Policy⟧.',
+         'We may suspend or end accounts as described in section 7.']]],
+      ['10. No warranties', [
+        ['The site is provided “as is” and “as available”, without warranties of any kind, express or implied, including about accuracy, availability, fitness for a purpose, and non-infringement, as far as the law allows.']]],
+      ['11. Limits on our liability', [
+        ['As far as the law allows, we are not liable for any loss or damage from trades, offers, or other dealings between users. That includes items that never arrive or are not as described, non-payment, counterfeit goods, loss or damage in shipping, fraud, customs charges, and disputes.',
+         'We are also not liable for indirect or consequential loss, lost profits, lost data, or interruptions to the site.',
+         'Our total liability to you for any claim connected with the site is limited to {{CAD $100, lawyer to confirm}}.',
+         'Nothing in these Terms limits liability that cannot be limited by law, such as liability for fraud, or removes rights you have under mandatory consumer law where you live.']]],
+      ['12. Release and indemnity', [
+        ['If you have a dispute with another user, you release us and our volunteers from claims and damages connected to that dispute, as far as the law allows.',
+         'You will cover us and our volunteers for losses and claims caused by your content, your breach of these Terms, or your dealings with other users, as far as the law allows.']]],
+      ['13. Governing law', [
+        ['These Terms are governed by the laws of Ontario and the federal laws of Canada that apply there, and disputes go to the courts of Ontario. If you are a consumer, you also keep any right to bring a claim in the courts of the place where you live, and the mandatory consumer-protection laws of that place continue to apply to you. {{lawyer: confirm this wording for users in the US, EU, UK, and Australia}}']]],
+      ['14. General', [
+        ['If part of these Terms cannot be enforced, the rest still applies. If we do not enforce a right straight away, we have not given it up. These Terms, the Market Rules, and the Privacy Policy are the whole agreement between you and us about the site. We may transfer our rights if the site is handed to a new operator.']]],
+    ] },
+
+  rules: { title:'Market Rules', path:'#/market-rules',
+    intro:'The Market helps collectors find each other. These rules and tips are part of the Terms of Use.',
+    short:true,
+    sections:[
+      ['What the Market is', [
+        ['A bulletin board where collectors list items they own and make offers on each other’s. **It is not a shop.** We do not hold money or items, we do not check anyone or anything, and we cannot refund, replace, or reverse a trade.',
+         'When you accept an offer, you and the other collector arrange payment and shipping yourselves. It is a deal between the two of you, at your own risk.']]],
+      ['Listing rules', [
+        ['Only list items you own and are able to send.',
+         'Describe them honestly and fully: edition, material, numbered copy, condition, what is included, and anything that is damaged, missing, or repaired.',
+         'No counterfeits, bootlegs, unlicensed casts, or stolen goods, and no copies passed off as official releases.',
+         'No items that are illegal to sell or send where you or the other person live.',
+         'Only Kingdom Death: Monster items and closely related hobby items belong here.',
+         'Do not make fake offers, pressure people with false urgency, or try to manipulate prices.',
+         'Be respectful. No harassment, threats, or hate. Do not share anyone’s private details.',
+         'Keep your word. If you accept an offer, follow through, or tell the other person promptly that you cannot.']]],
+      ['Protect yourself', [
+        ['Ask for extra photos, including a photo of the item with your username and today’s date written on paper.',
+         'Look at the other person’s profile and history. Be cautious with brand-new accounts, big-ticket items, and people who rush you.',
+         'Pay or get paid with a method that has buyer and seller protection. Be wary of anything that cannot be reversed, such as gift cards, crypto, wire transfers, or “friends and family” payments to someone you do not know.',
+         'Ship with tracking and insurance. Keep your receipts and screenshots of the conversation.',
+         'For a swap, agree in writing who ships first, or use a trusted third party you both know.',
+         'For international trades, agree in writing who pays shipping, customs, duties, and taxes.',
+         'If something feels wrong, stop. A good deal does not need you to skip these steps.']]],
+      ['Common scams', [
+        ['Someone asks you to move the deal to another app or pay outside a protected method.',
+         'A price far below normal, or a seller who will not send extra photos.',
+         'A buyer who “overpays” and asks you to send the difference back.',
+         'Links to a “payment page” or a request for your login or verification codes. We will never ask you for these.']]],
+      ['Reporting and enforcement', [
+        ['Report a listing or user to {{CONTACT}} with a link and a short explanation.',
+         'We may remove listings or offers, limit features, or suspend accounts, as described in the Terms. We are volunteers: we do not investigate every report, and we cannot recover money or items.']]],
+    ] },
+
+  privacy: { title:'Privacy Policy', path:'#/privacy',
+    intro:'This explains what Archive of Death collects about you, why, who sees it, and the choices you have. We are a small volunteer project, we do not run ads, and we do not sell your data.',
+    sections:[
+      ['Who is responsible', [
+        ['{{legal name and address of the person or company that runs the site}}, contactable at {{CONTACT}}. This policy covers the Archive of Death website and the services behind it.']]],
+      ['What we collect', [
+        ['**Account details.** Your email address and display name. If you sign in with Discord, Discord gives us your Discord username and ID, avatar, and email address. If you use a password, it is stored in scrambled (hashed) form by our account provider, and we never see it.',
+         '**Your profile.** Your bio, your privacy switches, and your role (user, support, or admin).',
+         '**Your collection and wishlist.** What you have marked as owned or wanted, with copy details such as material, edition, number, and condition. These are private unless you turn on the public switches in Settings.',
+         '**Market activity.** Listings you create and offers you send or receive, including messages and the items offered.',
+         '**Hobby posts.** Gallery pieces, videos, and build guides you submit, including image and video links.',
+         '**Your agreement.** Which version of the Terms you agreed to and when.',
+         '**Technical data.** Like any website, the services that host this site receive your IP address and basic request information. Your browser also stores a sign-in session and your settings on your own device (local storage). If you are not signed in, your collection stays in your browser.',
+         'We do not use advertising cookies or analytics tools.']]],
+      ['Why we use it', [
+        ['To run the site: to sign you in, sync your collection, show your profile, run the Market, and show posts.',
+         'To keep it safe: to prevent abuse and fraud, enforce the Terms, and handle reports.',
+         'To meet legal duties and respond to valid legal requests.',
+         'We do not send marketing email. We email you only for sign-in and account messages.']]],
+      ['What other people can see', [
+        ['Your public profile shows your display name, avatar, bio, join date, and role. It shows your collection or wishlist only if you turn those switches on.',
+         'Market listings show your display name and may be visible to people who are not signed in. Offers are visible only to you and the other person. When an offer is accepted, you contact each other, and whatever you share then is between you.',
+         'Approved gallery posts, videos, and build guides are visible to everyone, with the poster’s display name.',
+         'Images you add as links are loaded by each viewer’s browser from the website that hosts them, which can see that viewer’s IP address.']]],
+      ['Who we share it with', [
+        ['We do not sell your data. We use these service providers to run the site, and they process data for us:',
+         ['Supabase: accounts and the database ({{region}}).',
+          'Cloudflare: the catalogue, images, and the service that keeps them up to date.',
+          'GitHub: hosting the website files.',
+          'Discord: sign-in, if you choose it.',
+          'Google Fonts: the site loads its fonts from Google, so your browser contacts Google’s servers when a page loads. {{decide: keep, or host the fonts on our own server}}'],
+         'We may also share information when the law requires it, to protect people or the site, or if the site is handed to a new operator.']]],
+      ['Where your data goes', [
+        ['The site is run from Canada, and our providers may process data in Canada, the United States, and other countries. Where the law requires it, we rely on safeguards such as standard contractual clauses. {{lawyer: confirm transfer wording for EU and UK users}}']]],
+      ['How long we keep it', [
+        ['We keep your data while your account exists. Deleting your account in Settings removes your profile, collection, wishlist, listings, and offers. Gallery posts you submitted stay without your name unless you ask us to remove them. Backups and provider logs can keep copies for a limited time, about {{30 days}}.']]],
+      ['Your choices and rights', [
+        ['You can see and edit your profile and privacy switches, export your collection, and delete your account in Settings.',
+         'Depending on where you live (for example in the EU, the UK, Canada, Australia, or some US states), you may also have the right to access, correct, delete, or receive a copy of your data, to object to or restrict some uses, and to withdraw consent. Contact us at {{CONTACT}} and we will respond within the time the law allows.',
+         'You can also complain to your local data protection authority. We do not sell or share personal data for advertising.']]],
+      ['Legal bases (EU and UK)', [
+        ['We use your data to carry out the service you asked for (contract), for our legitimate interests in running a safe site (such as security and preventing abuse), where you give consent (such as turning on a public profile switch), and to meet legal duties.']]],
+      ['Children', [
+        ['The site is for people aged 18 and over. We do not knowingly collect data from anyone under 18. If you think a child has an account, contact us and we will remove it.']]],
+      ['Security', [
+        ['Your data is sent over encrypted connections and protected by access rules in the database. No system is perfectly secure. If a breach affects you, we will tell you as the law requires.']]],
+      ['Changes', [
+        ['We will update the date above if this policy changes, and ask you to agree again if the change is important.']]],
+    ] },
+};
+
+const legalMark = s => s.replace(/\{\{(.+?)\}\}/g, (m, t) => `<mark class="ph">[${t}]</mark>`);
+function legalInline(raw) {
+  let s = esc(raw.replace(/\{\{CONTACT\}\}/g, legalContact()));
+  s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  s = s.replace(/⟦(.+?)\|(.+?)⟧/g, (m, h, t) => { const ext = /^(https?:|mailto:)/i.test(h); return `<a href="${h.replace(/"/g, '')}"${/^https?:/i.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`; });
+  return legalMark(s);
+}
+function renderLegal(which) {
+  const d = LEGAL_DOCS[which === 'rules' ? 'rules' : which === 'privacy' ? 'privacy' : 'terms']; const root = $('legalView'); if (!root) return;
+  const links = Object.entries(LEGAL_DOCS).map(([k, x]) => `<a href="${x.path}"${x === d ? ' class="on" aria-current="page"' : ''}>${x.title}</a>`).join('');
+  root.innerHTML = `
+    <h1>${d.title}</h1>
+    <div class="ltabs">${links}</div>
+    ${LEGAL_REVIEWED ? '' : '<div class="adminnote"><b>Draft.</b> This text has not been reviewed by a lawyer. Highlighted blanks still need filling in.</div>'}
+    <p class="lmeta">Last updated ${LEGAL_UPDATED}</p>
+    <p class="lead">${legalInline(d.intro)}</p>
+    ${d.short ? `<div class="lshort"><b>The short version.</b> ${esc(LEGAL_SHORT)}</div>` : ''}
+    ${d.sections.map(([h, blocks]) => `<div class="sec"><h3>${esc(h)}</h3>${blocks.map(b => b.map(x => Array.isArray(x) ? `<ul>${x.map(li => `<li>${legalInline(li)}</li>`).join('')}</ul>` : `<p>${legalInline(x)}</p>`).join('')).join('')}</div>`).join('')}`;
+  document.title = d.title + ' · Archive of Death';
+}
+
+// ---- The "please agree" step: shown once after sign-in, and again whenever LEGAL_VERSION changes ----
+function needsTerms() { return !!(session && legalOn() && session.terms !== undefined && session.terms !== LEGAL_VERSION); }
+function maybeGate() {
+  const dlg = $('legalDlg'); if (!dlg) return;
+  if (!needsTerms()) { if (dlg.open) dlg.close(); return; }
+  if (['terms', 'privacy', 'rules'].includes(currentView())) { if (dlg.open) dlg.close(); return; }   // let people read the pages they are being asked to agree to
+  if (dlg.open) return;
+  $('lgShort').textContent = LEGAL_SHORT; $('lgAge').checked = false; $('lgGo').disabled = true; $('lgErr').hidden = true;
+  $('lgRe').hidden = !session.terms;   // they agreed to an older version before
+  dlg.showModal();
+}
+$('legalDlg').addEventListener('cancel', e => e.preventDefault());   // it cannot be dismissed with Escape: agree, or sign out
+$('lgAge').addEventListener('change', () => { $('lgGo').disabled = !$('lgAge').checked; });
+$('lgGo').addEventListener('click', async () => {
+  const btn = $('lgGo'); btn.disabled = true; $('lgErr').hidden = true;
+  try {
+    await sbRpc('accept_terms', { p_version: LEGAL_VERSION });
+    session.terms = LEGAL_VERSION; saveSession(); $('legalDlg').close(); toast('Thanks. You can read these any time from the footer.', 'ok');
+    refreshViews();
+  } catch (e) {
+    btn.disabled = !$('lgAge').checked;
+    const m = String((e && e.message) || e); $('lgErr').textContent = /accept_terms|function|schema cache/i.test(m) ? 'The database is not set up for this yet. Run migrate-legal.sql in Supabase.' : 'Could not save your agreement: ' + m; $('lgErr').hidden = false;
+  }
+});
+$('lgOut').addEventListener('click', async () => { $('legalDlg').close(); await acctSignOut(true); });
+
 // ---- Hobby pages: Build Guides and Painting (tutorials + gallery). Posts live in Supabase (supabase/migrate-hobby.sql) ----
 const HOBBY_PUBLIC = false;   // false: only admins see the Hobby pages while they are being built. true: everyone, with members submitting gallery pieces for approval
 const hobbyOn = () => acctOn() && (HOBBY_PUBLIC || adminToolsOn()) && settings.hobby !== false;
@@ -2211,7 +2445,7 @@ const adminPanelOn = () => acctOn() && isAdmin();   // the Admin panel is for ad
 const aboutOn = () => adminToolsOn() && settings.about !== false;   // the About page is for admins only while it is being written, and admins can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
-  $('navMarket').hidden = !marketOn(); { const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn();
+  $('navMarket').hidden = !marketOn(); { $('legalLinks').hidden = !legalOn(); const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn();
   const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
@@ -2426,7 +2660,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/build-guides') ? 'guides' : h.startsWith('#/painting') ? 'paint' : h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
+  return h.startsWith('#/build-guides') ? 'guides' : h.startsWith('#/painting') ? 'paint' : h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market-rules') ? 'rules' : h.startsWith('#/terms') ? 'terms' : h.startsWith('#/privacy') ? 'privacy' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 let prevView = '';
 function route() {
@@ -2436,12 +2670,14 @@ function route() {
   if (v === 'about' && !aboutOn()) { location.replace('#/'); return; }
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
   if (v === 'market' && !marketOn()) { location.replace('#/'); return; }
+  if ((v === 'terms' || v === 'privacy' || v === 'rules') && !legalOn()) { location.replace('#/'); return; }
   if (v !== 'market') { $('listDlg').close(); $('lstDlg').close(); }
   $('catalogue').hidden = v !== 'home';
   $('marketView').hidden = v !== 'market';
   $('artistsView').hidden = v !== 'artists';
   $('aboutView').hidden = v !== 'about';
   $('adminView').hidden = v !== 'admin';
+  $('legalView').hidden = !(v === 'terms' || v === 'privacy' || v === 'rules');
   $('guidesView').hidden = v !== 'guides';
   $('paintView').hidden = v !== 'paint';
   if ($('hobDlg').open) $('hobDlg').close();   // the back button, or any link, closes an open post or form
@@ -2455,6 +2691,8 @@ function route() {
   prevView = v; syncEditUI();
   if (v === 'home') render();
   if (v === 'market') openMarket();
+  if (v === 'terms' || v === 'privacy' || v === 'rules') renderLegal(v);
+  maybeGate();
   if (v === 'collection') renderCollection();
   if (v === 'about') renderAbout();
   if (v === 'admin') openAdmin();
@@ -2935,13 +3173,16 @@ function takeSession(j, keepProfile) {
 }
 async function loadProfile() {
   const tok = await ensureToken(); if (!tok) return;
-  let r = await fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=role,display_name,bio,collection_public,wishlist_public'), { headers: sbHeaders(tok) });
-  if (!r.ok) r = await fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=role,display_name'), { headers: sbHeaders(tok) });   // database not upgraded yet
+  const q = cols => fetch(restUrl('profiles?id=eq.' + session.user.id + '&select=' + cols), { headers: sbHeaders(tok) });
+  let r = await q('role,display_name,bio,collection_public,wishlist_public,terms_version');
+  if (!r.ok) r = await q('role,display_name,bio,collection_public,wishlist_public');   // migrate-legal.sql not run yet
+  if (!r.ok) r = await q('role,display_name');   // database not upgraded yet
   if (!r.ok) return;
   const row = (await r.json())[0];
   if (row) {
     session.role = row.role || 'user'; if (row.display_name) session.name = row.display_name;
     if ('bio' in row) session.prof = { bio:row.bio || '', cp:!!row.collection_public, wp:!!row.wishlist_public };
+    if ('terms_version' in row) session.terms = row.terms_version || ''; else delete session.terms;   // undefined: the database cannot record agreements yet, so nobody is asked
     saveSession();
   }
 }
@@ -3009,6 +3250,7 @@ function setAuthMode(mode) {
   $('authDlg').querySelectorAll('[data-only]').forEach(el => { el.hidden = !el.dataset.only.split(' ').includes(mode); });
   $('authPass').autocomplete = mode === 'up' ? 'new-password' : 'current-password';
   $('authMsg').textContent = ''; $('authResend').hidden = true;
+  $('authLegal').hidden = !legalOn() || mode === 'reset';
 }
 function openAuth(mode) {
   ['authName', 'authEmail', 'authPass'].forEach(id => { $(id).value = ''; });
@@ -3030,6 +3272,7 @@ async function afterSignIn() {   // everything that follows a successful sign-in
   if (session) await linkAndSync();
   refreshOffers();
   if (isStaff() && liveState === 'live') publish();
+  maybeGate();
 }
 async function finishPasswordSignIn() {
   await loadProfile().catch(() => {});
@@ -3563,6 +3806,7 @@ function renderMarket() {
       ${tiles.length ? `<div class="mosaic">${tiles.map(x => `<button type="button" data-mopen="${esc(x.l.id)}" aria-label="${esc(x.it.name)}"><img src="${esc(thumbOf(x.it))}" alt=""></button>`).join('')}</div>` : ''}
     </div></div>
     <div class="mwrap" style="padding-top:6px">
+      <div class="mnotice"><b>Archive of Death is not a shop.</b> It only helps collectors find each other. We never hold items or money and we do not check anyone or anything, so every trade is a deal between you and the other collector, at your own risk.${legalOn() ? ' <a href="#/market-rules">Market Rules</a>' : ''}</div>
       <div class="mtabs" role="group" aria-label="Market sections">${tab('browse', 'Browse', all.length ? all.length : 0, false)}${signed ? tab('mine', 'My listings', openMine, false) + tab('offers', 'Offers', pend, true) : ''}</div>
       ${body}
       <div class="msec mfoot" id="mHow"><h2>How trading works</h2><div class="msteps">
@@ -3635,7 +3879,7 @@ function offerRow(o) {
     ${it ? tagsHTML(lstTags({ num:o.num, edition:o.edition, material:o.material, status:o.lstatus }, it)) : ''}
     ${o.message ? `<p class="mquote">${esc(o.message)}</p>` : ''}
     ${offered ? `<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">${recv ? 'They offer' : 'You offered'}</small><div class="mtags" style="margin-top:6px">${offered}</div></div>` : ''}
-    ${o.status === 'accepted' ? `<div class="mcallout"><b>Accepted.</b> ${recv ? 'Get in touch with' : 'Contact'} <a href="#/u/${esc(o.other)}">${esc(o.name || 'them')}</a> to arrange the swap. Shipping and payment are between the two of you.</div>` : ''}
+    ${o.status === 'accepted' ? `<div class="mcallout"><b>Accepted.</b> ${recv ? 'Get in touch with' : 'Contact'} <a href="#/u/${esc(o.other)}">${esc(o.name || 'them')}</a> to arrange the swap. Shipping and payment are between the two of you. Archive of Death is not a party to the deal and cannot help if it goes wrong.${legalOn() ? ' <a href="#/market-rules">Tips for trading safely</a>' : ''}</div>` : ''}
     <div class="mactions">${pend && recv ? `<button class="btn primary" type="button" data-oans="accepted" data-oid="${esc(o.id)}">Accept</button><button class="btn" type="button" data-oans="declined" data-oid="${esc(o.id)}">Decline</button>` : ''}${pend && !recv ? `<button class="btn" type="button" data-oans="withdrawn" data-oid="${esc(o.id)}">Withdraw</button>` : ''}${it && findListing(o.listing) ? `<button class="btn" type="button" data-mopen="${esc(o.listing)}">View listing</button>` : ''}</div>
   </div></div>`;
 }
@@ -3716,6 +3960,7 @@ function renderListingDialog(l) {
         <div class="ofpick"><select id="ofPick" aria-label="Add an item from your collection">${choices.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('')}</select><button class="btn" type="button" data-ofadd>Add</button></div></div>` : ''}
       <div class="ofchips" id="ofChips"></div>
       <p class="crnote" id="ofMsgOut" role="status" style="margin:0"></p>
+      <p class="crnote" style="margin:0">An offer is an agreement between you and the other collector. Archive of Death is not a party to it and does not hold items or money.</p>
       <div><button class="btn primary" type="button" data-ofsend>Send offer</button></div></div>`;
   }
   $('lstBody').innerHTML = `<div class="ldlg"><div class="lpic">${thumbOf(it) ? `<img src="${esc(thumbOf(it))}" alt="">` : 'No image'}</div>
