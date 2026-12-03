@@ -513,6 +513,7 @@
   ::selection { background:var(--accent-line); color:var(--ink); }
   .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
   .lore { font-family:inherit; font-weight:400; font-style:normal; }
+  .notetxt { font-size:16px; line-height:1.6; white-space:pre-wrap; color:var(--text); }
   .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .dhead h2 { font-size:32px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .sec h3 { font-size:22px; color:var(--head); border-bottom:0; padding-bottom:14px; position:relative; }
@@ -1555,6 +1556,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
       ${contents}
       ${included}
       ${it.description ? `<div class="sec"><h3>Lore</h3><div class="lore">${esc(it.description)}</div></div>` : ''}
+      ${it.note ? `<div class="sec"><h3>Note</h3><div class="notetxt">${esc(it.note)}</div></div>` : ''}
       ${src}
     </div>`;
   renderCollPanel(it);
@@ -2335,7 +2337,8 @@ const EDIT_FIELDS = [
   { k:'preorder', label:'Preorder', hint:'yes while the item is on preorder; blank when it has shipped' },
   { k:'extras', label:'Includes', hint:'e.g. Character Art Card; Matte Art Print; Game Content' },
   { k:'image_url', label:'Image URLs', hint:'Leave blank for no image. Otherwise: file names or full addresses, separated by ;  Per material: Resin|estate-hero.webp', wide:true },
-  { k:'description', label:'Description', area:true, wide:true },
+  { k:'description', label:'Lore', hint:'The story text', area:true, wide:true },
+  { k:'note', label:'Note', hint:'Technical details about the model, where there are any (parts, assembly, sizes)', area:true, wide:true },
 ];
 function formHTML(it) {   // it === null: a new listing
   const sets = items.filter(i => i._isSet);
