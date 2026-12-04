@@ -2439,8 +2439,9 @@ async function fillUpdLinks(it) {
   if (currentDetail !== it._id || !$('dlg').open) return;
   const g = $('infoGrid'); if (!g || g.querySelector('[data-updrow]')) return;
   const mine = upd.posts.filter(p => (p.listing_ids || []).includes(it.id)); if (!mine.length) return;
-  const shown = mine.slice(0, 3).map(p => `<a href="${updHash(p.id)}" data-hob-nav>${esc(p.title)}</a> <span class="muted">(${esc(updDate(p.posted_on))})</span>`);
-  if (mine.length > 3) shown.push(`<a href="#/updates/for/${encodeURIComponent(it.id)}" data-hob-nav>and ${mine.length - 3} more</a>`);
+  // only the first update this appeared in (oldest by date)
+  const first = mine.reduce((a, p) => (String(p.posted_on || '9999') < String(a.posted_on || '9999') ? p : a));
+  const shown = [`<a href="${updHash(first.id)}" data-hob-nav>${esc(first.title)}</a> <span class="muted">(${esc(updDate(first.posted_on))})</span>`];
   g.insertAdjacentHTML('beforeend', `<div class="pair" data-updrow><b>Announced in:</b><span>${shown.join(', ')}</span></div>`);
 }
 
