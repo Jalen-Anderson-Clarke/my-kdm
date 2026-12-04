@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archive of Death</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%95%3C/text%3E%3C/svg%3E">
 <script>
   // Apply the saved theme before first paint to avoid a light flash. Falls back to the device setting.
   (function () {
@@ -2819,7 +2820,7 @@ function toast(text, kind, action) {
   const t = $('toast');
   $('toastText').textContent = text; t.className = 'toast' + (kind === 'err' ? ' err' : ''); t.hidden = false; void t.offsetWidth; t.classList.add('show');
   const b = $('toastBtn'); b.hidden = !action; if (action) { b.textContent = action.label; b.onclick = action.run; }
-  if (kind === 'ok') toastTimer = setTimeout(hideToast, 2200);
+  if (kind === 'ok') toastTimer = setTimeout(hideToast, action ? 9000 : 2200);
 }
 async function pullLatest() {
   const r = await fetch(apiCsv(), { cache:'no-store' });
@@ -4122,14 +4123,46 @@ async function loadMarket(force) {
       sbRpc('market_listings'),
       session ? sbTable('GET', 'listings?user_id=eq.' + session.user.id + '&select=*&order=created_at.desc') : [],
       session ? sbRpc('my_offers') : []]);
+    if (session) announceOffers(offers || []);
     mkt = { state:'ok', list:list || [], mine:(mine || []).map(normMine), offers:offers || [], at:Date.now(), uid, msg:'' };
   } catch (e) { mkt = { ...mkt, state: mkt.list.length ? 'ok' : 'err', msg:e.message || String(e) }; }
   renderMarket(); syncNav(); mktOpenFromHash();
 }
-async function refreshOffers() {   // keeps the little count next to "Market" fresh
-  if (!session || !mktOn()) return;
-  try { mkt.offers = await sbRpc('my_offers'); syncNav(); if (currentView() === 'market') renderMarket(); } catch {}
+// New offers and answers show up by themselves: the site checks every OFFER_POLL_MS while the tab is open and visible, and again when you come back to it.
+const OFFER_POLL_MS = 30000;
+let offerSnap = new Map(), offerSnapUid = null, offerSig = '', offerBusy = false;
+function announceOffers(list) {
+  const uid = session ? session.user.id : '';
+  if (offerSnapUid === uid) {
+    const fresh = [];
+    list.forEach(o => {
+      const prev = offerSnap.get(o.id);
+      if (!prev && o.dir === 'received' && o.status === 'pending') fresh.push(o);
+      else if (prev === 'pending' && o.dir === 'sent' && (o.status === 'accepted' || o.status === 'declined')) fresh.push(o);
+    });
+    if (fresh.length) {
+      const o = fresh[0], more = fresh.length > 1 ? ` (and ${fresh.length - 1} more)` : '', who = o.name || 'Someone';
+      const text = o.dir === 'received' ? `New offer from ${who}${more}.` : o.status === 'accepted' ? `${who} accepted your offer${more}. Their contact details are ready.` : `${who} declined your offer${more}.`;
+      toast(text, 'ok', { label:'View', run: () => { hideToast(); mktUI.tab = 'offers'; if (currentView() === 'market') renderMarket(); else location.hash = '#/market'; window.scrollTo(0, 0); } });
+    }
+  }
+  offerSnapUid = uid; offerSnap = new Map(list.map(o => [o.id, o.status]));
 }
+async function refreshOffers() {   // keeps the little count next to "Market" fresh, and brings new offers in
+  if (!session || !mktOn() || offerBusy) return;
+  offerBusy = true;
+  try {
+    const list = await sbRpc('my_offers'), sig = JSON.stringify(list);
+    if (!session) return;
+    announceOffers(list);
+    mkt.offers = list; syncNav();
+    // redraw only when something changed, and never while someone is typing in the Market page
+    if (sig !== offerSig && currentView() === 'market' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#marketView') && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) renderMarket();
+    offerSig = sig;
+  } catch {}
+  finally { offerBusy = false; }
+}
+setInterval(() => { if (!document.hidden && session && mktOn()) refreshOffers(); }, OFFER_POLL_MS);
 function openMarket() {
   if (!mktOn()) { location.hash = '#/'; return; }
   renderMarket(); loadMarket(false);
