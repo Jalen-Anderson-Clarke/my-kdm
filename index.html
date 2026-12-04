@@ -327,6 +327,27 @@
     .hdhead { padding:18px 16px 10px; } .hdhead h2 { font-size:22px; } .hdbody { padding:0 16px 22px; }
     .admin .pend { grid-template-columns:1fr; } .admin .pact { flex-direction:row; }
   }
+  /* ---------- Updates archive ---------- */
+  #updDlg { width:min(860px, 95vw); }
+  #updForm { width:min(640px, 94vw); padding:26px; }
+  #updForm h2 { margin:0 0 14px; font-size:22px; color:var(--head); }
+  #updForm .fld { margin-bottom:14px; }
+  #updForm .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
+  .hselect { background:var(--surface); border:1px solid var(--line); border-radius:0; padding:10px 14px; font-size:15px; color:var(--text); max-width:100%; }
+  .hselect:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
+  .ulist { border:1px solid var(--line); border-bottom:0; background:var(--surface); }
+  .uyear { padding:9px 18px; background:var(--soft); border-bottom:1px solid var(--line); font:800 13px var(--display); letter-spacing:.08em; color:var(--muted); }
+  .urow { display:grid; grid-template-columns:150px minmax(0, 1fr); gap:6px 24px; padding:16px 18px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .urow:hover, .urow:focus-visible { background:var(--soft); outline:none; }
+  .udate { display:flex; flex-direction:column; align-items:flex-start; gap:8px; font:700 13px var(--display); letter-spacing:.04em; text-transform:uppercase; color:var(--muted); padding-top:3px; }
+  .ucamp { font-size:12px; border:1px solid var(--rule); padding:3px 9px; color:var(--text); background:var(--surface); text-transform:none; letter-spacing:0; font-weight:600; font-family:inherit; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ubody { display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .utitle { font:700 17px/1.3 var(--display); color:var(--head); overflow-wrap:anywhere; }
+  .utldr { margin:0; line-height:1.55; max-width:78ch; }
+  .utldr.big { font-size:17px; }
+  .udetails { max-width:78ch; line-height:1.65; }
+  .udetails p { margin:0 0 12px; } .udetails ul { margin:0 0 12px; padding-left:22px; display:flex; flex-direction:column; gap:6px; }
+  @media (max-width:640px) { .urow { grid-template-columns:1fr; } .udate { flex-direction:row; align-items:center; flex-wrap:wrap; } }
   /* ---------- admin panel ---------- */
   .admin { max-width:1200px; margin:0 auto; padding:36px 24px 60px; }
   .admin[hidden] { display:none; }
@@ -844,7 +865,7 @@
   <div class="hwrap">
     <a class="logo" href="#/"><span>Archive of Death</span></a>
     <nav class="links">
-      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><span id="navHobbyWrap" hidden><button type="button" class="ddbtn" id="navHobby" data-route="hobby" aria-haspopup="true" aria-expanded="false" aria-controls="hobbyMenu">Hobby<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
+      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="updates" id="navUpdates" href="#/updates" hidden>Updates</a><span id="navHobbyWrap" hidden><button type="button" class="ddbtn" id="navHobby" data-route="hobby" aria-haspopup="true" aria-expanded="false" aria-controls="hobbyMenu">Hobby<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
     </nav>
     <label class="search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -931,6 +952,7 @@
 <section class="legal" id="legalView" hidden></section>
 <section class="hobby" id="guidesView" hidden></section>
 <section class="hobby" id="paintView" hidden></section>
+<section class="hobby" id="updView" hidden></section>
 <section class="admin" id="adminView" hidden></section>
 <section class="settings" id="settingsView" hidden></section>
 <section class="profile" id="profileView" hidden></section>
@@ -1031,6 +1053,8 @@
 </dialog>
 <dialog id="hobDlg" aria-labelledby="hobTitle"><div id="hobBody"></div></dialog>
 <dialog id="hobForm" aria-labelledby="hobFormTitle"><div id="hobFormBody"></div></dialog>
+<dialog id="updDlg" aria-labelledby="updTitle"><div id="updBody"></div></dialog>
+<dialog id="updForm" aria-labelledby="updFormTitle"><div id="updFormBody"></div></dialog>
 <div class="ddmenu" id="hobbyMenu" role="menu" aria-label="Hobby" hidden><a role="menuitem" data-route="artists" id="ddArtists" href="#/artists">Artists</a><a role="menuitem" data-route="guides" id="ddGuides" href="#/build-guides">Build Guides</a><a role="menuitem" data-route="paint" id="ddPaint" href="#/painting">Painting</a></div>
 <dialog id="dlg">
   <div class="dhead">
@@ -1557,6 +1581,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
     </div>`;
   renderCollPanel(it);
   fillHobLinks(it);
+  fillUpdLinks(it);
   if (!$('dlg').open) $('dlg').showModal();
   if (!keepScroll) $('dlg').scrollTop = 0;
 }
@@ -2176,6 +2201,229 @@ hobMenu.addEventListener('click', hobMenuClose);
 window.addEventListener('hashchange', hobMenuClose); window.addEventListener('resize', hobMenuClose);
 document.querySelector('.links').addEventListener('scroll', hobMenuClose, { passive:true });
 
+// ---- Updates archive: short summaries of Kingdom Death Kickstarter updates. Posts live in Supabase (supabase/migrate-archive.sql) ----
+// Each post is our own short summary plus a link to the original update. The full text of an update is never copied here.
+const UPDATES_PUBLIC = false;   // false: only admins see the Updates page while it is being built. true: everyone
+const updatesOn = () => acctOn() && (UPDATES_PUBLIC || adminToolsOn()) && settings.updates !== false;
+const upd = { posts:[], loaded:false, error:'', uid:null };
+let updPromise = null;
+const updUI = { q:'', campaign:'', listing:'', base:'#/updates' };
+const updDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : ''; };
+const updErr = e => /archive_list|archive_posts|does not exist|Could not find/i.test(String(e && e.message || e)) ? 'The Updates tables are not set up yet. Run supabase/migrate-archive.sql in the Supabase SQL editor.' : String(e && e.message || e);
+const updHash = id => '#/updates' + (id ? '/' + encodeURIComponent(id) : '');
+function updRoute() {   // updates[/<id> | /for/<listing>]
+  const parts = location.hash.replace(/^#\//, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const r = {}; if (parts[1] === 'for') r.listing = parts[2] || ''; else if (parts[1]) r.post = parts[1];
+  return r;
+}
+function updBlocks(text) {   // a line starting with "- " is a bullet; a blank line starts a new paragraph
+  const out = []; let list = null, para = [];
+  const flushP = () => { if (para.length) { out.push('<p>' + para.map(esc).join('<br>') + '</p>'); para = []; } };
+  const flushL = () => { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
+  String(text || '').split(/\r?\n/).forEach(line => {
+    if (!line.trim()) { flushP(); flushL(); return; }
+    const m = /^\s*[-•*]\s+(.*)$/.exec(line);
+    if (m) { flushP(); (list = list || []).push('<li>' + esc(m[1]) + '</li>'); } else { flushL(); para.push(line.trim()); }
+  });
+  flushP(); flushL();
+  return out.join('');
+}
+const updText = p => [p.title, p.campaign, p.tldr, p.details, updDate(p.posted_on), ...(p.listing_ids || []).map(id => (itemById(id) || {}).name || '')].join(' ').toLowerCase();
+const updChips = (ids, max) => {
+  ids = ids || [];
+  const shown = (max ? ids.slice(0, max) : ids).map(id => { const it = itemById(id); return it ? `<a class="hchip" href="#/" data-upd-listing="${esc(id)}">${esc(it.name)}</a>` : ''; }).join('');
+  return shown + (max && ids.length > max ? `<span class="hchip more">+${ids.length - max} more</span>` : '');
+};
+
+async function loadUpdates(force) {
+  if (!updatesOn()) return;
+  const uid = session ? session.user.id : '';
+  if (upd.uid !== uid) { force = true; upd.uid = uid; }
+  if (updPromise && !force) return updPromise;
+  updPromise = (async () => {
+    try { upd.posts = (await sbRpc('archive_list')) || []; upd.error = ''; upd.loaded = true; }
+    catch (e) { upd.error = updErr(e); upd.posts = []; updPromise = null; }
+  })();
+  return updPromise;
+}
+function updList() {
+  const q = updUI.q.trim().toLowerCase();
+  return upd.posts.filter(p => (!updUI.campaign || p.campaign === updUI.campaign) && (!updUI.listing || (p.listing_ids || []).includes(updUI.listing)) && (!q || updText(p).includes(q)));
+}
+function renderUpdList() {
+  const el = $('updList'); if (!el) return;
+  if (upd.error) { el.className = ''; el.innerHTML = `<div class="hempty">${esc(upd.error)}</div>`; return; }
+  if (!upd.loaded) { el.className = ''; el.innerHTML = '<div class="hempty">Loading…</div>'; return; }
+  const list = updList(), filtered = updUI.q.trim() || updUI.campaign || updUI.listing;
+  if (!list.length) { el.className = ''; el.innerHTML = `<div class="hempty">${filtered ? 'Nothing matches.' : 'No updates yet.'}</div>`; return; }
+  el.className = 'ulist';
+  let year = '';
+  el.innerHTML = list.map(p => {
+    const y = String(p.posted_on || '').slice(0, 4);
+    const head = y && y !== year ? `<div class="uyear">${esc(y)}</div>` : ''; year = y || year;
+    return head + `<div class="urow" tabindex="0" role="button" data-upd-open="${esc(p.id)}" aria-label="${esc(p.title)}">
+      <div class="udate">${esc(updDate(p.posted_on))}${p.campaign ? `<span class="ucamp">${esc(p.campaign)}</span>` : ''}</div>
+      <div class="ubody"><div class="utitle">${esc(p.title)}</div><p class="utldr">${esc(p.tldr)}</p>
+        ${(p.listing_ids || []).length ? `<div class="hchips">${updChips(p.listing_ids, 4)}</div>` : ''}</div></div>`;
+  }).join('');
+}
+function renderUpdPage() {
+  const root = $('updView'); if (!root) return;
+  const forIt = updUI.listing ? itemById(updUI.listing) : null;
+  const camps = [...new Set(upd.posts.map(p => p.campaign).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  root.innerHTML = `<h1>Updates</h1>
+    <p class="hlead">Short summaries of Kingdom Death's Kickstarter updates, so you can find what was announced without reading every long post. Each one links to the original.</p>
+    <div class="htools"><input class="hsearch" id="updSearch" type="search" placeholder="Search updates…" aria-label="Search updates" value="${esc(updUI.q)}">
+      <select class="hselect" id="updCampaign" aria-label="Campaign"><option value="">All campaigns</option>${camps.map(c => `<option value="${esc(c)}"${c === updUI.campaign ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      ${forIt ? `<button class="tag link" type="button" data-upd-clearfor>For: ${esc(forIt.name)} ✕</button>` : ''}<span class="spacer"></span>
+      ${isStaff() ? '<button class="btn primary" type="button" data-upd-new>Add an update</button>' : ''}</div>
+    <div id="updList"></div>`;
+  renderUpdList();
+}
+async function openUpdates() {   // called by route() for #/updates
+  const r = updRoute();
+  updUI.listing = r.listing || '';
+  renderUpdPage();
+  await loadUpdates();
+  if (currentView() !== 'updates') return;
+  if (updUI.campaign && !upd.posts.some(p => p.campaign === updUI.campaign)) updUI.campaign = '';
+  renderUpdPage();
+  if (r.post) openUpdPost(r.post); else if ($('updDlg').open) $('updDlg').close();
+}
+
+// ---- One update, opened in a pop-up ----
+function openUpdPost(id) {
+  const p = upd.posts.find(x => x.id === id);
+  if (!p) { toast('That update is no longer available.', 'err'); return; }
+  const canDel = isAdmin() || (!!session && p.author_id === session.user.id), src = safeUrl(p.source_url);
+  updUI.base = '#/updates' + (updUI.listing ? '/for/' + encodeURIComponent(updUI.listing) : '');
+  history.replaceState(null, '', updHash(p.id));
+  $('updBody').innerHTML = `
+    <div class="hdhead"><div><span class="hkind">${esc(p.campaign || 'Kickstarter update')}</span><h2 id="updTitle">${esc(p.title)}</h2>
+      <div class="hmeta">${esc(updDate(p.posted_on))}</div></div>
+      <div class="hact">${isStaff() ? '<button class="btn" type="button" data-upd-edit>Edit</button>' : ''}${canDel ? '<button class="btn" type="button" data-upd-del>Delete</button>' : ''}
+        <button class="dclose" type="button" data-upd-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
+    <div class="hdbody">
+      <div class="sec"><h3>In short</h3><p class="utldr big">${esc(p.tldr)}</p></div>
+      ${p.details ? `<div class="sec"><h3>Key points</h3><div class="udetails">${updBlocks(p.details)}</div></div>` : ''}
+      ${src ? `<p><a class="btn" href="${esc(src)}" target="_blank" rel="noopener noreferrer">Read the original update</a></p>` : ''}
+      ${(p.listing_ids || []).length ? `<div class="sec"><h3>${p.listing_ids.length === 1 ? 'Related listing' : 'Related listings'}</h3><div class="hchips">${updChips(p.listing_ids)}</div></div>` : ''}
+    </div>`;
+  $('updDlg').dataset.id = p.id;
+  if (!$('updDlg').open) $('updDlg').showModal();
+  $('updDlg').scrollTop = 0;
+}
+$('updDlg').addEventListener('close', () => {
+  $('updBody').innerHTML = '';
+  if (currentView() === 'updates') history.replaceState(null, '', updUI.base);
+});
+
+// ---- Add / edit form ----
+const uf = { id:'', ids:[], names:new Map() };
+function ufChipsHTML() {
+  $('ufChips').innerHTML = uf.ids.map(id => { const it = itemById(id); return `<button type="button" class="tag link" data-uf-rm="${esc(id)}" title="Remove">${esc(it ? it.name : id)} ✕</button>`; }).join('');
+}
+function ufError(m) { const e = $('ufErr'); if (!e) return; e.hidden = !m; e.textContent = m || ''; }
+function openUpdForm(post) {
+  Object.assign(uf, { id: post ? post.id : '', ids: post ? [...(post.listing_ids || [])] : [] });
+  uf.names = new Map(); const seen = new Map();
+  items.forEach(it => seen.set(it.name, (seen.get(it.name) || 0) + 1));
+  const opts = items.map(it => { const v = seen.get(it.name) > 1 ? `${it.name} (${it.id})` : it.name; uf.names.set(v, it.id); return `<option value="${esc(v)}"></option>`; }).join('');
+  const camps = [...new Set(upd.posts.map(p => p.campaign).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  $('updFormBody').innerHTML = `
+    <h2 id="updFormTitle">${post ? 'Edit this update' : 'Add an update'}</h2>
+    <div class="fld"><span>Title</span><input id="ufTitle" maxlength="160" placeholder="The title of the Kickstarter update" value="${esc(post ? post.title : '')}"></div>
+    <div class="fld"><span>Date of the update</span><input id="ufDate" type="date" value="${esc(post ? String(post.posted_on).slice(0, 10) : iso)}"></div>
+    <div class="fld"><span>Campaign (optional)</span><input id="ufCamp" list="ufCamps" maxlength="80" placeholder="e.g. Gambler's Chest" value="${esc(post ? post.campaign || '' : '')}" autocomplete="off"><datalist id="ufCamps">${camps.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist></div>
+    <div class="fld"><span>In short</span><textarea id="ufTldr" maxlength="400" placeholder="One or two sentences: what this update was about">${esc(post ? post.tldr : '')}</textarea><small>Shown in the list. Write it in your own words.</small></div>
+    <div class="fld"><span>Key points (optional)</span><textarea id="ufDetails" maxlength="8000" style="min-height:150px" placeholder="- What was announced&#10;- Dates and prices&#10;- Anything that changed">${esc(post ? post.details || '' : '')}</textarea><small>Start a line with - for a bullet. A blank line starts a new paragraph. Summarise; do not paste the whole update.</small></div>
+    <div class="fld"><span>Link to the original update</span><input id="ufSrc" placeholder="https://www.kickstarter.com/projects/…" value="${esc(post ? post.source_url : '')}"></div>
+    <div class="fld"><span>Related listings</span><div class="hchips" id="ufChips"></div>
+      <div class="hrow"><input id="ufListing" list="updListings" placeholder="Start typing a listing name…" autocomplete="off"><button type="button" class="btn" data-uf-addl>Add</button></div><datalist id="updListings">${opts}</datalist></div>
+    <p class="hferr" id="ufErr" role="alert" hidden></p>
+    <div class="crbtns"><button class="btn" type="button" data-uf-cancel>Cancel</button><button class="btn primary" type="button" data-uf-save>${post ? 'Save changes' : 'Post'}</button></div>`;
+  ufChipsHTML();
+  if ($('updDlg').open) $('updDlg').close();
+  $('updForm').showModal();
+}
+function ufAddListing() {
+  const box = $('ufListing'), v = box.value.trim(); if (!v) return;
+  let id = uf.names.get(v) || '';
+  if (!id) { const m = items.filter(it => it.name.toLowerCase() === v.toLowerCase()); if (m.length === 1) id = m[0].id; }
+  if (!id) { const m = items.filter(it => it.name.toLowerCase().includes(v.toLowerCase())); if (m.length === 1) id = m[0].id; }
+  if (!id) { ufError('Pick a listing from the list that appears as you type.'); return; }
+  if (!uf.ids.includes(id)) { if (uf.ids.length >= 30) { ufError('Up to 30 related listings.'); return; } uf.ids.push(id); }
+  box.value = ''; ufError(''); ufChipsHTML();
+}
+async function ufSave(btn) {
+  if ($('ufListing').value.trim()) { ufAddListing(); if ($('ufListing').value.trim()) return; }   // a name typed but not added yet
+  const title = $('ufTitle').value.trim(), date = $('ufDate').value, camp = $('ufCamp').value.trim(), tldr = $('ufTldr').value.trim(), details = $('ufDetails').value.trim(), src = $('ufSrc').value.trim();
+  if (!title) return ufError('Give it a title.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return ufError('Pick the date of the update.');
+  if (!tldr) return ufError('Write a short summary.');
+  if (!safeUrl(src)) return ufError('Paste the link to the original update. It has to start with https://');
+  const row = { title, posted_on: date, campaign: camp || null, tldr, details: details || null, source_url: src, listing_ids: uf.ids };
+  btn.disabled = true; ufError('');
+  try {
+    if (uf.id) await sbTable('PATCH', 'archive_posts?id=eq.' + encodeURIComponent(uf.id), row);
+    else await sbTable('POST', 'archive_posts', { ...row, author_id: session.user.id });
+    const editedId = uf.id;
+    $('updForm').close();
+    await loadUpdates(true);
+    if (currentView() === 'updates') renderUpdPage();
+    toast(editedId ? 'Saved.' : 'Posted.', 'ok');
+    if (editedId) openUpdPost(editedId);
+  } catch (e) { ufError('Could not save: ' + updErr(e)); }
+  btn.disabled = false;
+}
+
+// ---- "Announced in" on a listing (shown in the Information section) ----
+async function fillUpdLinks(it) {
+  if (!updatesOn()) return;
+  await loadUpdates();
+  if (currentDetail !== it._id || !$('dlg').open) return;
+  const g = $('infoGrid'); if (!g || g.querySelector('[data-updrow]')) return;
+  const mine = upd.posts.filter(p => (p.listing_ids || []).includes(it.id)); if (!mine.length) return;
+  const shown = mine.slice(0, 3).map(p => `<a href="${updHash(p.id)}" data-hob-nav>${esc(p.title)}</a> <span class="muted">(${esc(updDate(p.posted_on))})</span>`);
+  if (mine.length > 3) shown.push(`<a href="#/updates/for/${encodeURIComponent(it.id)}" data-hob-nav>and ${mine.length - 3} more</a>`);
+  g.insertAdjacentHTML('beforeend', `<div class="pair" data-updrow><b>Announced in:</b><span>${shown.join(', ')}</span></div>`);
+}
+
+// ---- Clicks inside the Updates page and its pop-ups ----
+document.addEventListener('click', e => {
+  const lst = e.target.closest('[data-upd-listing]');
+  if (lst) { e.preventDefault(); const it = itemById(lst.dataset.updListing); if (!it) return; if ($('updDlg').open) $('updDlg').close(); if (location.hash !== '#/') location.hash = '#/'; openDetail(it._id); return; }
+  if (e.target.closest('[data-upd-clearfor]')) { updUI.listing = ''; location.hash = '#/updates'; return; }
+  if (e.target.closest('[data-upd-new]')) return openUpdForm();
+  const op = e.target.closest('[data-upd-open]'); if (op && e.target.closest('#updList')) return openUpdPost(op.dataset.updOpen);
+  if (e.target.closest('[data-upd-close]')) return $('updDlg').close();
+  const ed = e.target.closest('[data-upd-edit]');
+  if (ed) { const p = upd.posts.find(x => x.id === $('updDlg').dataset.id); if (p) openUpdForm(p); return; }
+  const del = e.target.closest('[data-upd-del]');
+  if (del) {
+    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Really delete?'; setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Delete'; } }, 4000); return; }
+    const id = $('updDlg').dataset.id; del.disabled = true;
+    sbTable('DELETE', 'archive_posts?id=eq.' + encodeURIComponent(id)).then(async () => { $('updDlg').close(); await loadUpdates(true); renderUpdPage(); toast('Deleted.', 'ok'); })
+      .catch(err => { del.disabled = false; toast('Could not delete: ' + updErr(err), 'err'); });
+    return;
+  }
+  if (e.target.closest('[data-uf-cancel]')) return $('updForm').close();
+  const sv = e.target.closest('[data-uf-save]'); if (sv) return ufSave(sv);
+  if (e.target.closest('[data-uf-addl]')) return ufAddListing();
+  const rm = e.target.closest('[data-uf-rm]'); if (rm) { uf.ids = uf.ids.filter(x => x !== rm.dataset.ufRm); return ufChipsHTML(); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('#updList .urow')) { e.preventDefault(); openUpdPost(e.target.dataset.updOpen); }
+  if (e.key === 'Enter' && e.target.id === 'ufListing') { e.preventDefault(); ufAddListing(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'updSearch') { updUI.q = e.target.value; renderUpdList(); }
+  // Picking a name from the suggestion list adds it at once. Typing does not, and neither does clicking away.
+  if (e.target.id === 'ufListing' && (!e.inputType || e.inputType === 'insertReplacementText') && uf.names.has(e.target.value.trim())) ufAddListing();
+});
+document.addEventListener('change', e => { if (e.target.id === 'updCampaign') { updUI.campaign = e.target.value; renderUpdList(); } });
+
 // ---- About page (admin-only while it is being written) ----
 // Put an email address or a web address here and every "contact us" on the About page becomes a link.
 const ABOUT_CONTACT = '';
@@ -2443,7 +2691,7 @@ const adminPanelOn = () => acctOn() && isAdmin();   // the Admin panel is for ad
 const aboutOn = () => adminToolsOn() && settings.about !== false;   // the About page is for admins only while it is being written, and admins can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
-  $('navMarket').hidden = !marketOn(); { $('legalLinks').hidden = !legalOn(); const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn();
+  $('navMarket').hidden = !marketOn(); { $('legalLinks').hidden = !legalOn(); const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn(); $('navUpdates').hidden = !updatesOn();
   const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
@@ -2594,6 +2842,11 @@ function renderSettings() {
           <span>Build Guides and Painting. Only admins see them for now, while they are being built. Turn it off to hide them from the menu; the posts are kept.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${hobbyOn()}" aria-labelledby="hobbyLabel" data-set="hobby"></button>
       </div>` : ''}
+      ${acctOn() && adminToolsOn() ? `<div class="srow">
+        <div class="stext"><b id="updLabel">Show the Updates page</b>
+          <span>Short summaries of Kickstarter updates. Only admins see it for now, while it is being built. Turn it off to hide it from the menu; the posts are kept.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${updatesOn()}" aria-labelledby="updLabel" data-set="updates"></button>
+      </div>` : ''}
       ${acctOn() && isAdmin() ? `<div class="srow">
         <div class="stext"><b id="mktLabel">Show the Market tab</b>
           <span>Only admins see the Market for now, while it is being finished. Turn it off to hide it from the menu; nothing is deleted.</span></div>
@@ -2628,6 +2881,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'progress') settings.progress = !showProgress();
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
   if (b.dataset.set === 'hobby') { settings.hobby = settings.hobby === false; saveSettings(); syncNav(); }
+  if (b.dataset.set === 'updates') { settings.updates = settings.updates === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'about') { settings.about = settings.about === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'artists') { settings.artists = settings.artists === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'market') { settings.market = settings.market === false; saveSettings(); syncNav(); if (!marketOn() && currentView() === 'market') location.replace('#/'); }
@@ -2658,12 +2912,13 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
-  return h.startsWith('#/build-guides') ? 'guides' : h.startsWith('#/painting') ? 'paint' : h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market-rules') ? 'rules' : h.startsWith('#/terms') ? 'terms' : h.startsWith('#/privacy') ? 'privacy' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
+  return h.startsWith('#/updates') ? 'updates' : h.startsWith('#/build-guides') ? 'guides' : h.startsWith('#/painting') ? 'paint' : h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market-rules') ? 'rules' : h.startsWith('#/terms') ? 'terms' : h.startsWith('#/privacy') ? 'privacy' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 let prevView = '';
 function route() {
   const v = currentView();
   if ((v === 'guides' || v === 'paint') && !hobbyOn()) { location.replace('#/'); return; }
+  if (v === 'updates' && !updatesOn()) { location.replace('#/'); return; }
   if (v === 'admin' && !adminPanelOn()) { location.replace('#/'); return; }
   if (v === 'about' && !aboutOn()) { location.replace('#/'); return; }
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
@@ -2678,6 +2933,9 @@ function route() {
   $('legalView').hidden = !(v === 'terms' || v === 'privacy' || v === 'rules');
   $('guidesView').hidden = v !== 'guides';
   $('paintView').hidden = v !== 'paint';
+  $('updView').hidden = v !== 'updates';
+  if ($('updDlg').open) $('updDlg').close();
+  if ($('updForm').open) $('updForm').close();
   if ($('hobDlg').open) $('hobDlg').close();   // the back button, or any link, closes an open post or form
   if ($('hobForm').open) $('hobForm').close();
   $('collectionView').hidden = v !== 'collection';
@@ -2695,6 +2953,7 @@ function route() {
   if (v === 'about') renderAbout();
   if (v === 'admin') openAdmin();
   if (v === 'guides' || v === 'paint') openHobby();
+  if (v === 'updates') openUpdates();
   if (v === 'settings') renderSettings();
   if (v === 'profile') openProfile();
 }
@@ -3350,6 +3609,7 @@ function renderAcct() {
   if (currentView() === 'about' && !aboutOn()) { route(); return; }
   if (currentView() === 'admin' && !adminPanelOn()) { route(); return; }
   if ((currentView() === 'guides' || currentView() === 'paint') && !hobbyOn()) { route(); return; }
+  if (currentView() === 'updates' && !updatesOn()) { route(); return; }
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') openProfile();
