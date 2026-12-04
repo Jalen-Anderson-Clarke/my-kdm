@@ -371,6 +371,7 @@
   .about .sec ul { margin:0 0 12px; padding-left:22px; }
   .about .stats { margin-bottom:38px; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
   .about .stat { padding:16px 18px; }
+  .hobby .adminnote { border-left:4px solid var(--accent); background:var(--soft); padding:12px 16px; margin:28px 0 0; font-size:14px; color:var(--muted); }
   .about .adminnote { border-left:4px solid var(--accent); background:var(--soft); padding:12px 16px; margin:0 0 28px; font-size:14px; color:var(--muted); }
   /* ---------- artists page ---------- */
   .shell[hidden], .artists[hidden] { display:none; }
@@ -532,10 +533,10 @@
     --sh3:0 19px 38px rgba(0,0,0,.6), 0 15px 12px rgba(0,0,0,.4);
   }
   ::selection { background:var(--accent-line); color:var(--ink); }
-  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
+  .logo, .count, .ahead, .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1, .hobby h1, .dhead h2, .sec h3, #crDlg h2, #delDlg h2, .stat b, .price, .lore { font-family:var(--display); font-weight:700; letter-spacing:-.01em; }
   .lore { font-family:inherit; font-weight:400; font-style:normal; }
   .notetxt { font-size:16px; line-height:1.6; white-space:pre-wrap; color:var(--text); }
-  .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
+  .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1, .hobby h1 { font-size:38px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .dhead h2 { font-size:32px; font-weight:800; color:var(--head); letter-spacing:-.02em; }
   .sec h3 { font-size:22px; color:var(--head); border-bottom:0; padding-bottom:14px; position:relative; }
   .sec h3::after { content:''; position:absolute; left:0; bottom:0; width:56px; height:3px; background:var(--accent); }
@@ -630,7 +631,7 @@
   :root[data-theme="dark"] .sort select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   @media (max-width:700px) {
     .dhead h2 { font-size:24px; }
-    .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1 { font-size:30px; }
+    .settings h1, .collection h1, .artists h1, .about h1, .legal h1, .admin h1, .hobby h1 { font-size:30px; }
     .about .stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .logo { font-size:17px; white-space:normal; line-height:1.05; max-width:120px; }
   }
@@ -1325,7 +1326,7 @@ function sorted(list, s = $('sort').value) {
 function updateFavUI() {
   const n = items.filter(it => favs.has(favKey(it))).length;
   $('favCount').textContent = n || ''; $('favCount').dataset.n = n;
-  $('favToggle').classList.toggle('on', favOnly);
+  syncHeart();
 }
 
 // ---- Collection helpers ----
@@ -1997,7 +1998,6 @@ function renderHobbyPage() {
   const tab = hobUI.tab, root = $(tab === 'guides' ? 'guidesView' : 'paintView'); if (!root) return;
   const other = $(tab === 'guides' ? 'paintView' : 'guidesView'); if (other) other.innerHTML = '';   // keep #hobGrid and #hobSearch unique
   const staff = isStaff(), kind = tabKind(tab);
-  const lead = { guides:'Guides for assembling and building Kingdom Death miniatures.', tutorials:'Painting tutorials, timelapses, and showcases, each linked to the miniatures it covers.', gallery:'Painted miniatures from the community. Search by name, sculpt, or painter.' }[tab];
   const add = tab === 'guides' ? (staff ? '<button class="btn primary" type="button" data-hob-new="guide">Add a build guide</button>' : '')
     : tab === 'tutorials' ? (staff ? '<button class="btn primary" type="button" data-hob-new="tutorial">Add a video</button>' : '')
     : (session ? `<button class="btn primary" type="button" data-hob-new="gallery">${staff ? 'Add a painted mini' : 'Submit a painted mini'}</button>` : '');
@@ -2005,7 +2005,6 @@ function renderHobbyPage() {
   const waiting = tab === 'gallery' && hob.mine.length ? `<div class="notice">You have ${hob.mine.length} ${hob.mine.length === 1 ? 'piece' : 'pieces'} waiting for approval. ${hob.mine.length === 1 ? 'It' : 'They'} will appear here once an admin approves ${hob.mine.length === 1 ? 'it' : 'them'}.</div>` : '';
   root.innerHTML = `<h1>${tab === 'guides' ? 'Build Guides' : 'Painting'}</h1>
     ${tab === 'guides' ? '' : `<div class="htabs" role="tablist"><button type="button" role="tab" class="${tab === 'gallery' ? 'on' : ''}" aria-selected="${tab === 'gallery'}" data-hob-tab="gallery">Gallery</button><button type="button" role="tab" class="${tab === 'tutorials' ? 'on' : ''}" aria-selected="${tab === 'tutorials'}" data-hob-tab="tutorials">Videos</button></div>`}
-    <p class="hlead">${lead}</p>
     ${waiting}
     <div class="htools"><input class="hsearch" id="hobSearch" type="search" placeholder="${tab === 'gallery' ? 'Search the gallery…' : tab === 'guides' ? 'Search build guides…' : 'Search videos…'}" aria-label="Search" value="${esc(hobUI.q)}">
       ${forIt ? `<button class="tag link" type="button" data-hob-clearfor>For: ${esc(forIt.name)} ✕</button>` : ''}<span class="spacer"></span>${add}</div>
@@ -2271,13 +2270,16 @@ function renderUpdPage() {
   const root = $('updView'); if (!root) return;
   const forIt = updUI.listing ? itemById(updUI.listing) : null;
   const camps = [...new Set(upd.posts.map(p => p.campaign).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  root.innerHTML = `<h1>Updates</h1>
-    <p class="hlead">Short summaries of Kingdom Death's Kickstarter updates, so you can find what was announced without reading every long post. Each one links to the original.</p>
+  const href = /^https?:\/\//i.test(ABOUT_CONTACT) ? ABOUT_CONTACT : ABOUT_CONTACT ? 'mailto:' + ABOUT_CONTACT : '';   // the same contact address as the About page
+  const contactUs = href ? `<a href="${esc(href)}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>contact us</a>` : 'contact us';
+  root.innerHTML = `<h1>Kickstarter Updates</h1>
+    <p class="hlead">Side project within a side project: Brief summaries of the KDM Kickstarter updates, so you can quickly find what was announced and when! Each one links back to the original KS post. These summaries are written by hand, so please ${contactUs} if you spot a mistake!</p>
     <div class="htools"><input class="hsearch" id="updSearch" type="search" placeholder="Search updates…" aria-label="Search updates" value="${esc(updUI.q)}">
       <select class="hselect" id="updCampaign" aria-label="Campaign"><option value="">All campaigns</option>${camps.map(c => `<option value="${esc(c)}"${c === updUI.campaign ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
       ${forIt ? `<button class="tag link" type="button" data-upd-clearfor>For: ${esc(forIt.name)} ✕</button>` : ''}<span class="spacer"></span>
       ${isStaff() ? '<button class="btn primary" type="button" data-upd-new>Add an update</button>' : ''}</div>
-    <div id="updList"></div>`;
+    <div id="updList"></div>
+    ${!href && isAdmin() ? `<p class="adminnote">Admin note: set <code>ABOUT_CONTACT</code> near <code>renderAbout</code> in index.html to an email address or web address, and every “contact us” on this page becomes a link. This note is only shown to admins.</p>` : ''}`;
   renderUpdList();
 }
 async function openUpdates() {   // called by route() for #/updates
@@ -2944,7 +2946,7 @@ function route() {
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === v));
   $('navHobby').classList.toggle('on', ['artists', 'guides', 'paint'].includes(v));
   if (!(v === 'market' && prevView === 'market')) window.scrollTo(0, 0);   // opening a listing on top of the Market should not jump the page
-  prevView = v; syncEditUI();
+  prevView = v; syncEditUI(); syncHeart();
   if (v === 'home') render();
   if (v === 'market') openMarket();
   if (v === 'terms' || v === 'privacy' || v === 'rules') renderLegal(v);
@@ -3168,7 +3170,7 @@ async function importColl(file) {
   } catch { collMsg = "That file doesn't look like an Archive of Death collection export."; refreshViews(); }
 }
 $('collectionView').addEventListener('click', e => {
-  const tab = e.target.closest('[data-ctab]'); if (tab) { collTab = tab.dataset.ctab; return renderCollection(); }
+  const tab = e.target.closest('[data-ctab]'); if (tab) { collTab = tab.dataset.ctab; syncHeart(); return renderCollection(); }
   if (e.target.closest('[data-export]')) return exportColl();
   if (e.target.closest('[data-import]')) return $('importFile').click();
   handleCardClick(e);
@@ -3203,12 +3205,13 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
   try { localStorage.setItem('kdmView', viewMode); } catch {}
   render();
 });
+// The heart always opens the Wishlist tab of My Collection, from any page.
 $('favToggle').onclick = () => {
-  const v = currentView();
-  if (v === 'collection') { collTab = collTab === 'wish' ? 'owned' : 'wish'; return renderCollection(); }
-  if (v === 'artists') { favOnly = true; location.hash = '#/'; return; }
-  favOnly = !favOnly; render();
+  collTab = 'wish';
+  if (currentView() === 'collection') renderCollection(); else location.hash = '#/collection';
+  syncHeart();
 };
+function syncHeart() { $('favToggle').classList.toggle('on', currentView() === 'collection' && collTab === 'wish'); }
 $('openFilters').onclick = () => $('sidebar').classList.toggle('open');
 
 // Shared by the catalogue grid and the collection page
