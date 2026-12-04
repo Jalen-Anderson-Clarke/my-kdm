@@ -318,6 +318,7 @@
   .admin .pend { display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:start; border:1px solid var(--line); padding:14px; margin-bottom:12px; }
   .admin .pimgs { display:grid; grid-template-columns:repeat(2, 76px); gap:6px; }
   .admin .pimgs img { width:76px; height:76px; object-fit:cover; background:var(--soft); display:block; }
+  .admin .pend.rep { grid-template-columns:1fr auto; }
   .admin .pinfo2 { display:flex; flex-direction:column; gap:6px; min-width:0; }
   .admin .pinfo2 p { margin:0; white-space:pre-wrap; }
   .admin .pact { display:flex; flex-direction:column; gap:8px; }
@@ -325,7 +326,7 @@
     .hobby h1 { font-size:30px; }
     .hgrid, .hgrid.sqgrid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .hdhead { padding:18px 16px 10px; } .hdhead h2 { font-size:22px; } .hdbody { padding:0 16px 22px; }
-    .admin .pend { grid-template-columns:1fr; } .admin .pact { flex-direction:row; }
+    .admin .pend, .admin .pend.rep { grid-template-columns:1fr; } .admin .pact { flex-direction:row; }
   }
   /* ---------- Updates archive ---------- */
   #updDlg { width:min(860px, 95vw); }
@@ -852,6 +853,25 @@
   .ofchips { display:flex; flex-wrap:wrap; gap:6px; }
   .ofchip { display:inline-flex; align-items:center; gap:6px; background:var(--accent-tint); color:var(--ink); padding:4px 6px 4px 10px; border-radius:2px; font-size:13px; font-weight:600; }
   .ofchip button { background:none; border:0; cursor:pointer; color:inherit; font-size:16px; line-height:1; padding:0 4px; }
+  .ofbox .fld > span .req, #accDlg .fld > span .req { color:var(--accent); }
+  .ofbox .fld input { padding:9px 12px; }
+  #accDlg, #repDlg { width:min(480px, 94vw); padding:26px 26px 22px; }
+  #accDlg h2, #repDlg h2 { margin:0 0 8px; font:700 20px var(--display); letter-spacing:-.01em; color:var(--head); }
+  #accDlg p, #repDlg p { margin:0 0 8px; line-height:1.5; }
+  #accDlg .crnote, #repDlg .crnote { font-size:13px; color:var(--muted); }
+  #accDlg .fld, #repDlg .fld { margin:14px 0 6px; }
+  #repDlg textarea { min-height:96px; }
+  #accDlg .crbtns, #repDlg .crbtns { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+  .mcontact .mcrow { display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .mcontact .mclab { flex:0 0 100%; font-size:12px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; color:var(--muted); }
+  .mcontact .mcval { flex:1; min-width:0; padding:8px 10px; background:var(--surface); border:1px solid var(--line); font-weight:600; font-size:15px; overflow-wrap:anywhere; user-select:all; }
+  .mcontact .mcnote { margin:12px 0 0; font-size:13px; color:var(--muted); }
+  .mcontact .mcsafe { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; }
+  .mcontact .mcsafe ul { margin:6px 0 0; padding-left:18px; }
+  .mcontact .mcsafe li { margin:2px 0; }
+  .mcontact .mcbtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .mcontact.mc-gone, .mcallout.mc-warn { border-left-color:var(--muted); }
+  .mcallout.mc-warn { border-left-color:#FFD400; }
   @media (max-width:760px) {
     .mhero { padding:34px 0; } .mhead h1 { font-size:36px; } .mosaic { display:none; }
     .ldlg { grid-template-columns:1fr; } .lpic { min-height:220px; }
@@ -1043,6 +1063,22 @@
 </dialog>
 <dialog id="listDlg" aria-labelledby="listTitle"><h2 id="listTitle">List an item</h2><div id="listBody"></div></dialog>
 <dialog id="lstDlg" aria-labelledby="lstTitle"><div id="lstBody"></div></dialog>
+<dialog id="accDlg" aria-labelledby="accTitle">
+  <h2 id="accTitle">Accept this offer?</h2>
+  <p id="accText"></p>
+  <label class="fld"><span id="accLabel">How can they reach you? <b class="req" aria-hidden="true">*</b></span>
+    <input id="accContact" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="accHint accErr" placeholder="e.g. your Discord username or an email address">
+    <small id="accHint"></small></label>
+  <p class="crnote" id="accErr" role="alert" style="color:var(--accent);min-height:1.2em"></p>
+  <div class="crbtns"><button class="btn" type="button" id="accCancel">Cancel</button><button class="btn primary" type="button" id="accOk">Accept offer</button></div>
+</dialog>
+<dialog id="repDlg" aria-labelledby="repTitle">
+  <h2 id="repTitle">Report a problem with this trade</h2>
+  <p>An admin will look at the trade: the two collectors, the item, what was offered, and your note. Your contact details are not included in the report.</p>
+  <label class="fld"><span>What went wrong?</span><textarea id="repText" maxlength="500" aria-describedby="repErr" placeholder="A few words is enough"></textarea></label>
+  <p class="crnote" id="repErr" role="alert" style="color:var(--accent);min-height:1.2em"></p>
+  <div class="crbtns"><button class="btn" type="button" id="repCancel">Cancel</button><button class="btn primary" type="button" id="repOk">Send report</button></div>
+</dialog>
 <dialog id="legalDlg" aria-labelledby="lgTitle">
   <h2 id="lgTitle">Before you use the Market</h2>
   <p id="lgRe" hidden>We have updated our terms since you last agreed.</p>
@@ -1715,7 +1751,7 @@ $('artistsView').addEventListener('click', e => {
 // ---- Legal pages: Terms of Use, Market Rules, Privacy Policy, and the "please agree" step ----
 // DRAFTS. Have a lawyer review them (see the review brief) before LEGAL_REVIEWED and LEGAL_PUBLIC are set to true.
 // Anything in {{double braces}} is a blank for the lawyer or for you to fill in; it shows highlighted on the page.
-const LEGAL_VERSION = '2026-12-03';          // change this whenever the text changes in a way people should agree to again: everyone is asked once more
+const LEGAL_VERSION = '2026-12-03.2';          // change this whenever the text changes in a way people should agree to again: everyone is asked once more
 const LEGAL_UPDATED = 'December 3, 2026';
 const LEGAL_PUBLIC = false;                  // false: only admins see these pages and the agree step while they are drafted. true: everyone
 const LEGAL_REVIEWED = false;                // false: the pages show a "draft, not reviewed by a lawyer" banner
@@ -1739,7 +1775,8 @@ const LEGAL_DOCS = {
       ['3. What the site is, and what it is not', [
         ['The catalogue lists Kingdom Death: Monster releases for reference. Prices are original MSRP, not valuations, and the information may contain mistakes.',
          '**Archive of Death is not a store, shop, dealer, auction, broker, agent, escrow service, or payment service.** The Market is a bulletin board that helps collectors find each other. We do not buy, sell, own, hold, inspect, store, authenticate, or ship any item. We do not take, hold, or transfer money. We are not a party to any trade, swap, sale, or agreement between users.',
-         'When two users agree to a trade, that agreement is only between them.']]],
+         'When two users agree to a trade, that agreement is only between them.',
+         'To let the two of you reach each other, sending an offer and accepting one each require a short contact detail. We show it only to the two of you, only after the offer is accepted, and delete it 30 days later. See the ⟦#/privacy|Privacy Policy⟧.']]],
       ['4. Trades are between you and the other user', [
         ['You alone decide whether to trade, who with, and on what terms: the price, payment method, shipping, insurance, customs, taxes, fees, and anything else.',
          'We do not verify identities, ownership, condition, authenticity, edition, numbering, descriptions, photos, reputations, or whether anyone will keep a promise. Do your own checks. The ⟦#/market-rules|Market Rules⟧ include practical tips.',
@@ -1748,7 +1785,8 @@ const LEGAL_DOCS = {
       ['5. Rules of the site', [
         ['Follow the ⟦#/market-rules|Market Rules⟧ and the laws that apply to you, including import, export, customs, tax, and consumer rules.',
          'Do not harass or threaten anyone, post unlawful or abusive content, pretend to be someone else, deceive other users, interfere with the site or its security, copy its data in bulk, or use it to send spam.',
-         'Do not post counterfeit, bootleg, or stolen goods, or goods you have no right to sell.']]],
+         'Do not post counterfeit, bootleg, or stolen goods, or goods you have no right to sell.',
+         'Use the contact details another user gives you only to arrange that trade. Do not share them, post them, or use them for spam, marketing, or anything unrelated. Give your own real contact details, not someone else’s.']]],
       ['6. Your content', [
         ['You keep ownership of what you post, such as listings, offers, profile text, and gallery images or video links.',
          'You give us a free, worldwide, non-exclusive licence to store, display, and share your content on the site so that we can run it. This ends when you delete the content or your account, except for copies in backups for a limited time and content other users have already received.',
@@ -1797,6 +1835,11 @@ const LEGAL_DOCS = {
          'Do not make fake offers, pressure people with false urgency, or try to manipulate prices.',
          'Be respectful. No harassment, threats, or hate. Do not share anyone’s private details.',
          'Keep your word. If you accept an offer, follow through, or tell the other person promptly that you cannot.']]],
+      ['Contact details', [
+        ['To send or accept an offer you add one short contact detail, such as a Discord username or an email address. Plain text only: no links.',
+         'It is shown only to the other person, and only once the offer is accepted. If the offer is declined or withdrawn it is deleted without being shown. It is deleted from the site 30 days after acceptance, so save what you need.',
+         'Use theirs only to arrange the trade. Do not share it, post it, or use it for anything else. Never send a link or a login to someone else’s “payment page”.',
+         'On an accepted trade, **Report a problem** sends the two collectors, the item, what was offered, and your note to the admins. The report does not include contact details.']]],
       ['Protect yourself', [
         ['Ask for extra photos, including a photo of the item with your username and today’s date written on paper.',
          'Look at the other person’s profile and history. Be cautious with brand-new accounts, big-ticket items, and people who rush you.',
@@ -1825,6 +1868,7 @@ const LEGAL_DOCS = {
          '**Your profile.** Your bio, your privacy switches, and your role (user, support, or admin).',
          '**Your collection and wishlist.** What you have marked as owned or wanted, with copy details such as material, edition, number, and condition. These are private unless you turn on the public switches in Settings.',
          '**Market activity.** Listings you create and offers you send or receive, including messages and the items offered.',
+         '**Contact details for trades.** The short contact detail (such as a Discord username or an email address) you enter when you send an offer or accept one, and any report you file about a trade (your note, plus which trade it was about).',
          '**Hobby posts.** Gallery pieces, videos, and build guides you submit, including image and video links.',
          '**Your agreement.** Which version of the Terms you agreed to when you first used the Market, and when.',
          '**Technical data.** Like any website, the services that host this site receive your IP address and basic request information. Your browser also stores a sign-in session and your settings on your own device (local storage). If you are not signed in, your collection stays in your browser.',
@@ -1836,7 +1880,8 @@ const LEGAL_DOCS = {
          'We do not send marketing email. We email you only for sign-in and account messages.']]],
       ['What other people can see', [
         ['Your public profile shows your display name, avatar, bio, join date, and role. It shows your collection or wishlist only if you turn those switches on.',
-         'Market listings show your display name and may be visible to people who are not signed in. Offers are visible only to you and the other person. When an offer is accepted, you contact each other, and whatever you share then is between you.',
+         'Market listings show your display name and may be visible to people who are not signed in. Offers are visible only to you and the other person.',
+         'The contact detail you enter for a trade is shown only to you and the other person, and only after the offer is accepted. If the offer is declined or withdrawn it is deleted without ever being shown. Admins cannot see it on the site. The people who run the database can technically reach it, and would look only to deal with a serious report or a valid legal request. {{lawyer: confirm this wording}} What you share with each other after that is between you.',
          'Approved gallery posts, videos, and build guides are visible to everyone, with the poster’s display name.',
          'Images you add as links are loaded by each viewer’s browser from the website that hosts them, which can see that viewer’s IP address.']]],
       ['Who we share it with', [
@@ -1850,7 +1895,8 @@ const LEGAL_DOCS = {
       ['Where your data goes', [
         ['The site is run from Canada, and our providers may process data in Canada, the United States, and other countries. Where the law requires it, we rely on safeguards such as standard contractual clauses. {{lawyer: confirm transfer wording for EU and UK users}}']]],
       ['How long we keep it', [
-        ['We keep your data while your account exists. Deleting your account in Settings removes your profile, collection, wishlist, listings, and offers. Gallery posts you submitted stay without your name unless you ask us to remove them. Backups and provider logs can keep copies for a limited time, about {{30 days}}.']]],
+        ['We keep your data while your account exists. Deleting your account in Settings removes your profile, collection, wishlist, listings, and offers. Gallery posts you submitted stay without your name unless you ask us to remove them. Backups and provider logs can keep copies for a limited time, about {{30 days}}.',
+         'The contact detail for a trade is deleted 30 days after the offer is accepted, or straight away if the offer is declined or withdrawn. A report about a trade is kept until an admin has handled it, then deleted after about {{90 days}}.']]],
       ['Your choices and rights', [
         ['You can see and edit your profile and privacy switches, export your collection, and delete your account in Settings.',
          'Depending on where you live (for example in the EU, the UK, Canada, Australia, or some US states), you may also have the right to access, correct, delete, or receive a copy of your data, to object to or restrict some uses, and to withdraw consent. Contact us at {{CONTACT}} and we will respond within the time the law allows.',
@@ -2472,10 +2518,10 @@ function renderAbout() {
 }
 
 // ---- Admin panel: a changelog of listing changes, kept by the Worker (admins only) ----
-const adm = { state:'idle', entries:[], msg:'', limit:50, pstate:'idle', pending:[], pmsg:'' };
+const adm = { state:'idle', entries:[], msg:'', limit:50, pstate:'idle', pending:[], pmsg:'', rstate:'idle', reports:[], rmsg:'' };
 const whenText = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleString('en-US', { dateStyle:'medium', timeStyle:'short' }); };
 async function openAdmin() {
-  renderAdmin(); loadPending();
+  renderAdmin(); loadPending(); loadReports();
   if (!liveOn()) { adm.state = 'err'; adm.msg = 'The live catalogue is not set up, so there is no changelog.'; renderAdmin(); return; }
   adm.state = 'loading'; renderAdmin();
   try {
@@ -2491,6 +2537,34 @@ async function loadPending() {
   try { adm.pending = (await sbRpc('hobby_list', { p_scope:'pending' })) || []; adm.pstate = 'ok'; }
   catch (e) { adm.pstate = 'err'; adm.pmsg = 'Could not load submissions: ' + hobErr(e); }
   if (currentView() === 'admin') renderAdmin();
+}
+// Reports on accepted Market trades (the two collectors, the item and the note; never the contact details)
+async function loadReports() {
+  if (!marketOn()) return;
+  adm.rstate = 'loading';
+  try { adm.reports = (await sbRpc('admin_reports')) || []; adm.rstate = 'ok'; }
+  catch (e) { adm.rstate = 'err'; adm.rmsg = /admin_reports|schema cache|function/i.test(e.message || '') ? 'Run migrate-contact.sql in Supabase to turn reports on.' : 'Could not load reports: ' + (e.message || e); }
+  if (currentView() === 'admin') renderAdmin();
+}
+function reportsHTML() {
+  if (!marketOn()) return '';
+  const open = adm.reports.filter(r => r.status === 'open'), done = adm.reports.filter(r => r.status !== 'open');
+  const who = (id, name) => `<a href="#/u/${esc(id)}">${esc(name || 'Collector')}</a>`;
+  const card = r => {
+    const it = items.find(i => i.id === r.item), offered = (r.items || []).map(i => esc(i.name || 'Item')).join(', ');
+    return `<div class="pend rep"><div class="pinfo2"><b>${esc(it ? it.name : r.item)}</b>
+      <div class="fields">Reported by ${who(r.reporter, r.reporter_name)} about ${who(r.other, r.other_name)} · ${esc(whenText(r.created))}${r.status === 'open' ? '' : ' · handled'}</div>
+      <p>${esc(r.reason)}</p>
+      ${r.message || offered ? `<div class="fields">The offer: ${esc(r.message || '')}${offered ? (r.message ? ' · ' : '') + 'offered ' + offered : ''}</div>` : ''}
+      <div class="fields">Accepted ${esc(whenText(r.accepted))}</div></div>
+      <div class="pact">${r.status === 'open' ? `<button class="btn" type="button" data-rep-done="${esc(r.id)}">Mark handled</button>` : ''}</div></div>`;
+  };
+  let body;
+  if (adm.rstate === 'loading' || adm.rstate === 'idle') body = '<div class="state">Loading…</div>';
+  else if (adm.rstate === 'err') body = `<div class="state">${esc(adm.rmsg)}</div>`;
+  else if (!adm.reports.length) body = '<div class="state">No one has reported a trade.</div>';
+  else body = (open.length ? open.map(card).join('') : '<div class="state">Nothing is waiting for a reply.</div>') + (done.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Handled (${done.length})</summary><div style="margin-top:12px">${done.map(card).join('')}</div></details>` : '');
+  return `<div class="sec"><div class="ahead2"><h3>Market reports${adm.rstate === 'ok' && open.length ? ' (' + open.length + ')' : ''}</h3><button class="btn" type="button" data-rep-refresh>Refresh</button></div>${body}</div>`;
 }
 function pendingHTML() {
   if (!hobbyOn()) return '';
@@ -2524,7 +2598,7 @@ function renderAdmin() {
   else body = `<div class="tablewrap"><table class="atable"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Listing</th><th>What changed</th></tr></thead><tbody>${adm.entries.slice(0, adm.limit).map(row).join('')}</tbody></table></div>
     ${adm.entries.length > adm.limit ? `<div class="more"><button class="btn" type="button" data-admmore>Show more (${adm.entries.length - adm.limit} left)</button></div>` : ''}`;
   root.innerHTML = `<h1>Admin panel</h1>
-    ${pendingHTML()}
+    ${pendingHTML()}${reportsHTML()}
     <div class="sec"><div class="ahead2"><h3>Changelog</h3><button class="btn" type="button" data-admrefresh>Refresh</button></div>
       ${body}</div>`;
 }
@@ -2533,6 +2607,9 @@ $('adminView').addEventListener('click', e => {
   if (a) { e.preventDefault(); const it = items.find(i => i.id === a.dataset.openListing); if (!it) return; if (location.hash !== '#/') location.hash = '#/'; openDetail(it._id); return; }
   if (e.target.closest('[data-admmore]')) { adm.limit += 50; renderAdmin(); return; }
   if (e.target.closest('[data-admrefresh]')) return openAdmin();
+  if (e.target.closest('[data-rep-refresh]')) return loadReports();
+  const rd = e.target.closest('[data-rep-done]');
+  if (rd) { rd.disabled = true; sbRpc('close_report', { p_id: rd.dataset.repDone }).then(() => { toast('Marked as handled.', 'ok'); loadReports(); }).catch(err => { rd.disabled = false; toast('Could not update the report: ' + (err.message || err), 'err'); }); return; }
   const ok = e.target.closest('[data-pend-ok]'), no = e.target.closest('[data-pend-no]');
   if (ok) {
     ok.disabled = true;
@@ -3427,13 +3504,21 @@ function ensureToken() {
   })().finally(() => { refreshing = null; });
   return refreshing.then(() => session.access_token);
 }
+// The person's Discord username, used only to suggest a contact detail. Empty for anyone who did not sign in with Discord.
+function discordHandle(u) {
+  const am = u.app_metadata || {}, md = u.user_metadata || {};
+  if (![am.provider, ...(Array.isArray(am.providers) ? am.providers : [])].includes('discord')) return '';
+  const h = String(md.user_name || md.preferred_username || md.full_name || md.name || '').replace(/#0(000)?$/, '').trim();
+  return h && !h.includes('@') && h.length <= 80 ? h : '';
+}
 function takeSession(j, keepProfile) {
   const u = j.user || {}, md = u.user_metadata || {};
   session = { access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
     user:{ id:u.id || session?.user?.id, email:u.email || session?.user?.email || '' },
     role: keepProfile && session ? session.role : '', name: keepProfile && session ? session.name : (md.full_name || md.name || md.user_name || (u.email || '').split('@')[0] || ''),
     avatar: safeAvatar(md.avatar_url || md.picture) || (keepProfile && session ? session.avatar : ''),
-    prof: keepProfile && session ? session.prof : null };
+    prof: keepProfile && session ? session.prof : null,
+    discord: u.app_metadata ? discordHandle(u) : (keepProfile && session ? session.discord || '' : '') };
   saveSession();
 }
 async function loadProfile() {
@@ -3994,6 +4079,17 @@ const lstTags = (l, it) => {
   const st = (STATUSES.find(x => x[0] === l.status) || [])[1]; if (st) t.push(st);
   return t;
 };
+// Contact details for a trade (see migrate-contact.sql). The database enforces all of this; these checks just give friendly messages first.
+const CONTACT_DAYS = 30;
+function contactProblem(raw) {
+  const c = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (c.length < 3) return 'Add a way for them to reach you (at least 3 characters).';
+  if (c.length > 80) return 'Keep your contact details to 80 characters or fewer.';
+  if (/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(c) || !/[\p{L}\p{N}]/u.test(c)) return 'Use plain letters and numbers for your contact details.';
+  if (/:\/\/|www\.|[\/\\<>\[\]{}]|(^|[^a-z0-9])(discord\.gg|t\.me|bit\.ly|tinyurl\.com|goo\.gl|linktr\.ee)([^a-z0-9]|$)/i.test(c)) return 'Contact details cannot contain links. Use a Discord name, an email address, or similar.';
+  return '';
+}
+const untilText = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }); };
 const tagsHTML = tags => tags.length ? `<div class="mtags">${tags.map(t => `<span class="mtag">${esc(t)}</span>`).join('')}</div>` : '';
 const normMine = r => ({ id:r.id, user:r.user_id, item:r.item_id, material:r.material, edition:r.edition, status:r.status, num:r.num, wants:r.wants, note:r.note, created:r.created_at, state:r.state, name:session ? session.name : '', avatar:session ? session.avatar : '' });
 const findListing = id => mkt.mine.find(l => l.id === id) || mkt.list.find(l => l.id === id);
@@ -4136,6 +4232,20 @@ function mineHTML() {
       </div></div>`; }).join('')}</div>`
       : `<div class="pempty">${PICO.box}<b>You have nothing listed</b>Pick something from your collection and put it on the Market.<div style="margin-top:16px"><button class="btn primary" type="button" data-mnew>List an item</button></div></div>`}`;
 }
+function contactPanel(o) {
+  const who = esc(o.name || 'them'), rules = legalOn() ? ' <a href="#/market-rules">More tips for trading safely</a>' : '';
+  if (!o.theirs) return `<div class="mcallout mcontact mc-gone"><b>Accepted.</b> No contact details are kept for this trade any more. They are removed ${CONTACT_DAYS} days after acceptance, and trades accepted before the site collected them have none.</div>`;
+  return `<div class="mcallout mcontact"><b>Accepted.</b> Here is how to reach <a href="#/u/${esc(o.other)}">${who}</a> to arrange the swap.
+    <div class="mcrow"><span class="mclab">How to reach ${who}</span><span class="mcval" data-cval>${esc(o.theirs)}</span><button class="btn" type="button" data-ccopy>Copy</button></div>
+    ${o.mine ? `<div class="mcrow"><span class="mclab">What you gave ${who}</span><span class="mcval">${esc(o.mine)}</span></div>` : ''}
+    <p class="mcnote">Only you and ${who} can see these.${o.until ? ` They are removed from the site on ${esc(untilText(o.until))}, so save them somewhere if you need them.` : ''}</p>
+    <div class="mcsafe"><b>Before you send anything</b><ul>
+      <li>Use tracked, insured shipping, and keep the receipt.</li>
+      <li>Do not pay by “friends and family”, gift cards, or crypto. Use a method that can be disputed.</li>
+      <li>Keep the whole conversation. Photos and screenshots help if something goes wrong.</li></ul>
+      <p style="margin:8px 0 0;color:var(--muted)">Shipping and payment are between the two of you. Archive of Death is not a party to the deal and cannot recover items or money.${rules}</p></div>
+    <div class="mcbtns">${o.reported ? '<button class="btn" type="button" disabled>Reported. An admin will take a look</button>' : `<button class="btn" type="button" data-orep="${esc(o.id)}">Report a problem</button>`}</div></div>`;
+}
 function offerRow(o) {
   const it = mktItem(o.item), recv = o.dir === 'received', pend = o.status === 'pending';
   const offered = (o.items || []).map(i => `<span class="mtag">${esc(i.name || 'Item')}${lstTags(i, mktItem(i.item)).length ? ' · ' + esc(lstTags(i, mktItem(i.item)).join(' · ')) : ''}</span>`).join('');
@@ -4145,8 +4255,9 @@ function offerRow(o) {
     ${it ? tagsHTML(lstTags({ num:o.num, edition:o.edition, material:o.material, status:o.lstatus }, it)) : ''}
     ${o.message ? `<p class="mquote">${esc(o.message)}</p>` : ''}
     ${offered ? `<div style="margin-top:10px"><small style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">${recv ? 'They offer' : 'You offered'}</small><div class="mtags" style="margin-top:6px">${offered}</div></div>` : ''}
-    ${o.status === 'accepted' ? `<div class="mcallout"><b>Accepted.</b> ${recv ? 'Get in touch with' : 'Contact'} <a href="#/u/${esc(o.other)}">${esc(o.name || 'them')}</a> to arrange the swap. Shipping and payment are between the two of you. Archive of Death is not a party to the deal and cannot help if it goes wrong.${legalOn() ? ' <a href="#/market-rules">Tips for trading safely</a>' : ''}</div>` : ''}
-    <div class="mactions">${pend && recv ? `<button class="btn primary" type="button" data-oans="accepted" data-oid="${esc(o.id)}">Accept</button><button class="btn" type="button" data-oans="declined" data-oid="${esc(o.id)}">Decline</button>` : ''}${pend && !recv ? `<button class="btn" type="button" data-oans="withdrawn" data-oid="${esc(o.id)}">Withdraw</button>` : ''}${it && findListing(o.listing) ? `<button class="btn" type="button" data-mopen="${esc(o.listing)}">View listing</button>` : ''}</div>
+    ${o.status === 'accepted' ? contactPanel(o) : ''}
+    ${pend && recv && o.legacy ? `<div class="mcallout mc-warn"><b>This offer cannot be accepted.</b> It was sent before contact details were required, so there would be no way to reach ${esc(o.name || 'them')}. Decline it and ask them to send it again.</div>` : ''}
+    <div class="mactions">${pend && recv && !o.legacy ? `<button class="btn primary" type="button" data-oans="accepted" data-oid="${esc(o.id)}">Accept</button><button class="btn" type="button" data-oans="declined" data-oid="${esc(o.id)}">Decline</button>` : ''}${pend && recv && o.legacy ? `<button class="btn" type="button" data-oans="declined" data-oid="${esc(o.id)}">Decline</button>` : ''}${pend && !recv ? `<button class="btn" type="button" data-oans="withdrawn" data-oid="${esc(o.id)}">Withdraw</button>` : ''}${it && findListing(o.listing) ? `<button class="btn" type="button" data-mopen="${esc(o.listing)}">View listing</button>` : ''}</div>
   </div></div>`;
 }
 function offersHTML() {
@@ -4225,6 +4336,9 @@ function renderListingDialog(l) {
       ${choices.length ? `<div><small style="color:var(--muted)">Offer items from your collection (optional, up to 10)</small>
         <div class="ofpick"><select id="ofPick" aria-label="Add an item from your collection">${choices.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('')}</select><button class="btn" type="button" data-ofadd>Add</button></div></div>` : ''}
       <div class="ofchips" id="ofChips"></div>
+      <label class="fld"><span>How can ${esc(l.name || 'they')} reach you? <b class="req" aria-hidden="true">*</b></span>
+        <input id="ofContact" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="ofContactHint" value="${esc(session.discord || '')}" placeholder="e.g. your Discord username or an email address">
+        <small id="ofContactHint">Required. ${session.discord ? 'We filled in your Discord username. Change it if you would rather be reached another way. ' : ''}Only ${esc(l.name || 'they')} will see this, and only if they accept. No one else ever does. Plain text, no links. It is deleted straight away if the offer is declined or withdrawn, and ${CONTACT_DAYS} days after it is accepted.</small></label>
       <p class="crnote" id="ofMsgOut" role="status" style="margin:0"></p>
       <p class="crnote" style="margin:0">An offer is an agreement between you and the other collector. Archive of Death is not a party to it and does not hold items or money.</p>
       <div><button class="btn primary" type="button" data-ofsend>Send offer</button></div></div>`;
@@ -4249,21 +4363,67 @@ async function sendOffer() {
   const message = $('ofMsg').value.trim(), ch = ownedChoices();
   const offered = ofItems.map(k => ch.find(x => x.key === k)).filter(Boolean).map(c => ({ item:c.it.id, name:c.it.name, ...snapOf(c) }));
   if (!message && !offered.length) { out.textContent = 'Add a message, or at least one item.'; return; }
+  const contact = ($('ofContact').value || '').replace(/\s+/g, ' ').trim(), bad = contactProblem(contact);
+  if (bad) { out.textContent = bad; $('ofContact').focus(); return; }
   const btn = $('lstBody').querySelector('[data-ofsend]'); btn.disabled = true;
   try {
-    await sbTable('POST', 'offers', { listing_id:l.id, from_user:session.user.id, message, items:offered });
+    await sbRpc('send_offer', { p_listing:l.id, p_message:message, p_items:offered, p_contact:contact });
     toast('Offer sent.', 'ok'); ofItems = [];
     await loadMarket(true); const nl = findListing(l.id); if (nl && $('lstDlg').open) renderListingDialog(nl);
   } catch (e) {
-    out.textContent = /offers_one_pending|duplicate/i.test(e.message) ? 'You already have a pending offer on this listing.' : 'Could not send the offer: ' + (e.message || e);
+    out.textContent = /offers_one_pending|duplicate/i.test(e.message) ? 'You already have a pending offer on this listing.'
+      : /send_offer|schema cache|function/i.test(e.message || '') ? 'Offers are not set up in the database yet. An admin needs to run migrate-contact.sql.' : 'Could not send the offer: ' + (e.message || e);
     btn.disabled = false;
   }
 }
-async function answerOffer(id, status) {
-  try { await sbTable('PATCH', 'offers?id=eq.' + encodeURIComponent(id), { status }); toast(status === 'accepted' ? 'Offer accepted. Get in touch to arrange the swap.' : status === 'declined' ? 'Offer declined.' : 'Offer withdrawn.', 'ok'); }
-  catch (e) { toast('Could not update the offer: ' + (e.message || e), 'err'); }
+async function answerOffer(id, status, contact, quiet) {
+  let ok = false, err = '';
+  try { await sbRpc('answer_offer', { p_offer:id, p_status:status, p_contact:contact || null }); ok = true; toast(status === 'accepted' ? 'Offer accepted. Their contact details are on this page.' : status === 'declined' ? 'Offer declined.' : 'Offer withdrawn.', 'ok'); }
+  catch (e) { err = e.message || String(e); if (/answer_offer|schema cache/i.test(err)) err = 'Offers are not set up in the database yet. An admin needs to run migrate-contact.sql.'; if (!quiet) toast('Could not update the offer: ' + err, 'err'); }
   await loadMarket(true);
   const l = lstId && $('lstDlg').open ? findListing(lstId) : null; if (l) renderListingDialog(l);
+  return { ok, err };
+}
+// Accepting asks for the owner's own contact detail; it is shown to the sender only now, together with theirs.
+let accId = '';
+function openAccept(o) {
+  const who = o ? o.name || 'them' : 'them'; accId = o ? o.id : '';
+  $('accText').textContent = `Your listing will close and any other pending offers on it will be declined. You and ${who} then arrange the swap yourselves.`;
+  $('accLabel').firstChild.textContent = `How can ${who} reach you? `;
+  $('accContact').value = session && session.discord ? session.discord : '';
+  $('accHint').textContent = `Required. ${session && session.discord ? 'We filled in your Discord username. Change it if you would rather be reached another way. ' : ''}Only ${who} will see this, and only now that you accept. No one else ever does. Plain text, no links. It is deleted ${CONTACT_DAYS} days after you accept.`;
+  $('accErr').textContent = ''; $('accOk').disabled = false;
+  $('accDlg').showModal(); $('accContact').focus(); $('accContact').select();
+}
+async function submitAccept() {
+  const c = ($('accContact').value || '').replace(/\s+/g, ' ').trim(), bad = contactProblem(c);
+  if (bad) { $('accErr').textContent = bad; $('accContact').focus(); return; }
+  $('accOk').disabled = true; $('accErr').textContent = '';
+  const r = await answerOffer(accId, 'accepted', c, true);
+  if (r.ok) { accId = ''; $('accDlg').close(); } else { $('accErr').textContent = 'Could not accept: ' + r.err; $('accOk').disabled = false; }
+}
+$('accOk').onclick = submitAccept;
+$('accCancel').onclick = () => $('accDlg').close();
+$('accContact').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitAccept(); } });
+$('accDlg').addEventListener('close', () => { accId = ''; });
+
+// Reporting an accepted trade: an admin sees the two collectors, the item, the offer and this note (never the contact details).
+let repId = '';
+function openReport(id) { repId = id; $('repText').value = ''; $('repErr').textContent = ''; $('repOk').disabled = false; $('repDlg').showModal(); $('repText').focus(); }
+async function submitReport() {
+  const r = ($('repText').value || '').trim();
+  if (!r) { $('repErr').textContent = 'Tell us briefly what went wrong.'; $('repText').focus(); return; }
+  $('repOk').disabled = true; $('repErr').textContent = '';
+  try { await sbRpc('report_offer', { p_offer:repId, p_reason:r }); $('repDlg').close(); toast('Report sent. An admin will take a look.', 'ok'); loadMarket(true); }
+  catch (e) { $('repErr').textContent = /report_offer|schema cache/i.test(e.message || '') ? 'Reports are not set up in the database yet. An admin needs to run migrate-contact.sql.' : (e.message || String(e)); $('repOk').disabled = false; }
+}
+$('repOk').onclick = submitReport;
+$('repCancel').onclick = () => $('repDlg').close();
+$('repDlg').addEventListener('close', () => { repId = ''; });
+function copyContact(btn) {
+  const v = btn.parentElement.querySelector('[data-cval]'); if (!v) return;
+  const t = v.textContent, done = () => toast('Copied.', 'ok');
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { const r = document.createRange(); r.selectNodeContents(v); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Press Ctrl+C (or ⌘C) to copy.', 'ok'); });
 }
 
 // ---- clicks and typing ----
@@ -4283,12 +4443,14 @@ $('marketView').addEventListener('click', e => {
   if ((b = q('[data-mdel]'))) { const id = b.dataset.mdel;
     askConfirm({ title:'Delete this listing?', text:'It will be removed completely, along with any offers on it.', note:'To keep a record, close it instead.', ok:'Delete listing', run: () => removeListing(id) }); return; }
   if ((b = q('[data-oans]'))) answerClick(b);
+  if ((b = q('[data-ccopy]'))) copyContact(b);
+  if ((b = q('[data-orep]'))) openReport(b.dataset.orep);
 });
 function answerClick(b) {
   const id = b.dataset.oid, st = b.dataset.oans, o = mkt.offers.find(x => x.id === id);
   if (st === 'withdrawn') return answerOffer(id, st);
   const who = o ? o.name || 'them' : 'them';
-  if (st === 'accepted') askConfirm({ title:'Accept this offer?', text:`Your listing will close and any other pending offers on it will be declined. You and ${who} then arrange the swap yourselves.`, note:'', ok:'Accept offer', run: () => answerOffer(id, st) });
+  if (st === 'accepted') { if (o && o.legacy) return toast('That offer has no contact details, so it cannot be accepted. Decline it and ask for a new one.', 'err'); openAccept(o); }
   else askConfirm({ title:'Decline this offer?', text:`${who} will see that it was declined.`, note:'', ok:'Decline offer', run: () => answerOffer(id, st) });
 }
 $('marketView').addEventListener('input', e => { if (e.target.id === 'mqSearch') { mktUI.q = e.target.value; mktUI.limit = 24; renderMarket(); } });
