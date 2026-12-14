@@ -4675,7 +4675,7 @@ const GC_LINKS_GC = GC_LINKS.filter(l => l.src === 'gc');
 // A category with a parent is a kind of that parent: a weapon is "Gear; Weapon", so it gets the Gear fields plus the Weapon ones,
 // and the Categories filter shows only the parents, with the kinds underneath once a parent is picked.
 const GC_STARTER = {
-  'Gear':         { fields:['Origin', 'Crafting cost', 'Crafting limit', 'Special rules', 'Affinity top', 'Affinity right', 'Affinity bottom', 'Affinity left', 'Affinity bonus'] },
+  'Gear':         { fields:['Origin', 'Location', 'Crafting cost', 'Crafting limit', 'Special rules', 'Affinity top', 'Affinity right', 'Affinity bottom', 'Affinity left', 'Affinity bonus'] },
   'Weapon':       { parent:'Gear', fields:['Speed', 'Accuracy', 'Strength'] },
   'Armor':        { parent:'Gear', fields:['Armor points', 'Hit location', 'Set'] },
   'Item':         { parent:'Gear', fields:[] },
@@ -4685,7 +4685,7 @@ const GC_STARTER = {
 };
 const GC_STARTER_BY = new Map(Object.keys(GC_STARTER).map(k => [k.toLowerCase(), k]));
 const GC_PER = [24, 48, 96, 192, 0];
-const GC = { state:'idle', msg:'', rows:[], cols:[...GC_BASE], etag:'', exists:false, sel:new Set(), sub:new Set(), mon:new Set(), openMon:false, monName:new Map(), page:1, perPage:48, lastSig:'', facetSig:'', catMap:new Map() };
+const GC = { state:'idle', msg:'', rows:[], cols:[...GC_BASE], etag:'', exists:false, sel:new Set(), sub:new Set(), mon:new Set(), openMon:false, monName:new Map(), loc:new Set(), openLoc:false, locName:new Map(), page:1, perPage:48, lastSig:'', facetSig:'', catMap:new Map() };
 try { const v = parseInt(localStorage.getItem('kdmGcPerPage'), 10); if (GC_PER.includes(v)) GC.perPage = v; } catch {}
 const gcUrl = () => API_URL.replace(/\/+$/, '') + '/game-content';
 const gcNorm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -4723,10 +4723,13 @@ function gcPrep() {   // what the page needs for each row: its categories, pictu
   const dyn = GC.cols.filter(c => !GC_BASE.includes(c));
   GC.catMap = new Map();
   GC.cols.forEach(h => { const s = gcSplitCol(h); if (s && !GC.catMap.has(gcNorm(s.cat))) GC.catMap.set(gcNorm(s.cat), s.cat); });
+  const locCol = GC.cols.find(h => gcNorm(h) === 'gear: location');
+  GC.locName = new Map();
   GC.rows.forEach(r => {
     r._cats = gcCats(r.category); r._cats.forEach(c => { if (!GC.catMap.has(gcNorm(c))) GC.catMap.set(gcNorm(c), c); });
     r._imgs = String(r.image_url || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const i = s.indexOf('|'); return imgUrl(i > 0 ? s.slice(i + 1).trim() : s); }).filter(Boolean);
     r._kw = gcSemi(r.keywords); r._ver = gcSemi(r.versions); r._mon = gcNorm(r.monster);
+    r._loc = locCol ? gcSemi(r[locCol]).map(gcNorm) : [];   // where it is made (settlement locations)
     r._tops = [...new Set(r._cats.map(c => gcNorm(gcParentOf(c) || c)))];   // the top-level kinds it belongs to (a Weapon counts under Gear)
     r._subs = r._cats.filter(c => gcParentOf(c)).map(gcNorm);
     r._hay = [r.name, r.category, r.monster, r.keywords, r.versions, r.note, ...dyn.map(c => r[c])].join(' ').toLowerCase();   // the id and the picture addresses are internal, so they are not searched
@@ -4734,6 +4737,8 @@ function gcPrep() {   // what the page needs for each row: its categories, pictu
     r._links = {}; GC_LINKS.forEach(l => { r._links[l.k] = String(r[l.k] || '').split(';').map(x => x.trim()).filter(Boolean); });
   });
   GC.monName = new Map(); GC.rows.forEach(r => { if (r._mon && !GC.monName.has(r._mon)) GC.monName.set(r._mon, r.monster.trim()); });
+  if (locCol) GC.rows.forEach(r => gcSemi(r[locCol]).forEach(v => { const k = gcNorm(v); if (!GC.locName.has(k)) GC.locName.set(k, v); }));
+  GC.loc = new Set([...GC.loc].filter(k => GC.locName.has(k)));   // a picked location that no longer exists is dropped
 }
 const gcFieldsOf = (cat, extra) => [...GC.cols, ...(extra || [])].filter((h, i, a) => { const s = gcSplitCol(h); return s && gcNorm(s.cat) === gcNorm(cat) && a.findIndex(x => gcNorm(x) === gcNorm(h)) === i; });
 function gcPairs(r) {   // the fields of a listing that have a value: [label, value]
@@ -4763,7 +4768,7 @@ async function gcLoad() {
 }
 function gcReset() {   // signing out, or losing admin: nothing is kept in memory
   if (GC.state === 'idle' && !GC.rows.length) return;
-  GC.state = 'idle'; GC.msg = ''; GC.rows = []; GC.cols = [...GC_BASE]; GC.etag = ''; GC.exists = false; GC.sel = new Set(); GC.sub = new Set(); GC.mon = new Set(); GC.page = 1; GC.facetSig = ''; GC.catMap = new Map(); GC.monName = new Map();
+  GC.state = 'idle'; GC.msg = ''; GC.rows = []; GC.cols = [...GC_BASE]; GC.etag = ''; GC.exists = false; GC.sel = new Set(); GC.sub = new Set(); GC.mon = new Set(); GC.loc = new Set(); GC.locName = new Map(); GC.page = 1; GC.facetSig = ''; GC.catMap = new Map(); GC.monName = new Map();
   GCF = null; gcOpenId = null;
 }
 // Save: mutate(rows, cols) makes the new version from the latest one. If someone saved first (412) we load their version and apply the same change on top.
@@ -4785,18 +4790,19 @@ async function gcCommit(mutate) {
 // ---- The page ----
 function gcList() {
   const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), lore = mediaOn();
-  const list = GC.rows.filter(r => words.every(w => r._hay.includes(w) || (lore && r._lore.includes(w))) && (!GC.sel.size || r._tops.some(t => GC.sel.has(t))) && (!GC.sub.size || r._subs.some(t => GC.sub.has(t))) && (!GC.mon.size || GC.mon.has(r._mon)));
+  const list = GC.rows.filter(r => words.every(w => r._hay.includes(w) || (lore && r._lore.includes(w))) && (!GC.sel.size || r._tops.some(t => GC.sel.has(t))) && (!GC.sub.size || r._subs.some(t => GC.sub.has(t))) && (!GC.mon.size || GC.mon.has(r._mon)) && (!GC.loc.size || r._loc.some(t => GC.loc.has(t))));
   const s = $('catSort').value, byName = (a, b) => a.name.localeCompare(b.name);
   return list.sort(s === 'name-desc' ? (a, b) => byName(b, a) : s === 'cat' ? (a, b) => (a._cats[0] || '￿').localeCompare(b._cats[0] || '￿') || byName(a, b) : byName);
 }
 function gcFacets() {   // Categories (top-level kinds only), then Type (the kinds under a picked category), then Monster. Nothing else, to keep it short.
-  const tops = new Map(), subs = new Map(), mons = new Map();
+  const tops = new Map(), subs = new Map(), mons = new Map(), locs = new Map();
   GC.rows.forEach(r => {
     r._tops.forEach(t => tops.set(t, (tops.get(t) || 0) + 1));
     if (r._mon) mons.set(r._mon, (mons.get(r._mon) || 0) + 1);
+    r._loc.forEach(k => locs.set(k, (locs.get(k) || 0) + 1));
     r._subs.forEach(c => { if (GC.sel.has(gcNorm(gcParentOf(c)))) subs.set(c, (subs.get(c) || 0) + 1); });
   });
-  const sig = [[...tops].sort(), [...subs].sort(), [...mons].sort()].map(a => a.join(',')).join('|') + '#' + [[...GC.sel], [...GC.sub], [...GC.mon]].map(a => a.sort().join(',')).join('#') + GC.openMon;
+  const sig = [[...tops].sort(), [...subs].sort(), [...mons].sort(), [...locs].sort()].map(a => a.join(',')).join('|') + '#' + [[...GC.sel], [...GC.sub], [...GC.mon], [...GC.loc]].map(a => a.sort().join(',')).join('#') + GC.openMon + GC.openLoc;
   if (sig === GC.facetSig) return; GC.facetSig = sig;
   if (!tops.size) { $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters appear once listings have a category.</p>'; return; }
   const chev = '<svg class="ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>';
@@ -4805,6 +4811,7 @@ function gcFacets() {   // Categories (top-level kinds only), then Type (the kin
   $('catFacets').innerHTML =
     `<details open data-facet="category"><summary>Categories ${chev}</summary><div class="opts">${[...tops.keys()].sort(byName(gcName)).map(k => box('data-gckey', k, gcName(k), tops.get(k), GC.sel.has(k))).join('')}</div></details>` +
     (subs.size ? `<details open data-facet="type"><summary>Type ${chev}</summary><div class="opts">${[...subs.keys()].sort(byName(gcName)).map(k => box('data-gcsub', k, gcName(k), subs.get(k), GC.sub.has(k))).join('')}</div></details>` : '') +
+    (locs.size ? `<details data-facet="location" ${GC.openLoc || GC.loc.size ? 'open' : ''}><summary>Location ${chev}</summary><div class="opts">${[...locs.keys()].sort(byName(k => GC.locName.get(k))).map(k => box('data-gcloc', k, GC.locName.get(k), locs.get(k), GC.loc.has(k))).join('')}</div></details>` : '') +
     (mons.size ? `<details data-facet="monster" ${GC.openMon || GC.mon.size ? 'open' : ''}><summary>Monster ${chev}</summary><div class="opts">${[...mons.keys()].sort(byName(k => GC.monName.get(k))).map(k => box('data-gcmon', k, GC.monName.get(k), mons.get(k), GC.mon.has(k))).join('')}</div></details>` : '');
 }
 function gcCardHTML(r) {
@@ -4827,10 +4834,10 @@ function gcRender() {
     return;
   }
   gcFacets();
-  const list = gcList(), filtered = !!($('q').value.trim() || GC.sel.size || GC.sub.size || GC.mon.size);
+  const list = gcList(), filtered = !!($('q').value.trim() || GC.sel.size || GC.sub.size || GC.mon.size || GC.loc.size);
   $('catCount').textContent = `Game Content (${list.length})`;
   res.className = 'grid' + (viewMode === 'list' ? ' list' : '');
-  const sig = [$('q').value, $('catSort').value, [...GC.sel].sort().join(','), [...GC.sub].sort().join(','), [...GC.mon].sort().join(',')].join('|'); if (sig !== GC.lastSig) { GC.page = 1; GC.lastSig = sig; }
+  const sig = [$('q').value, $('catSort').value, [...GC.sel].sort().join(','), [...GC.sub].sort().join(','), [...GC.mon].sort().join(','), [...GC.loc].sort().join(',')].join('|'); if (sig !== GC.lastSig) { GC.page = 1; GC.lastSig = sig; }
   if (!list.length) {
     res.innerHTML = filtered ? '<div class="empty">No listings match your filters.</div>'
       : `<div class="empty">No game content yet.<br><small>${canEdit ? 'Add a listing, or start with a test listing to see how it works.' : ''}</small>${canEdit ? '<br><br><button class="btn primary" type="button" data-gc-test>Add a test listing</button>' : ''}</div>`;
@@ -5091,14 +5098,14 @@ $('catPager').addEventListener('click', e => {
   GC.page = parseInt(b.dataset.gcpage, 10); gcRender(); document.querySelector('#catView .toolbar').scrollIntoView({ block:'start' });
 });
 $('catFacets').addEventListener('change', e => {
-  const cb = e.target.closest('input[data-gckey], input[data-gcsub], input[data-gcmon]'); if (!cb) return;
-  const set = cb.hasAttribute('data-gckey') ? GC.sel : cb.hasAttribute('data-gcsub') ? GC.sub : GC.mon, k = cb.dataset.gckey || cb.dataset.gcsub || cb.dataset.gcmon;
+  const cb = e.target.closest('input[data-gckey], input[data-gcsub], input[data-gcmon], input[data-gcloc]'); if (!cb) return;
+  const set = cb.hasAttribute('data-gckey') ? GC.sel : cb.hasAttribute('data-gcsub') ? GC.sub : cb.hasAttribute('data-gcloc') ? GC.loc : GC.mon, k = cb.dataset.gckey || cb.dataset.gcsub || cb.dataset.gcloc || cb.dataset.gcmon;
   cb.checked ? set.add(k) : set.delete(k);
   GC.sub = new Set([...GC.sub].filter(c => GC.sel.has(gcNorm(gcParentOf(c)))));   // a Type only counts while its category is picked
   gcRender();
 });
-$('catFacets').addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.facet === 'monster') GC.openMon = e.target.open; }, true);
-$('catReset').onclick = () => { if (currentView() !== 'gamecontent') return; $('q').value = ''; GC.sel.clear(); GC.sub.clear(); GC.mon.clear(); gcRender(); };
+$('catFacets').addEventListener('toggle', e => { if (!e.target.dataset) return; if (e.target.dataset.facet === 'monster') GC.openMon = e.target.open; if (e.target.dataset.facet === 'location') GC.openLoc = e.target.open; }, true);
+$('catReset').onclick = () => { if (currentView() !== 'gamecontent') return; $('q').value = ''; GC.sel.clear(); GC.sub.clear(); GC.mon.clear(); GC.loc.clear(); gcRender(); };
 $('catSort').addEventListener('change', gcRender);
 $('catPerPage').addEventListener('change', () => { GC.perPage = parseInt($('catPerPage').value, 10); GC.page = 1; try { localStorage.setItem('kdmGcPerPage', String(GC.perPage)); } catch {} gcRender(); });
 $('catSeg').addEventListener('click', () => gcRender());   // the shared grid / list buttons already set viewMode
