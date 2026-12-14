@@ -377,11 +377,20 @@
   .about .adminnote { border-left:4px solid var(--accent); background:var(--soft); padding:12px 16px; margin:0 0 28px; font-size:14px; color:var(--muted); }
   /* ---------- artists page ---------- */
   .shell[hidden], .artists[hidden] { display:none; }
-  .ctools { display:contents; } .ctools[hidden], #catDownload[hidden], #catAdd[hidden] { display:none; }
+  .ctools { display:contents; } .ctools[hidden], #catDownload[hidden], #catAdd[hidden], #catImport[hidden], #catTemplate[hidden] { display:none; }
   .gcblock { margin-top:22px; } .gcblock h3 { margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
   .gcnew { border:1px solid var(--line); padding:16px 18px; margin-top:22px; }
   .gcnew p { margin:6px 0 10px; color:var(--muted); font-size:14px; }
   .gcnew textarea { width:100%; background:var(--surface); border:1px solid var(--line); border-radius:0; padding:9px 12px; font-size:15px; resize:vertical; }
+  .gcchips { display:flex; flex-wrap:wrap; gap:8px; } .gcchips:empty { display:none; }
+  .gcchip { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--surface); padding:5px 6px 5px 10px; font-size:14px; }
+  .gcchip small { color:var(--muted); font-size:12px; }
+  .gcchip button { background:none; border:0; cursor:pointer; color:var(--muted); font-size:18px; line-height:1; padding:0 4px; } .gcchip button:hover { color:var(--accent-text); }
+  .pickwrap { position:relative; }
+  .pickmenu { position:absolute; left:0; right:0; top:100%; z-index:5; background:var(--surface); border:1px solid var(--line); max-height:280px; overflow:auto; } .pickmenu[hidden] { display:none; }
+  .pickmenu button { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:10px 12px; font-size:15px; cursor:pointer; color:var(--ink); }
+  .pickmenu button:last-child { border-bottom:0; } .pickmenu button:hover, .pickmenu button:focus { background:var(--soft); outline:none; }
+  .pickmenu small { color:var(--muted); font-size:12px; margin-left:6px; } .pickempty { padding:10px 12px; color:var(--muted); font-size:14px; }
   .gcadd { display:flex; gap:10px; margin-top:12px; } .gcadd input { flex:1; min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:0; padding:9px 12px; font-size:15px; }
   .gcnew textarea:focus, .gcadd input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
   .artists { max-width:1200px; margin:0 auto; padding:36px 24px 60px; }
@@ -1013,6 +1022,9 @@
           </select>
         </label>
       </div>
+      <button class="btn" id="catTemplate" type="button" hidden>Import template</button>
+      <button class="btn" id="catImport" type="button" hidden>Import CSV</button>
+      <input type="file" id="gcFile" accept=".csv,text/csv" hidden>
       <button class="btn" id="catDownload" type="button" hidden>Download CSV</button>
       <button class="btn" id="catAdd" type="button" hidden>+ Add listing</button>
     </div>
@@ -1614,7 +1626,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
   $('dTitle').textContent = it.name;
   if (isPreorder(it)) { const b = document.createElement('span'); b.className = 'tbadge'; b.textContent = 'Preorder'; $('dTitle').appendChild(b); }
   editingId = null; $('dEdit').hidden = !editToolsOn();
-  const prev = detailStack.length ? items.find(i => i._id === detailStack[detailStack.length - 1]) : null;
+  const top = detailStack[detailStack.length - 1], prev = top === undefined ? null : typeof top === 'string' ? GC.rows.find(x => x.id === top) : items.find(i => i._id === top);   // a text entry is a Game Content listing we came from
   $('dBack').hidden = !prev;
   if (prev) $('dBackName').textContent = prev.name;
   galleryImgs = imagesFor(it, selMat, selEd); galleryIdx = 0;
@@ -2032,7 +2044,7 @@ function renderCat(v) {   // Game Content has its own code (below); Art is still
   const c = CATALOGUES[v]; if (!c) return;
   $('catTools').hidden = v !== 'gamecontent'; $('catSidebar').classList.remove('open');
   if (v === 'gamecontent') { if (GC.state === 'idle') gcLoad(); else gcRender(); return; }
-  $('catAdd').hidden = true; $('catDownload').hidden = true;
+  $('catAdd').hidden = true; $('catDownload').hidden = true; $('catImport').hidden = true; $('catTemplate').hidden = true;
   $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters will appear here once the fields for this catalogue are set up.</p>';
   $('catCount').textContent = `0 ${c.nouns}`;
   $('catResults').className = 'grid';
@@ -3440,7 +3452,7 @@ $('results').addEventListener('click', handleCardClick);
 $('results').addEventListener('keydown', handleCardKey);
 
 $('dClose').onclick = () => $('dlg').close();
-$('dBack').onclick = () => { const p = detailStack.pop(); if (p !== undefined) openDetail(p); };
+$('dBack').onclick = () => { const p = detailStack.pop(); if (p === undefined) return; if (typeof p === 'string') gcOpenDetail(p, false, 'back'); else openDetail(p); };
 $('dlg').addEventListener('close', () => { detailStack = []; });
 $('dBody').addEventListener('click', e => {
   const mb = e.target.closest('[data-mat]'); if (mb) return openDetail(currentDetail, mb.dataset.mat, true, selEd);
@@ -4649,15 +4661,45 @@ const tradeRow = (l, it) => `<button type="button" class="prow" data-plist="${es
 // Columns: id, name, category, image_url, description, note, then any fields you create. A field belongs to a category and is named
 // "Category: Field" (for example "Gear: Speed"), so the CSV says which category each column is for. Typing a new category in the
 // editor offers to create its fields; more can be added to a category later from the same editor.
-const GC_BASE = ['id', 'name', 'category', 'image_url', 'description', 'note'];
+const GC_BASE = ['id', 'name', 'category', 'monster', 'keywords', 'versions', 'included_in', 'image_url', 'description', 'card_text', 'note', 'gained_by', 'used_by', 'removed_by'];
+// Links to other listings: each holds the ids of the listings that interact with this one, separated by ;
+// src 'gc' links to other Game Content listings; src 'rel' links to Miniatures releases (the boxes a card came in).
+const GC_LINKS = [
+  { k:'gained_by',   label:'Gained by',   src:'gc',  hint:'The listings that give you this one' },
+  { k:'used_by',     label:'Used by',     src:'gc',  hint:'The listings that use this one' },
+  { k:'removed_by',  label:'Removed by',  src:'gc',  hint:'The listings that remove this one' },
+  { k:'included_in', label:'Included in', src:'rel', hint:'The Miniatures releases whose box has this card' },
+];
+const GC_LINKS_GC = GC_LINKS.filter(l => l.src === 'gc');
+// Categories the editor already knows the fields for. Typing one of these offers its suggested fields (you can edit the list first).
+// A category with a parent is a kind of that parent: a weapon is "Gear; Weapon", so it gets the Gear fields plus the Weapon ones,
+// and the Categories filter shows only the parents, with the kinds underneath once a parent is picked.
+const GC_STARTER = {
+  'Gear':         { fields:['Origin', 'Crafting cost', 'Crafting limit', 'Special rules', 'Affinity top', 'Affinity right', 'Affinity bottom', 'Affinity left', 'Affinity bonus'] },
+  'Weapon':       { parent:'Gear', fields:['Speed', 'Accuracy', 'Strength'] },
+  'Armor':        { parent:'Gear', fields:['Armor points', 'Hit location', 'Set'] },
+  'Item':         { parent:'Gear', fields:[] },
+  'Resource':     { fields:['Resource type'] },
+  'Monster AI':   { fields:['Deck level', 'Speed', 'Accuracy', 'Damage'] },
+  'Hit Location': { fields:['Type', 'Wound', 'Reflex', 'Failure', 'Critical wound', 'Persistent injury'] },
+};
+const GC_STARTER_BY = new Map(Object.keys(GC_STARTER).map(k => [k.toLowerCase(), k]));
 const GC_PER = [24, 48, 96, 192, 0];
-const GC = { state:'idle', msg:'', rows:[], cols:[...GC_BASE], etag:'', exists:false, sel:new Set(), page:1, perPage:48, lastSig:'', facetSig:'', catMap:new Map() };
+const GC = { state:'idle', msg:'', rows:[], cols:[...GC_BASE], etag:'', exists:false, sel:new Set(), sub:new Set(), mon:new Set(), openMon:false, monName:new Map(), page:1, perPage:48, lastSig:'', facetSig:'', catMap:new Map() };
 try { const v = parseInt(localStorage.getItem('kdmGcPerPage'), 10); if (GC_PER.includes(v)) GC.perPage = v; } catch {}
 const gcUrl = () => API_URL.replace(/\/+$/, '') + '/game-content';
 const gcNorm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const gcCats = str => { const seen = new Set(), out = []; String(str || '').split(';').forEach(c => { c = c.trim().replace(/\s+/g, ' '); const k = gcNorm(c); if (c && !seen.has(k)) { seen.add(k); out.push(c); } }); return out; };
+const gcSemi = s => [...new Set(String(s || '').split(';').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+const gcParentOf = c => { const s = GC_STARTER[GC_STARTER_BY.get(gcNorm(c))]; return s && s.parent ? s.parent : ''; };
+function gcWithParents(list) {   // the categories plus the parent of each (parent first), without repeats
+  const out = [], seen = new Set(), add = c => { const k = gcNorm(c); if (!seen.has(k)) { seen.add(k); out.push(c); } };
+  list.forEach(c => { const p = gcParentOf(c); if (p) add(GC.catMap.get(gcNorm(p)) || p); add(c); });
+  return out;
+}
+const gcName = k => GC.catMap.get(k) || GC_STARTER_BY.get(k) || k;
 const gcSplitCol = h => { if (GC_BASE.includes(h)) return null; const i = h.indexOf(': '); return i > 0 ? { cat: h.slice(0, i), field: h.slice(i + 2) } : null; };
-function gcParse(text) {   // like parseCSV, but the column names stay exactly as written
+function gcParse(text, raw) {   // like parseCSV, but the column names stay exactly as written. raw: leave a blank id blank (an import builds it)
   text = text.replace(/^\uFEFF/, '');
   const rows = []; let row = [], cell = '', q = false;
   for (let i = 0; i < text.length; i++) {
@@ -4673,9 +4715,9 @@ function gcParse(text) {   // like parseCSV, but the column names stay exactly a
   const cols = [...GC_BASE, ...head.filter((h, i) => h && !GC_BASE.includes(h) && head.indexOf(h) === i)];
   const out = rows.filter(r => r.some(v => v.trim() !== '')).map(r => {
     const o = {}; head.forEach((h, i) => { if (h) o[h] = (r[i] ?? '').trim(); }); cols.forEach(c => { if (!(c in o)) o[c] = ''; });
-    o.id = o.id || slug(o.name); return o;
-  }).filter(r => r.id);
-  return { cols, rows: out };
+    if (!raw) o.id = o.id || slug(o.name); return o;
+  }).filter(r => raw || r.id);
+  return { cols, rows: out, head: head.filter(Boolean) };
 }
 function gcPrep() {   // what the page needs for each row: its categories, pictures and search text
   const dyn = GC.cols.filter(c => !GC_BASE.includes(c));
@@ -4684,9 +4726,14 @@ function gcPrep() {   // what the page needs for each row: its categories, pictu
   GC.rows.forEach(r => {
     r._cats = gcCats(r.category); r._cats.forEach(c => { if (!GC.catMap.has(gcNorm(c))) GC.catMap.set(gcNorm(c), c); });
     r._imgs = String(r.image_url || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const i = s.indexOf('|'); return imgUrl(i > 0 ? s.slice(i + 1).trim() : s); }).filter(Boolean);
-    r._hay = [r.name, r.category, r.note, ...dyn.map(c => r[c])].join(' ').toLowerCase();   // the id and the picture addresses are internal, so they are not searched
-    r._lore = String(r.description || '').toLowerCase();
+    r._kw = gcSemi(r.keywords); r._ver = gcSemi(r.versions); r._mon = gcNorm(r.monster);
+    r._tops = [...new Set(r._cats.map(c => gcNorm(gcParentOf(c) || c)))];   // the top-level kinds it belongs to (a Weapon counts under Gear)
+    r._subs = r._cats.filter(c => gcParentOf(c)).map(gcNorm);
+    r._hay = [r.name, r.category, r.monster, r.keywords, r.versions, r.note, ...dyn.map(c => r[c])].join(' ').toLowerCase();   // the id and the picture addresses are internal, so they are not searched
+    r._lore = (String(r.description || '') + ' ' + String(r.card_text || '')).toLowerCase();   // lore and card text: admins only (mediaOn)
+    r._links = {}; GC_LINKS.forEach(l => { r._links[l.k] = String(r[l.k] || '').split(';').map(x => x.trim()).filter(Boolean); });
   });
+  GC.monName = new Map(); GC.rows.forEach(r => { if (r._mon && !GC.monName.has(r._mon)) GC.monName.set(r._mon, r.monster.trim()); });
 }
 const gcFieldsOf = (cat, extra) => [...GC.cols, ...(extra || [])].filter((h, i, a) => { const s = gcSplitCol(h); return s && gcNorm(s.cat) === gcNorm(cat) && a.findIndex(x => gcNorm(x) === gcNorm(h)) === i; });
 function gcPairs(r) {   // the fields of a listing that have a value: [label, value]
@@ -4716,7 +4763,7 @@ async function gcLoad() {
 }
 function gcReset() {   // signing out, or losing admin: nothing is kept in memory
   if (GC.state === 'idle' && !GC.rows.length) return;
-  GC.state = 'idle'; GC.msg = ''; GC.rows = []; GC.cols = [...GC_BASE]; GC.etag = ''; GC.exists = false; GC.sel = new Set(); GC.page = 1; GC.facetSig = ''; GC.catMap = new Map();
+  GC.state = 'idle'; GC.msg = ''; GC.rows = []; GC.cols = [...GC_BASE]; GC.etag = ''; GC.exists = false; GC.sel = new Set(); GC.sub = new Set(); GC.mon = new Set(); GC.page = 1; GC.facetSig = ''; GC.catMap = new Map(); GC.monName = new Map();
   GCF = null; gcOpenId = null;
 }
 // Save: mutate(rows, cols) makes the new version from the latest one. If someone saved first (412) we load their version and apply the same change on top.
@@ -4738,29 +4785,38 @@ async function gcCommit(mutate) {
 // ---- The page ----
 function gcList() {
   const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), lore = mediaOn();
-  const list = GC.rows.filter(r => words.every(w => r._hay.includes(w) || (lore && r._lore.includes(w))) && (!GC.sel.size || r._cats.some(c => GC.sel.has(gcNorm(c)))));
+  const list = GC.rows.filter(r => words.every(w => r._hay.includes(w) || (lore && r._lore.includes(w))) && (!GC.sel.size || r._tops.some(t => GC.sel.has(t))) && (!GC.sub.size || r._subs.some(t => GC.sub.has(t))) && (!GC.mon.size || GC.mon.has(r._mon)));
   const s = $('catSort').value, byName = (a, b) => a.name.localeCompare(b.name);
   return list.sort(s === 'name-desc' ? (a, b) => byName(b, a) : s === 'cat' ? (a, b) => (a._cats[0] || '￿').localeCompare(b._cats[0] || '￿') || byName(a, b) : byName);
 }
-function gcFacets() {
-  const counts = new Map(); GC.rows.forEach(r => r._cats.forEach(c => counts.set(gcNorm(c), (counts.get(gcNorm(c)) || 0) + 1)));
-  const sig = [...counts].sort().join('|') + '#' + [...GC.sel].sort().join(',');
+function gcFacets() {   // Categories (top-level kinds only), then Type (the kinds under a picked category), then Monster. Nothing else, to keep it short.
+  const tops = new Map(), subs = new Map(), mons = new Map();
+  GC.rows.forEach(r => {
+    r._tops.forEach(t => tops.set(t, (tops.get(t) || 0) + 1));
+    if (r._mon) mons.set(r._mon, (mons.get(r._mon) || 0) + 1);
+    r._subs.forEach(c => { if (GC.sel.has(gcNorm(gcParentOf(c)))) subs.set(c, (subs.get(c) || 0) + 1); });
+  });
+  const sig = [[...tops].sort(), [...subs].sort(), [...mons].sort()].map(a => a.join(',')).join('|') + '#' + [[...GC.sel], [...GC.sub], [...GC.mon]].map(a => a.sort().join(',')).join('#') + GC.openMon;
   if (sig === GC.facetSig) return; GC.facetSig = sig;
-  if (!counts.size) { $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters appear once listings have a category.</p>'; return; }
-  const keys = [...counts.keys()].sort((a, b) => GC.catMap.get(a).localeCompare(GC.catMap.get(b)));
-  $('catFacets').innerHTML = `<details open data-facet="category"><summary>Categories <svg class="ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></summary>
-    <div class="opts">${keys.map(k => `<label class="opt"><input type="checkbox" data-gckey="${esc(k)}" ${GC.sel.has(k) ? 'checked' : ''}><span>${esc(GC.catMap.get(k))}</span><small>${counts.get(k)}</small></label>`).join('')}</div></details>`;
+  if (!tops.size) { $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters appear once listings have a category.</p>'; return; }
+  const chev = '<svg class="ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>';
+  const box = (attr, k, label, n, on) => `<label class="opt"><input type="checkbox" ${attr}="${esc(k)}" ${on ? 'checked' : ''}><span>${esc(label)}</span><small>${n}</small></label>`;
+  const byName = f => (a, b) => f(a).localeCompare(f(b));
+  $('catFacets').innerHTML =
+    `<details open data-facet="category"><summary>Categories ${chev}</summary><div class="opts">${[...tops.keys()].sort(byName(gcName)).map(k => box('data-gckey', k, gcName(k), tops.get(k), GC.sel.has(k))).join('')}</div></details>` +
+    (subs.size ? `<details open data-facet="type"><summary>Type ${chev}</summary><div class="opts">${[...subs.keys()].sort(byName(gcName)).map(k => box('data-gcsub', k, gcName(k), subs.get(k), GC.sub.has(k))).join('')}</div></details>` : '') +
+    (mons.size ? `<details data-facet="monster" ${GC.openMon || GC.mon.size ? 'open' : ''}><summary>Monster ${chev}</summary><div class="opts">${[...mons.keys()].sort(byName(k => GC.monName.get(k))).map(k => box('data-gcmon', k, GC.monName.get(k), mons.get(k), GC.mon.has(k))).join('')}</div></details>` : '');
 }
 function gcCardHTML(r) {
   const img = mediaOn() ? r._imgs[0] : '', pairs = gcPairs(r).slice(0, 2).map(([k, v]) => { v = v.replace(/\s+/g, ' '); return `<div class="meta">${esc(k)}: ${esc(v.length > 60 ? v.slice(0, 57) + '…' : v)}</div>`; }).join('');
   return `<div class="card" data-gcid="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}">
     <div class="thumb">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : 'No image'}</div>
-    <div class="cbody"><h3>${esc(r.name)}</h3>${r._cats.length ? `<div class="meta">${esc(r._cats.join(', '))}</div>` : ''}${pairs}</div></div>`;
+    <div class="cbody"><h3>${esc(r.name)}</h3>${r._cats.length || r.monster ? `<div class="meta">${esc([r.monster, r._cats.join(', ')].filter(Boolean).join(' · '))}</div>` : ''}${pairs}</div></div>`;
 }
 function gcRender() {
   if (currentView() !== 'gamecontent') return;
   const res = $('catResults'), pager = $('catPager'), canEdit = adminToolsOn(), ok = GC.state === 'ok';
-  $('catAdd').hidden = !(canEdit && ok); $('catDownload').hidden = !(canEdit && ok && GC.exists);
+  $('catAdd').hidden = !(canEdit && ok); $('catDownload').hidden = !(canEdit && ok && GC.exists); $('catImport').hidden = $('catTemplate').hidden = !(canEdit && ok);
   document.querySelectorAll('#catSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === viewMode));
   $('catPerPage').value = String(GC.perPage);
   pager.hidden = true;
@@ -4771,10 +4827,10 @@ function gcRender() {
     return;
   }
   gcFacets();
-  const list = gcList(), filtered = !!($('q').value.trim() || GC.sel.size);
+  const list = gcList(), filtered = !!($('q').value.trim() || GC.sel.size || GC.sub.size || GC.mon.size);
   $('catCount').textContent = `Game Content (${list.length})`;
   res.className = 'grid' + (viewMode === 'list' ? ' list' : '');
-  const sig = [$('q').value, $('catSort').value, [...GC.sel].sort().join(',')].join('|'); if (sig !== GC.lastSig) { GC.page = 1; GC.lastSig = sig; }
+  const sig = [$('q').value, $('catSort').value, [...GC.sel].sort().join(','), [...GC.sub].sort().join(','), [...GC.mon].sort().join(',')].join('|'); if (sig !== GC.lastSig) { GC.page = 1; GC.lastSig = sig; }
   if (!list.length) {
     res.innerHTML = filtered ? '<div class="empty">No listings match your filters.</div>'
       : `<div class="empty">No game content yet.<br><small>${canEdit ? 'Add a listing, or start with a test listing to see how it works.' : ''}</small>${canEdit ? '<br><br><button class="btn primary" type="button" data-gc-test>Add a test listing</button>' : ''}</div>`;
@@ -4788,23 +4844,34 @@ function gcRender() {
 }
 
 // ---- A listing ----
+const gcLinkSrc = k => (GC_LINKS.find(l => l.k === k) || {}).src;
+function gcLinkInfo(k, id) {   // the name (and a little context) of what a link points at, or null if it is gone
+  if (gcLinkSrc(k) === 'rel') { const it = items.find(x => x.id === id); return it ? { name: it.name, sub: it.release_date || '' } : null; }
+  const t = GC.rows.find(x => x.id === id); return t ? { name: t.name, sub: t._cats.join(', ') } : null;
+}
 let gcOpenId = null;   // the listing shown in the pop-up (so the Edit button knows which one)
-function gcOpenDetail(id, keepScroll) {
+function gcOpenDetail(id, keepScroll, nav) {   // nav: 'link' (came from another listing), 'back', 'keep'; anything else starts a fresh trail
   const r = GC.rows.find(x => x.id === id); if (!r) return;
-  gcOpenId = id; GCF = null; editingId = null; currentDetail = null; detailStack = [];
-  $('dTitle').textContent = r.name; $('dBack').hidden = true; $('dEdit').hidden = !adminToolsOn();
+  if (nav === 'link' && gcOpenId && gcOpenId !== id) detailStack.push(gcOpenId); else if (!nav) detailStack = [];
+  gcOpenId = id; GCF = null; editingId = null; currentDetail = null;
+  const prev = detailStack.length ? GC.rows.find(x => x.id === detailStack[detailStack.length - 1]) : null;
+  $('dBack').hidden = !prev; if (prev) $('dBackName').textContent = prev.name;
+  $('dTitle').textContent = r.name; $('dEdit').hidden = !adminToolsOn();
   galleryImgs = mediaOn() ? r._imgs : []; galleryIdx = 0;
   const many = galleryImgs.length > 1;
   const media = galleryImgs.length ? `<div class="gallery"><div class="main">
         <img id="gMain" onload="fitMain(this)" src="${esc(galleryImgs[0])}" alt="${esc(r.name)}" title="Click to view full size">
         ${many ? `<button class="nav prev" type="button" data-step="-1" aria-label="Previous image">‹</button><button class="nav next" type="button" data-step="1" aria-label="Next image">›</button><span class="counter" id="gCount">1 / ${galleryImgs.length}</span>` : ''}
       </div>${many ? `<div class="thumbs">${galleryImgs.map((u, n) => `<button type="button" data-idx="${n}" class="${n === 0 ? 'on' : ''}" aria-label="Image ${n + 1}"><img loading="lazy" src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}</div>` : '';
-  const pairs = gcPairs(r);
+  const pairs = [...(r.monster ? [['Monster', r.monster]] : []), ...(r._ver.length > 1 ? [['Versions', r._ver.join(', ')]] : []), ...gcPairs(r)];   // versions only show when there are two or more
   $('dBody').className = 'dbody' + (galleryImgs.length ? '' : ' no-media');
   $('dBody').innerHTML = media + `<div class="info">
       <div class="sec"><h3>Information</h3>
         ${pairs.length ? `<div class="info-grid">${pairs.map(([k, v]) => `<div class="pair"><b>${esc(k)}:</b><span style="white-space:pre-wrap">${esc(v)}</span></div>`).join('')}</div>` : '<p class="muted" style="margin:0">No fields filled in.</p>'}
         ${r._cats.length ? `<div class="tags">${r._cats.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</div>
+      ${r._kw.length ? `<div class="sec"><h3>Keywords</h3><div class="tags" style="margin-top:0">${r._kw.map(k => `<button class="tag link" type="button" data-gc-kw="${esc(k)}" title="Find listings with this keyword">${esc(k)}</button>`).join('')}</div></div>` : ''}
+      ${r.card_text && mediaOn() ? `<div class="sec"><h3>Card text</h3><div class="notetxt">${esc(r.card_text)}</div></div>` : ''}
+      ${GC_LINKS.map(l => r._links[l.k].length ? `<div class="sec"><h3>${l.label}</h3><div class="tags" style="margin-top:0">${r._links[l.k].map(id => { const t = gcLinkInfo(l.k, id); return t ? `<button class="tag link" type="button" ${l.src === 'rel' ? 'data-gc-rel' : 'data-gc-open'}="${esc(id)}">${esc(t.name)}</button>` : `<span class="tag">${esc(id)} (not found)</span>`; }).join('')}</div></div>` : '').join('')}
       ${r.description && mediaOn() ? `<div class="sec"><h3>Lore</h3><div class="lore">${esc(r.description)}</div></div>` : ''}
       ${r.note ? `<div class="sec"><h3>Note</h3><div class="notetxt">${esc(r.note)}</div></div>` : ''}
     </div>`;
@@ -4824,22 +4891,33 @@ function gcFieldError(f, cat, others) {
   return '';
 }
 const gcKnown = c => GC.catMap.has(gcNorm(c)) || GCF.declared.has(gcNorm(c)) || GCF.pending.some(h => { const s = gcSplitCol(h); return s && gcNorm(s.cat) === gcNorm(c); });
-function gcCanon(c) { const s = GCF.pending.map(gcSplitCol).find(x => x && gcNorm(x.cat) === gcNorm(c)); return GC.catMap.get(gcNorm(c)) || GCF.declared.get(gcNorm(c)) || (s && s.cat) || c; }
+function gcCanon(c) { const s = GCF.pending.map(gcSplitCol).find(x => x && gcNorm(x.cat) === gcNorm(c)); return GC.catMap.get(gcNorm(c)) || GCF.declared.get(gcNorm(c)) || (s && s.cat) || GC_STARTER_BY.get(gcNorm(c)) || c; }
+const gcCatList = () => gcWithParents(gcCats($('gcCat').value));   // what was typed, plus the parent of each kind (Weapon brings Gear)
+const gcStarterText = c => ((GC_STARTER[GC_STARTER_BY.get(gcNorm(c))] || { fields:[] }).fields).join('\n');
 function gcFormHTML(r) {
   const v = k => r ? String(r[k] ?? '') : '';
   const cats = [...GC.catMap.values()].sort((a, b) => a.localeCompare(b));
   return `<form class="eform" id="gcform" autocomplete="off">
     ${r ? `<p class="eid">Id: <code>${esc(r.id)}</code> (fixed once saved)</p>`
-        : `<div class="egrid" style="margin-bottom:16px"><label class="fld wide"><span>Id</span><input id="gc_id" placeholder="Built from the name if left blank"><small>Letters, numbers and hyphens. Fixed once saved.</small></label></div>`}
+        : `<div class="egrid" style="margin-bottom:16px"><label class="fld wide"><span>Id</span><input id="gc_id" placeholder="Built from the monster, category and name if left blank"><small>Letters, numbers and hyphens, for example white-lion-monster-ai-claw. Fixed once saved.</small></label></div>`}
     <div class="egrid">
       <label class="fld wide"><span>Name</span><input id="gc_name" value="${esc(v('name'))}"></label>
-      <label class="fld wide"><span>Category</span><input id="gcCat" list="dlGcCats" value="${esc(v('category'))}"><small>What kind of listing it is. Several allowed, separated by ;  A new category can have fields of its own, which become columns in the Game Content CSV.</small></label>
+      <label class="fld wide"><span>Category</span><input id="gcCat" list="dlGcCats" value="${esc(v('category'))}"><small>What kind of listing it is. Several allowed, separated by ;  A new category can have fields of its own, which become columns in the Game Content CSV. Gear, Weapon, Armor, Item, Resource, Monster AI and Hit Location come with suggested fields; a Weapon is also Gear, so it is added for you.</small></label>
+      <label class="fld wide"><span>Monster</span><input id="gc_monster" list="dlGcMon" value="${esc(v('monster'))}"><small>The monster the card belongs to, if any (White Lion, Phoenix…). Pick an existing name so the Monster filter stays tidy.</small></label>
+      <label class="fld wide"><span>Keywords</span><input id="gc_keywords" value="${esc(v('keywords'))}"><small>As printed on the card, separated by ;  for example weapon; melee; two-handed</small></label>
+      <label class="fld wide"><span>Versions</span><input id="gc_versions" value="${esc(v('versions'))}"><small>Only if the card exists in more than one version, for example 1.5; 1.6. The listing shows this only when two or more are given.</small></label>
       ${mediaOn() ? `<label class="fld wide"><span>Image URLs</span><input id="gc_image_url" value="${esc(v('image_url'))}"><small>Leave blank for no image. Otherwise: file names or full addresses, separated by ;</small></label>
-      <label class="fld wide"><span>Lore</span><textarea id="gc_description">${esc(v('description'))}</textarea><small>The story text</small></label>` : ''}
+      <label class="fld wide"><span>Lore</span><textarea id="gc_description">${esc(v('description'))}</textarea><small>The story text</small></label>
+      <label class="fld wide"><span>Card text</span><textarea id="gc_card_text" rows="6">${esc(v('card_text'))}</textarea><small>The rules text printed on the card. Admins only: nobody else is ever sent it.</small></label>` : ''}
       <label class="fld wide"><span>Note</span><textarea id="gc_note">${esc(v('note'))}</textarea><small>Anything worth knowing that has no field of its own</small></label>
+      ${GC_LINKS.map(l => `<div class="fld wide gcpick" data-pick="${l.k}"><span>${l.label}</span>
+        <div class="gcchips" data-chips="${l.k}"></div>
+        <div class="pickwrap"><input data-pickin="${l.k}" placeholder="${l.src === 'rel' ? 'Search Miniatures releases by name…' : 'Search listings by name…'}" aria-label="${l.label}: search" autocomplete="off"><div class="pickmenu" data-menu="${l.k}" role="listbox" hidden></div></div>
+        <small>${l.hint}. Pick from the list; the link follows the ${l.src === 'rel' ? 'release' : 'listing'} even if you rename it.</small></div>`).join('')}
     </div>
     <div id="gcDyn"></div>
-    <datalist id="dlGcCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <datalist id="dlGcCats">${[...new Set([...cats, ...Object.keys(GC_STARTER)])].sort((a, b) => a.localeCompare(b)).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <datalist id="dlGcMon">${[...GC.monName.values()].sort((a, b) => a.localeCompare(b)).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     <div class="panelmsg" id="gcMsg" hidden style="margin-top:18px"></div>
     <div class="eactions">
       <button class="btn primary" type="button" data-gc-act="save">${r ? 'Save changes' : 'Add listing'}</button>
@@ -4856,16 +4934,18 @@ function gcSyncVals() {   // remember what is typed in the fields below, so redr
 function gcRenderDyn(focusCol) {
   if (!GCF || !$('gcDyn')) return;
   gcSyncVals();
-  const row = GCF.id === 'new' ? null : GC.rows.find(r => r.id === GCF.id), cats = gcCats($('gcCat').value);
+  const row = GCF.id === 'new' ? null : GC.rows.find(r => r.id === GCF.id), typed = gcCats($('gcCat').value), cats = gcWithParents(typed);
   const sig = JSON.stringify([cats.map(c => [gcNorm(c), gcKnown(c)]), GCF.pending, [...GCF.declared.keys()]]);
   if (sig === GCF.sig && !focusCol) return;   // nothing to change: do not redraw, so a field you are about to click is not replaced under you
   GCF.sig = sig; GCF.shown = new Set();
-  $('gcDyn').innerHTML = cats.map(c => {
+  const notes = typed.filter(c => gcParentOf(c) && !typed.some(t => gcNorm(t) === gcNorm(gcParentOf(c)))).map(c => `<p class="muted" style="margin:18px 0 0;font-size:14px">${esc(gcCanon(c))} is a kind of ${esc(gcParentOf(c))}, so ${esc(gcParentOf(c))} is added to the category and its fields come too.</p>`).join('');
+  $('gcDyn').innerHTML = notes + cats.map(c => {
     if (!gcKnown(c)) {
-      const k = gcNorm(c); GCF.shown.add(k);
-      return `<div class="gcnew"><b>New category: “${esc(c)}”</b>
-        <p>Which fields does it have? One per line, for example Speed. Each becomes a column in the Game Content CSV. Leave it empty if it has none; you can add fields later.</p>
-        <textarea data-newcat="${esc(k)}" rows="4" aria-label="Fields for ${esc(c)}">${esc(GCF.newText[k] || '')}</textarea>
+      const k = gcNorm(c), nm = gcCanon(c), starter = GC_STARTER_BY.has(k); GCF.shown.add(k);
+      if (!(k in GCF.newText)) GCF.newText[k] = starter ? gcStarterText(c) : '';
+      return `<div class="gcnew"><b>New category: “${esc(nm)}”</b>
+        <p>${starter ? `These are the suggested fields for ${esc(nm)}. Change the list if you like, then create them.` : 'Which fields does it have? One per line, for example Speed.'} Each becomes a column in the Game Content CSV. Leave it empty if it has none; you can add fields later.</p>
+        <textarea data-newcat="${esc(k)}" rows="${starter ? 6 : 4}" aria-label="Fields for ${esc(nm)}">${esc(GCF.newText[k] || '')}</textarea>
         <div style="margin-top:10px"><button class="btn" type="button" data-gc-act="mkfields" data-newcat="${esc(k)}">Create these fields</button></div></div>`;
     }
     const name = gcCanon(c), fields = gcFieldsOf(name, GCF.pending);
@@ -4877,17 +4957,41 @@ function gcRenderDyn(focusCol) {
 }
 function gcOpenEdit(id) {
   const r = GC.rows.find(x => x.id === id); if (!r) return;
-  GCF = { id, vals:{}, newText:{}, shown:new Set(), pending:[], declared:new Map() }; gcOpenId = id;
+  GCF = { id, vals:{}, newText:{}, shown:new Set(), pending:[], declared:new Map(), links:Object.fromEntries(GC_LINKS.map(l => [l.k, [...r._links[l.k]]])) }; gcOpenId = id;
   $('dTitle').textContent = 'Edit: ' + r.name; $('dBack').hidden = true; $('dEdit').hidden = true;
-  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = gcFormHTML(r); gcRenderDyn(); $('dlg').scrollTop = 0;
+  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = gcFormHTML(r); gcRenderDyn(); GC_LINKS.forEach(l => gcChips(l.k)); $('dlg').scrollTop = 0;
 }
 function gcOpenAdd() {
-  GCF = { id:'new', vals:{}, newText:{}, shown:new Set(), pending:[], declared:new Map() }; gcOpenId = null; editingId = null; currentDetail = null; detailStack = [];
+  GCF = { id:'new', vals:{}, newText:{}, shown:new Set(), pending:[], declared:new Map(), links:Object.fromEntries(GC_LINKS.map(l => [l.k, []])) }; gcOpenId = null; editingId = null; currentDetail = null; detailStack = [];
   $('dTitle').textContent = 'Add listing'; $('dBack').hidden = true; $('dEdit').hidden = true;
-  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = gcFormHTML(null);
-  if (GC.sel.size === 1) { $('gcCat').value = GC.catMap.get([...GC.sel][0]) || ''; gcRenderDyn(); }   // adding while one category is filtered: start in that category
+  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = gcFormHTML(null); GC_LINKS.forEach(l => gcChips(l.k));
+  const start = GC.sub.size === 1 ? [...GC.sub][0] : GC.sel.size === 1 ? [...GC.sel][0] : '';
+  if (start) { $('gcCat').value = gcName(start); gcRenderDyn(); }   // adding while one category is filtered: start in that category
   if (!$('dlg').open) $('dlg').showModal();
   $('dlg').scrollTop = 0; $('gc_name').focus();
+}
+function gcChips(k) {
+  const el = document.querySelector(`[data-chips="${k}"]`); if (!el) return;
+  el.innerHTML = GCF.links[k].map(id => { const t = gcLinkInfo(k, id), name = t ? t.name : id + ' (not found)';
+    return `<span class="gcchip">${esc(name)}${t && t.sub ? ` <small>${esc(t.sub)}</small>` : ''}<button type="button" data-gc-act="unlink" data-k="${k}" data-id="${esc(id)}" aria-label="Remove ${esc(name)}">×</button></span>`; }).join('');
+}
+function gcPickMatches(k, q) {   // [{ id, name, sub }]: listings (or, for Included in, Miniatures releases) that match what was typed
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
+  const mine = GCF.links[k], first = r => r.name.toLowerCase().startsWith(words[0]) ? 0 : 1;
+  const pool = gcLinkSrc(k) === 'rel'
+    ? items.filter(it => !mine.includes(it.id) && words.every(w => (it.name + ' ' + it.id).toLowerCase().includes(w))).map(it => ({ id: it.id, name: it.name, sub: it.release_date || '' }))
+    : GC.rows.filter(r => !mine.includes(r.id) && words.every(w => r._hay.includes(w) || r.id.includes(w))).map(r => ({ id: r.id, name: r.name, sub: r._cats.join(', ') }));
+  return pool.sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name)).slice(0, 8);
+}
+function gcPickMenu(k) {
+  const inp = document.querySelector(`[data-pickin="${k}"]`), menu = document.querySelector(`[data-menu="${k}"]`); if (!inp || !menu) return;
+  const q = inp.value, m = gcPickMatches(k, q);
+  menu.hidden = !q.trim();
+  menu.innerHTML = m.length ? m.map(r => `<button type="button" role="option" data-gc-act="link" data-k="${k}" data-id="${esc(r.id)}">${esc(r.name)} <small>${esc([r.sub, r.id].filter(Boolean).join(' · '))}</small></button>`).join('') : `<div class="pickempty">No ${gcLinkSrc(k) === 'rel' ? 'release' : 'listing'} matches “${esc(q.trim())}”.</div>`;
+}
+function gcLink(k, id) {
+  if (!GCF.links[k].includes(id)) GCF.links[k].push(id);
+  gcChips(k); const inp = document.querySelector(`[data-pickin="${k}"]`); inp.value = ''; gcPickMenu(k); inp.focus();
 }
 function gcAddField(cat) {
   const inp = [...document.querySelectorAll('#gcDyn [data-addfield]')].find(x => x.dataset.addfield === cat); if (!inp) return;
@@ -4896,19 +5000,25 @@ function gcAddField(cat) {
   gcMsg(''); const h = `${cat}: ${f}`; GCF.pending.push(h); GCF.vals[h] = ''; gcRenderDyn(h);
 }
 function gcMakeFields(c) {   // turn the lines typed for a new category into columns; returns an error message, or ''
-  const k = gcNorm(c), lines = String(GCF.newText[k] || '').split('\n').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean), added = [];
+  c = gcCanon(c); const k = gcNorm(c), lines = String(GCF.newText[k] || '').split('\n').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean), added = [];
   for (const f of lines) { const e = gcFieldError(f, c, [...GC.cols, ...GCF.pending, ...added]); if (e) return e; added.push(`${c}: ${f}`); }
   if (GC.cols.length + GCF.pending.length + added.length > 200) return 'That is too many columns for one CSV (200 at most).';
   added.forEach(h => { GCF.pending.push(h); GCF.vals[h] = ''; });
   GCF.declared.set(k, c);   // a category with no fields needs nothing in the file
   return '';
 }
+// A readable id from the monster, the most specific category and the name: white-lion-monster-ai-claw. -2, -3… if it is taken.
+function gcAutoId(name, monster, category, used) {
+  const cats = gcCats(category), base = slug([monster, cats[cats.length - 1], name].filter(Boolean).join(' ')) || 'listing';
+  let id = base, n = 2; while (used.has(id)) id = base + '-' + n++;
+  return id;
+}
 async function gcSave() {
   if (!GCF) return;
   gcSyncVals();
   const adding = GCF.id === 'new', old = adding ? null : GC.rows.find(r => r.id === GCF.id);
   const g = k => $('gc_' + k) ? $('gc_' + k).value.trim() : String(old ? old[k] ?? '' : '');
-  const name = g('name').replace(/\s+/g, ' '), cats = gcCats($('gcCat').value), err = [];
+  const name = g('name').replace(/\s+/g, ' '), cats = gcCatList(), err = [];
   if (!name) err.push('Name is required.');
   cats.forEach(c => { const e = gcCatError(c); if (e) err.push(e); });
   const idIn = adding ? $('gc_id').value.trim() : '';
@@ -4920,31 +5030,34 @@ async function gcSave() {
   }
   for (const c of unknown) { const e = gcMakeFields(c); if (e) return gcMsg(e); }
   const category = cats.map(gcCanon).join('; '), newCols = [...GCF.pending], vals = { ...GCF.vals };
-  const image_url = g('image_url'), description = g('description'), note = g('note');
+  const monster = g('monster').replace(/\s+/g, ' '), keywords = gcSemi(g('keywords')).join('; '), versions = gcSemi(g('versions')).join('; ');
+  const image_url = g('image_url'), description = g('description'), card_text = g('card_text'), note = g('note'), links = Object.fromEntries(GC_LINKS.map(l => [l.k, [...GCF.links[l.k]]]));
   gcRenderDyn(); gcMsg('');
   const mutate = (rows, cols) => {
     newCols.forEach(h => { if (!cols.some(c => gcNorm(c) === gcNorm(h))) cols.push(h); });
     const dyn = cols.filter(c => !GC_BASE.includes(c));
     if (adding) {
-      let id = idIn || slug(name) || 'listing'; const used = new Set(rows.map(r => r.id));
+      const used = new Set(rows.map(r => r.id)); let id = idIn;
       if (idIn && used.has(id)) throw new Error(`The id “${id}” is already used; type a different id.`);
-      if (!idIn) { const base = id; let n = 2; while (used.has(id)) id = base + '-' + n++; }
-      const row = { id, name, category, image_url, description, note }; dyn.forEach(c => { row[c] = String(vals[c] ?? '').trim(); });
+      if (!idIn) id = gcAutoId(name, monster, category, used);
+      const have = new Set(rows.map(r => r.id)), L = Object.fromEntries(GC_LINKS.map(l => [l.k, links[l.k].filter(x => l.src === 'rel' || have.has(x)).join('; ')]));   // a listing deleted in the meantime is dropped from the links
+      const row = { id, name, category, monster, keywords, versions, image_url, description, card_text, note, ...L }; dyn.forEach(c => { row[c] = String(vals[c] ?? '').trim(); });
       rows.push(row); return { rows, cols, id };
     }
     const i = rows.findIndex(r => r.id === GCF.id); if (i < 0) throw new Error('This listing was deleted by someone else.');
-    const row = { ...rows[i], name, category, image_url, description, note }; dyn.forEach(c => { if (c in vals) row[c] = String(vals[c]).trim(); else if (!(c in row)) row[c] = ''; });
+    const have = new Set(rows.map(r => r.id)), L = Object.fromEntries(GC_LINKS.map(l => [l.k, links[l.k].filter(x => l.src === 'rel' || have.has(x)).join('; ')]));
+    const row = { ...rows[i], name, category, monster, keywords, versions, image_url, description, card_text, note, ...L }; dyn.forEach(c => { if (c in vals) row[c] = String(vals[c]).trim(); else if (!(c in row)) row[c] = ''; });
     rows[i] = row; return { rows, cols, id: GCF.id };
   };
   const btn = document.querySelector('[data-gc-act="save"]'); if (btn) btn.disabled = true;
   toast('Saving…', 'busy');
-  try { const out = await gcCommit(mutate); toast(adding ? 'Listing added to Game Content.' : 'Saved to Game Content.', 'ok'); gcRender(); gcOpenDetail(out.id, true); }
+  try { const out = await gcCommit(mutate); toast(adding ? 'Listing added to Game Content.' : 'Saved to Game Content.', 'ok'); gcRender(); gcOpenDetail(out.id, true, 'keep'); }
   catch (e) { hideToast(); if (btn) btn.disabled = false; gcMsg(e.message || String(e)); }
 }
 async function gcDelete(id) {
   if (!canDelete()) return;
   toast('Deleting…', 'busy');
-  try { await gcCommit((rows, cols) => ({ rows: rows.filter(r => r.id !== id), cols })); GCF = null; gcOpenId = null; $('dlg').close(); gcRender(); toast('Listing deleted.', 'ok'); }
+  try { await gcCommit((rows, cols) => ({ rows: rows.filter(r => r.id !== id).map(r => GC_LINKS_GC.some(l => String(r[l.k] || '').split(';').some(x => x.trim() === id)) ? { ...r, ...Object.fromEntries(GC_LINKS_GC.map(l => [l.k, String(r[l.k] || '').split(';').map(x => x.trim()).filter(x => x && x !== id).join('; ')])) } : r), cols })); GCF = null; gcOpenId = null; $('dlg').close(); gcRender(); toast('Listing deleted.', 'ok'); }
   catch (e) { toast('Could not delete: ' + (e.message || e), 'err'); }
 }
 async function gcAddTest() {
@@ -4978,32 +5091,125 @@ $('catPager').addEventListener('click', e => {
   GC.page = parseInt(b.dataset.gcpage, 10); gcRender(); document.querySelector('#catView .toolbar').scrollIntoView({ block:'start' });
 });
 $('catFacets').addEventListener('change', e => {
-  const cb = e.target.closest('input[data-gckey]'); if (!cb) return;
-  cb.checked ? GC.sel.add(cb.dataset.gckey) : GC.sel.delete(cb.dataset.gckey); gcRender();
+  const cb = e.target.closest('input[data-gckey], input[data-gcsub], input[data-gcmon]'); if (!cb) return;
+  const set = cb.hasAttribute('data-gckey') ? GC.sel : cb.hasAttribute('data-gcsub') ? GC.sub : GC.mon, k = cb.dataset.gckey || cb.dataset.gcsub || cb.dataset.gcmon;
+  cb.checked ? set.add(k) : set.delete(k);
+  GC.sub = new Set([...GC.sub].filter(c => GC.sel.has(gcNorm(gcParentOf(c)))));   // a Type only counts while its category is picked
+  gcRender();
 });
-$('catReset').onclick = () => { if (currentView() !== 'gamecontent') return; $('q').value = ''; GC.sel.clear(); gcRender(); };
+$('catFacets').addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.facet === 'monster') GC.openMon = e.target.open; }, true);
+$('catReset').onclick = () => { if (currentView() !== 'gamecontent') return; $('q').value = ''; GC.sel.clear(); GC.sub.clear(); GC.mon.clear(); gcRender(); };
 $('catSort').addEventListener('change', gcRender);
 $('catPerPage').addEventListener('change', () => { GC.perPage = parseInt($('catPerPage').value, 10); GC.page = 1; try { localStorage.setItem('kdmGcPerPage', String(GC.perPage)); } catch {} gcRender(); });
 $('catSeg').addEventListener('click', () => gcRender());   // the shared grid / list buttons already set viewMode
 $('q').addEventListener('input', gcRender);
 $('catAdd').onclick = gcOpenAdd;
 $('catDownload').onclick = gcDownload;
+
+// ---- Import: fill a spreadsheet using the template, save it as CSV, and bring it in ----
+// Rows whose id is already here are updated (only for the columns the file has); new ids are added; nothing is ever deleted.
+// A blank id is built from the monster, category and name. Columns must be base columns or "Category: Field".
+const gcColOk = h => GC_BASE.includes(h) || (() => { const x = gcSplitCol(h); return !!x && !gcCatError(x.cat) && !!x.field && x.field.length <= 40 && !/[:,";\\]/.test(x.field); })();
+function gcTemplateCols() {
+  const cols = [...GC_BASE];
+  Object.entries(GC_STARTER).forEach(([c, d]) => d.fields.forEach(f => cols.push(`${c}: ${f}`)));
+  GC.cols.forEach(c => { if (!cols.some(x => gcNorm(x) === gcNorm(c))) cols.push(c); });
+  return cols;
+}
+function gcTemplate() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toCSV([], gcTemplateCols())], { type:'text/csv;charset=utf-8' }));
+  a.download = 'kdm-game-content-template.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function gcPlanImport(t, rows, cols) {   // merge the parsed file into (copies of) the current rows; returns the new rows and a summary
+  const res = { rows: rows.map(r => ({ ...r })), cols: [...cols], added: 0, updated: 0, skipped: [], dupes: 0, newCols: [], ignored: [] };
+  const fileCols = t.head.filter(h => { if (gcColOk(h)) return true; res.ignored.push(h); return false; });
+  fileCols.forEach(h => { if (!res.cols.some(c => gcNorm(c) === gcNorm(h))) { res.cols.push(h); res.newCols.push(h); } });
+  if (res.cols.length > 200) throw new Error('That would make too many columns for one CSV (200 at most).');
+  const canon = h => res.cols.find(c => gcNorm(c) === gcNorm(h)) || h, seen = new Set(), used = new Set(res.rows.map(r => r.id));
+  t.rows.forEach((src, n) => {
+    const name = String(src.name || '').replace(/\s+/g, ' ').trim(); if (!name) { res.skipped.push(`row ${n + 2} has no name`); return; }
+    let id = String(src.id || '').trim();
+    if (id && !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) { res.skipped.push(`“${name}” has an id that is not letters, numbers and hyphens`); return; }
+    const cats = gcWithParents(gcCats(src.category)).map(c => gcCanon0(c)), bad = cats.map(gcCatError).find(Boolean);
+    if (bad) { res.skipped.push(`“${name}”: ${bad}`); return; }
+    const category = cats.join('; '), monster = String(src.monster || '').replace(/\s+/g, ' ').trim();   // (only written below if the file has those columns)
+    const existing = id ? res.rows.find(r => r.id === id) : null;
+    if (!id) id = gcAutoId(name, monster, category, used);
+    if (seen.has(id)) res.dupes++; seen.add(id);
+    const vals = { name }; if (fileCols.includes('category')) vals.category = category; if (fileCols.includes('monster')) vals.monster = monster;
+    fileCols.forEach(h => {
+      if (['id', 'name', 'category', 'monster'].includes(h)) return;
+      let v = String(src[h] ?? '').trim();
+      if (h === 'keywords' || h === 'versions' || GC_LINKS.some(l => l.k === h)) v = gcSemi(v).join('; ');
+      vals[canon(h)] = v;
+    });
+    if (existing) { Object.assign(existing, vals); res.updated++; }
+    else { const row = {}; res.cols.forEach(c => { row[c] = ''; }); Object.assign(row, vals); row.id = id; res.rows.push(row); used.add(id); res.added++; }
+  });
+  const ids = new Set(res.rows.map(r => r.id)); let dangling = 0;
+  res.rows.forEach(r => GC_LINKS_GC.forEach(l => String(r[l.k] || '').split(';').map(x => x.trim()).filter(Boolean).forEach(x => { if (!ids.has(x)) dangling++; })));
+  res.dangling = dangling;
+  return res;
+}
+const gcCanon0 = c => GC.catMap.get(gcNorm(c)) || GC_STARTER_BY.get(gcNorm(c)) || c;   // the way a category is spelled in the file already (or its starter spelling)
+async function gcImport(file) {
+  let text; try { text = await file.text(); } catch { return toast('Could not read that file.', 'err'); }
+  const t = gcParse(text, true);
+  if (!t.head.some(h => h.toLowerCase() === 'name')) return toast('That file has no “name” column. Use the template for the column names.', 'err');
+  let plan; try { plan = gcPlanImport(t, GC.rows, GC.cols); } catch (e) { return toast(e.message || String(e), 'err'); }
+  if (!plan.added && !plan.updated) return toast('Nothing to import: ' + (plan.skipped[0] || 'the file has no rows') + '.', 'err');
+  const notes = [
+    plan.newCols.length ? `New columns: ${plan.newCols.slice(0, 8).join(', ')}${plan.newCols.length > 8 ? ` and ${plan.newCols.length - 8} more` : ''}.` : '',
+    plan.ignored.length ? `Ignored columns (not a base column or “Category: Field”): ${plan.ignored.slice(0, 6).join(', ')}.` : '',
+    plan.skipped.length ? `Skipped ${plan.skipped.length}: ${plan.skipped.slice(0, 3).join('; ')}${plan.skipped.length > 3 ? '…' : ''}.` : '',
+    plan.dupes ? `${plan.dupes} id${plan.dupes === 1 ? ' appears' : 's appear'} more than once in the file; the later rows win.` : '',
+    plan.dangling ? `${plan.dangling} link${plan.dangling === 1 ? '' : 's'} point to ids that are not in Game Content (yet).` : '',
+    'Nothing is deleted. The server keeps a backup of the file before saving.',
+  ].filter(Boolean).join(' ');
+  askConfirm({ title:'Import this CSV?', text:`${plan.added} new listing${plan.added === 1 ? '' : 's'} and ${plan.updated} updated.`, note: notes, ok:'Import', run: async () => {
+    toast('Importing…', 'busy');
+    try { await gcCommit((rows, cols) => { const p = gcPlanImport(t, rows, cols); return { rows: p.rows, cols: p.cols }; }); toast(`Imported: ${plan.added} added, ${plan.updated} updated.`, 'ok'); gcRender(); }
+    catch (e) { toast('Could not import: ' + (e.message || e), 'err'); }
+  } });
+}
+$('catTemplate').onclick = gcTemplate;
+$('catImport').onclick = () => $('gcFile').click();
+$('gcFile').addEventListener('change', () => { const f = $('gcFile').files[0]; $('gcFile').value = ''; if (f) gcImport(f); });
 $('dBody').addEventListener('click', e => {
   const b = e.target.closest('[data-gc-act]'); if (!b || !GCF) return;
   const act = b.dataset.gcAct;
   if (act === 'save') gcSave();
-  if (act === 'cancel') { if (GCF.id === 'new') { GCF = null; $('dlg').close(); } else gcOpenDetail(GCF.id, true); }
+  if (act === 'cancel') { if (GCF.id === 'new') { GCF = null; $('dlg').close(); } else gcOpenDetail(GCF.id, true, 'keep'); }
   if (act === 'delete') { const r = GC.rows.find(x => x.id === GCF.id); if (r) askConfirm({ title:'Delete this listing?', text:`“${r.name}” will be removed from Game Content.`, note:'The server keeps a backup of the file before every save, so an admin can restore it if this was a mistake.', ok:'Delete listing', run: () => gcDelete(r.id) }); }
   if (act === 'addfield') gcAddField(b.dataset.cat);
-  if (act === 'mkfields') { gcSyncVals(); const k = b.dataset.newcat, c = gcCats($('gcCat').value).find(x => gcNorm(x) === k); const m = c ? gcMakeFields(c) : ''; if (m) return gcMsg(m); gcMsg(''); gcRenderDyn(); }
+  if (act === 'link') gcLink(b.dataset.k, b.dataset.id);
+  if (act === 'unlink') { GCF.links[b.dataset.k] = GCF.links[b.dataset.k].filter(x => x !== b.dataset.id); gcChips(b.dataset.k); }
+  if (act === 'mkfields') { gcSyncVals(); const k = b.dataset.newcat, c = gcCatList().find(x => gcNorm(x) === k); const m = c ? gcMakeFields(c) : ''; if (m) return gcMsg(m); gcMsg(''); gcRenderDyn(); }
 });
 $('dBody').addEventListener('change', e => { if (GCF && e.target.id === 'gcCat') { clearTimeout(gcDynTimer); gcRenderDyn(); } });
 let gcDynTimer = 0;
-$('dBody').addEventListener('input', e => { if (GCF && e.target.id === 'gcCat') { clearTimeout(gcDynTimer); gcDynTimer = setTimeout(() => { if (GCF) gcRenderDyn(); }, 350); } });   // the fields for a category show up a moment after you stop typing
+$('dBody').addEventListener('input', e => { if (GCF && e.target.matches('[data-pickin]')) return gcPickMenu(e.target.dataset.pickin); if (GCF && e.target.id === 'gcCat') { clearTimeout(gcDynTimer); gcDynTimer = setTimeout(() => { if (GCF) gcRenderDyn(); }, 350); } });   // the fields for a category show up a moment after you stop typing
 $('dBody').addEventListener('keydown', e => {
+  if (GCF && e.target.matches('[data-pickin]')) {
+    const k = e.target.dataset.pickin, menu = document.querySelector(`[data-menu="${k}"]`);
+    if (e.key === 'Enter') { e.preventDefault(); const m = gcPickMatches(k, e.target.value); if (m.length) gcLink(k, m[0].id); return; }
+    if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); e.stopPropagation(); menu.hidden = true; return; }
+  }
   if (!GCF || e.key !== 'Enter') return;
   if (e.target.matches('[data-addfield]')) { e.preventDefault(); return gcAddField(e.target.dataset.addfield); }
   if (e.target.matches('#gcform input')) { e.preventDefault(); gcSave(); }
+});
+$('dBody').addEventListener('mousedown', e => { if (e.target.closest('.pickmenu')) e.preventDefault(); });   // choosing from the list must not take focus out of the search box first
+$('dBody').addEventListener('focusout', e => { if (GCF && e.target.matches('[data-pickin]')) { const m = document.querySelector(`[data-menu="${e.target.dataset.pickin}"]`); if (m) m.hidden = true; } });
+$('dBody').addEventListener('click', e => {
+  if (!gcOpenId || GCF) return;
+  const o = e.target.closest('[data-gc-open]'); if (o) return gcOpenDetail(o.dataset.gcOpen, false, 'link');
+  const rel = e.target.closest('[data-gc-rel]');   // a Miniatures release: open it here, with Back leading to this listing
+  if (rel) { const it = items.find(x => x.id === rel.dataset.gcRel); if (!it) return; detailStack.push(gcOpenId); gcOpenId = null; openDetail(it._id); return; }
+  const kw = e.target.closest('[data-gc-kw]');   // a keyword: look for it
+  if (kw) { $('dlg').close(); $('q').value = kw.dataset.gcKw; gcRender(); window.scrollTo(0, 0); }
 });
 $('dlg').addEventListener('close', () => { GCF = null; gcOpenId = null; });
 
