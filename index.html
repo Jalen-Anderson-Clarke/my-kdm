@@ -73,7 +73,8 @@
   .links { display:flex; gap:28px; }
   .links a { color:var(--ink); text-decoration:none; font-size:17px; }
   .links a:hover, .links a.on { color:var(--ink); }
-  .search { flex:1; max-width:500px; margin-left:auto; position:relative; }
+  .search { flex:1; min-width:150px; max-width:500px; margin-left:auto; position:relative; }
+  @media (min-width:901px) and (max-width:1400px) { .hwrap { gap:22px; } .links { gap:20px; } }   /* with every menu on, keep room for the search box */
   .search .ico { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--muted); }
   .search input { width:100%; background:var(--soft); border:1px solid transparent; border-radius:0; padding:13px 16px 13px 46px; font-size:16px; }
   .search input:focus { outline:none; border-color:var(--accent); background:var(--surface); box-shadow:0 0 0 3px var(--accent-line); }
@@ -376,6 +377,13 @@
   .about .adminnote { border-left:4px solid var(--accent); background:var(--soft); padding:12px 16px; margin:0 0 28px; font-size:14px; color:var(--muted); }
   /* ---------- artists page ---------- */
   .shell[hidden], .artists[hidden] { display:none; }
+  .ctools { display:contents; } .ctools[hidden], #catDownload[hidden], #catAdd[hidden] { display:none; }
+  .gcblock { margin-top:22px; } .gcblock h3 { margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .gcnew { border:1px solid var(--line); padding:16px 18px; margin-top:22px; }
+  .gcnew p { margin:6px 0 10px; color:var(--muted); font-size:14px; }
+  .gcnew textarea { width:100%; background:var(--surface); border:1px solid var(--line); border-radius:0; padding:9px 12px; font-size:15px; resize:vertical; }
+  .gcadd { display:flex; gap:10px; margin-top:12px; } .gcadd input { flex:1; min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:0; padding:9px 12px; font-size:15px; }
+  .gcnew textarea:focus, .gcadd input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-line); }
   .artists { max-width:1200px; margin:0 auto; padding:36px 24px 60px; }
   .artists h1 { margin:44px 0 0; font-size:44px; font-weight:600; line-height:1.1; color:var(--ink); letter-spacing:-.015em; padding-bottom:14px; border-bottom:1px solid var(--line); }
   .artists h1:first-child { margin-top:0; }
@@ -973,7 +981,7 @@
       <span>Filters</span>
       <button class="clear" id="catReset" type="button">Clear all</button>
     </div>
-    <div id="catFacets"><p class="muted" style="margin:0 0 14px;font-size:14px">Filters will appear here once the fields for this catalogue are set up.</p></div>
+    <div id="catFacets"></div>
   </aside>
   <main>
     <div class="toolbar">
@@ -981,8 +989,35 @@
       <button class="fbtn" id="catOpenFilters" type="button">
         <svg class="ico" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Filters
       </button>
+      <div class="ctools" id="catTools" hidden>
+        <div class="seg" role="group" aria-label="View" id="catSeg">
+          <button data-view="grid" type="button" title="Grid view" aria-label="Grid view"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
+          <button data-view="list" type="button" title="List view" aria-label="List view"><svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+        </div>
+        <label class="sort">
+          <svg class="ico" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg>
+          <select id="catSort" aria-label="Sort by">
+            <option value="name-asc">Sort by: Name A–Z</option>
+            <option value="name-desc">Sort by: Name Z–A</option>
+            <option value="cat">Sort by: Category</option>
+          </select>
+        </label>
+        <label class="sort">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <select id="catPerPage" aria-label="Listings per page">
+            <option value="24">Show: 24 per page</option>
+            <option value="48">Show: 48 per page</option>
+            <option value="96">Show: 96 per page</option>
+            <option value="192">Show: 192 per page</option>
+            <option value="0">Show: All</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn" id="catDownload" type="button" hidden>Download CSV</button>
+      <button class="btn" id="catAdd" type="button" hidden>+ Add listing</button>
     </div>
     <div id="catResults" class="grid"></div>
+    <nav class="pager" id="catPager" aria-label="Pages" hidden></nav>
   </main>
 </div>
 
@@ -1993,13 +2028,16 @@ const CATALOGUES = {
   art:         { title:'Art',          noun:'art listing',          nouns:'art listings',          search:'Search art…',          hash:'#/art' },
   gamecontent: { title:'Game Content', noun:'game content listing', nouns:'game content listings', search:'Search game content…', hash:'#/game-content' },
 };
-const catRows = { art: [], gamecontent: [] };   // the listings arrive once the fields are defined
-function renderCat(v) {
+function renderCat(v) {   // Game Content has its own code (below); Art is still an empty page
   const c = CATALOGUES[v]; if (!c) return;
-  const n = catRows[v].length;
-  $('catCount').textContent = `${n} ${n === 1 ? c.noun : c.nouns}`;
-  $('catResults').innerHTML = n ? '' : `<div class="empty">No ${esc(c.nouns)} yet.<br><small>This page is ready. The fields and the listings come next.</small></div>`;
-  $('catSidebar').classList.remove('open');
+  $('catTools').hidden = v !== 'gamecontent'; $('catSidebar').classList.remove('open');
+  if (v === 'gamecontent') { if (GC.state === 'idle') gcLoad(); else gcRender(); return; }
+  $('catAdd').hidden = true; $('catDownload').hidden = true;
+  $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters will appear here once the fields for this catalogue are set up.</p>';
+  $('catCount').textContent = `0 ${c.nouns}`;
+  $('catResults').className = 'grid';
+  $('catResults').innerHTML = `<div class="empty">No ${esc(c.nouns)} yet.<br><small>This page is ready. The fields and the listings come next.</small></div>`;
+  $('catPager').hidden = true;
 }
 $('catOpenFilters').onclick = () => $('catSidebar').classList.toggle('open');
 const hobbyOn = () => acctOn() && (HOBBY_PUBLIC || adminToolsOn()) && settings.hobby !== false;
@@ -2633,7 +2671,9 @@ function renderAdmin() {
   const row = en => {
     const who = en.by && en.by.id ? `<a href="#/u/${esc(en.by.id)}">${esc(en.by.name)}</a>` : esc(en.by ? en.by.name : '');
     const role = en.by && en.by.role ? ` <span class="fields">(${esc(en.by.role)})</span>` : '';
-    if (en.action === 'bulk') return `<tr><td class="when">${esc(whenText(en.at))}</td><td>${who}${role}</td><td><span class="act">Bulk</span></td><td colspan="2">${[['created', en.created], ['edited', en.edited], ['deleted', en.deleted]].filter(x => x[1]).map(x => x[1] + ' ' + x[0]).join(', ')}</td></tr>`;
+    const where = en.catalogue === 'game-content' ? 'Game Content' : '';
+    if (en.action === 'bulk') return `<tr><td class="when">${esc(whenText(en.at))}</td><td>${who}${role}</td><td><span class="act">Bulk</span></td><td colspan="2">${where ? where + ': ' : ''}${[['created', en.created], ['edited', en.edited], ['deleted', en.deleted]].filter(x => x[1]).map(x => x[1] + ' ' + x[0]).join(', ')}</td></tr>`;
+    if (where) return `<tr><td class="when">${esc(whenText(en.at))}</td><td>${who}${role}</td><td><span class="act ${esc(en.action)}">${esc(en.action)}</span></td><td>${esc(en.name || en.listing)} <span class="fields">(${where})</span></td><td class="fields">${(en.fields || []).map(f => esc(f.replace(/_/g, ' '))).join(', ')}</td></tr>`;
     const it = items.find(i => i.id === en.listing);
     const link = it && en.action !== 'deleted' ? `<a href="#/" data-open-listing="${esc(en.listing)}">${esc(en.name || it.name || en.listing)}</a>` : esc(en.name || en.listing) + (en.action === 'deleted' ? '' : ' <span class="fields">(no longer listed)</span>');
     return `<tr><td class="when">${esc(whenText(en.at))}</td><td>${who}${role}</td><td><span class="act ${esc(en.action)}">${esc(en.action)}</span></td><td>${link}</td><td class="fields">${(en.fields || []).map(f => esc(f.replace(/_/g, ' '))).join(', ')}</td></tr>`;
@@ -2828,7 +2868,7 @@ function syncNav() {
   const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
-$('dEdit').onclick = () => { if (currentDetail !== null) openEdit(currentDetail); };
+$('dEdit').onclick = () => { if (gcOpenId) return gcOpenEdit(gcOpenId); if (currentDetail !== null) openEdit(currentDetail); };
 $('dBody').addEventListener('click', e => {
   const b = e.target.closest('[data-edit-act]'); if (!b) return;
   const act = b.dataset.editAct, it = items.find(i => i._id === (editingId === 'new' ? null : (editingId ?? currentDetail)));
@@ -2892,6 +2932,7 @@ async function pullLatest() {
 }
 // After signing in or out, or a change of role: reload so admins get the images and lore and everyone else does not.
 async function syncCatalogueAccess() {
+  if (!cataloguesOn()) gcReset();   // signed out, or no longer an admin: Game Content is not kept in memory
   if (liveState !== 'live' || publishing || wantsFullCatalogue() === catalogueFull) return;
   try { await pullLatest(); } catch {}
 }
@@ -4603,6 +4644,368 @@ const tradeRow = (l, it) => `<button type="button" class="prow" data-plist="${es
   <span class="pmain"><span class="pname">${esc(it.name)}</span><span class="pmeta" style="display:block">${esc([...it._category, ...it._genre].join(', '))}</span>
   ${lstTags(l, it).length ? `<span class="ptags">${lstTags(l, it).map(t => `<span class="ptag">${esc(t)}</span>`).join('')}</span>` : ''}
   ${l.wants ? `<span class="pmeta" style="display:block;margin-top:8px"><b>Looking for:</b> ${esc(l.wants)}</span>` : ''}</span><span class="pcount small">View</span></button>`;
+
+// ---- Game Content: a second catalogue, kept in its own file (kdm-game-content.csv) behind the Worker ----
+// Columns: id, name, category, image_url, description, note, then any fields you create. A field belongs to a category and is named
+// "Category: Field" (for example "Gear: Speed"), so the CSV says which category each column is for. Typing a new category in the
+// editor offers to create its fields; more can be added to a category later from the same editor.
+const GC_BASE = ['id', 'name', 'category', 'image_url', 'description', 'note'];
+const GC_PER = [24, 48, 96, 192, 0];
+const GC = { state:'idle', msg:'', rows:[], cols:[...GC_BASE], etag:'', exists:false, sel:new Set(), page:1, perPage:48, lastSig:'', facetSig:'', catMap:new Map() };
+try { const v = parseInt(localStorage.getItem('kdmGcPerPage'), 10); if (GC_PER.includes(v)) GC.perPage = v; } catch {}
+const gcUrl = () => API_URL.replace(/\/+$/, '') + '/game-content';
+const gcNorm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const gcCats = str => { const seen = new Set(), out = []; String(str || '').split(';').forEach(c => { c = c.trim().replace(/\s+/g, ' '); const k = gcNorm(c); if (c && !seen.has(k)) { seen.add(k); out.push(c); } }); return out; };
+const gcSplitCol = h => { if (GC_BASE.includes(h)) return null; const i = h.indexOf(': '); return i > 0 ? { cat: h.slice(0, i), field: h.slice(i + 2) } : null; };
+function gcParse(text) {   // like parseCSV, but the column names stay exactly as written
+  text = text.replace(/^\uFEFF/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; rows.push(row); row = []; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map(h => { h = h.trim().replace(/\s+/g, ' '); const b = GC_BASE.find(x => x === h.toLowerCase().replace(/ /g, '_')); return b || h; });
+  const cols = [...GC_BASE, ...head.filter((h, i) => h && !GC_BASE.includes(h) && head.indexOf(h) === i)];
+  const out = rows.filter(r => r.some(v => v.trim() !== '')).map(r => {
+    const o = {}; head.forEach((h, i) => { if (h) o[h] = (r[i] ?? '').trim(); }); cols.forEach(c => { if (!(c in o)) o[c] = ''; });
+    o.id = o.id || slug(o.name); return o;
+  }).filter(r => r.id);
+  return { cols, rows: out };
+}
+function gcPrep() {   // what the page needs for each row: its categories, pictures and search text
+  const dyn = GC.cols.filter(c => !GC_BASE.includes(c));
+  GC.catMap = new Map();
+  GC.cols.forEach(h => { const s = gcSplitCol(h); if (s && !GC.catMap.has(gcNorm(s.cat))) GC.catMap.set(gcNorm(s.cat), s.cat); });
+  GC.rows.forEach(r => {
+    r._cats = gcCats(r.category); r._cats.forEach(c => { if (!GC.catMap.has(gcNorm(c))) GC.catMap.set(gcNorm(c), c); });
+    r._imgs = String(r.image_url || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const i = s.indexOf('|'); return imgUrl(i > 0 ? s.slice(i + 1).trim() : s); }).filter(Boolean);
+    r._hay = [r.name, r.category, r.note, ...dyn.map(c => r[c])].join(' ').toLowerCase();   // the id and the picture addresses are internal, so they are not searched
+    r._lore = String(r.description || '').toLowerCase();
+  });
+}
+const gcFieldsOf = (cat, extra) => [...GC.cols, ...(extra || [])].filter((h, i, a) => { const s = gcSplitCol(h); return s && gcNorm(s.cat) === gcNorm(cat) && a.findIndex(x => gcNorm(x) === gcNorm(h)) === i; });
+function gcPairs(r) {   // the fields of a listing that have a value: [label, value]
+  const dup = {}, list = GC.cols.filter(h => gcSplitCol(h) && String(r[h] ?? '').trim());
+  list.forEach(h => { const f = gcNorm(gcSplitCol(h).field); dup[f] = (dup[f] || 0) + 1; });
+  return list.map(h => { const s = gcSplitCol(h), mine = r._cats.some(c => gcNorm(c) === gcNorm(s.cat)); return [mine && dup[gcNorm(s.field)] < 2 ? s.field : mine ? `${s.field} (${s.cat})` : h, r[h]]; });
+}
+const gcErrorOf = async res => { try { return (await res.json()).error || ''; } catch { return ''; } };
+async function gcAuthHeader() { return { 'Authorization': 'Bearer ' + (acctOn() ? await ensureToken() : editKey) }; }
+async function gcFetch() {   // read the file from the Worker into GC (no drawing)
+  const r = await fetch(gcUrl(), { cache:'no-store', headers: await catalogueHeaders() });
+  if (r.status === 404) {
+    const m = await gcErrorOf(r);
+    if (!/not been uploaded/i.test(m)) throw new Error('the Worker has not been updated yet. Deploy it with npx wrangler deploy');
+    GC.rows = []; GC.cols = [...GC_BASE]; GC.etag = ''; GC.exists = false;
+  } else if (r.status === 401 || r.status === 403) throw new Error((await gcErrorOf(r)) || 'only admins can open this');
+  else if (!r.ok) throw new Error('the server said ' + r.status);
+  else { GC.etag = r.headers.get('ETag') || ''; const t = gcParse(await r.text()); GC.rows = t.rows; GC.cols = t.cols; GC.exists = true; }
+  gcPrep();
+}
+async function gcLoad() {
+  if (GC.state === 'loading') return;
+  if (!liveOn()) { GC.state = 'err'; GC.msg = 'Game Content is kept in the live catalogue, which is not set up on this site.'; gcRender(); return; }
+  GC.state = 'loading'; gcRender();
+  try { await gcFetch(); GC.state = 'ok'; } catch (e) { GC.state = 'err'; GC.msg = 'Could not load Game Content: ' + (e.message || e) + '.'; }
+  gcRender();
+}
+function gcReset() {   // signing out, or losing admin: nothing is kept in memory
+  if (GC.state === 'idle' && !GC.rows.length) return;
+  GC.state = 'idle'; GC.msg = ''; GC.rows = []; GC.cols = [...GC_BASE]; GC.etag = ''; GC.exists = false; GC.sel = new Set(); GC.page = 1; GC.facetSig = ''; GC.catMap = new Map();
+  GCF = null; gcOpenId = null;
+}
+// Save: mutate(rows, cols) makes the new version from the latest one. If someone saved first (412) we load their version and apply the same change on top.
+async function gcCommit(mutate) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const out = mutate(GC.rows.map(r => ({ ...r })), [...GC.cols]);   // may throw a message for the person
+    const body = toCSV(out.rows, out.cols);
+    let res;
+    try { res = await fetch(gcUrl(), { method:'PUT', headers: { ...(await gcAuthHeader()), 'Content-Type':'text/csv; charset=utf-8', 'X-Catalogue':'full', ...(GC.exists && GC.etag ? { 'If-Match': GC.etag } : {}) }, body }); }
+    catch { throw new Error('Could not reach the server. Nothing was saved.'); }
+    if (res.status === 412 || res.status === 428) { await gcFetch(); continue; }
+    if (!res.ok) throw new Error((await gcErrorOf(res)) || ('The server said ' + res.status + '. Nothing was saved.'));
+    GC.etag = (await res.json()).etag || res.headers.get('ETag') || ''; GC.rows = out.rows; GC.cols = out.cols; GC.exists = true; gcPrep();
+    return out;
+  }
+  throw new Error('The catalogue kept changing; try again.');
+}
+
+// ---- The page ----
+function gcList() {
+  const words = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), lore = mediaOn();
+  const list = GC.rows.filter(r => words.every(w => r._hay.includes(w) || (lore && r._lore.includes(w))) && (!GC.sel.size || r._cats.some(c => GC.sel.has(gcNorm(c)))));
+  const s = $('catSort').value, byName = (a, b) => a.name.localeCompare(b.name);
+  return list.sort(s === 'name-desc' ? (a, b) => byName(b, a) : s === 'cat' ? (a, b) => (a._cats[0] || '￿').localeCompare(b._cats[0] || '￿') || byName(a, b) : byName);
+}
+function gcFacets() {
+  const counts = new Map(); GC.rows.forEach(r => r._cats.forEach(c => counts.set(gcNorm(c), (counts.get(gcNorm(c)) || 0) + 1)));
+  const sig = [...counts].sort().join('|') + '#' + [...GC.sel].sort().join(',');
+  if (sig === GC.facetSig) return; GC.facetSig = sig;
+  if (!counts.size) { $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters appear once listings have a category.</p>'; return; }
+  const keys = [...counts.keys()].sort((a, b) => GC.catMap.get(a).localeCompare(GC.catMap.get(b)));
+  $('catFacets').innerHTML = `<details open data-facet="category"><summary>Categories <svg class="ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></summary>
+    <div class="opts">${keys.map(k => `<label class="opt"><input type="checkbox" data-gckey="${esc(k)}" ${GC.sel.has(k) ? 'checked' : ''}><span>${esc(GC.catMap.get(k))}</span><small>${counts.get(k)}</small></label>`).join('')}</div></details>`;
+}
+function gcCardHTML(r) {
+  const img = mediaOn() ? r._imgs[0] : '', pairs = gcPairs(r).slice(0, 2).map(([k, v]) => { v = v.replace(/\s+/g, ' '); return `<div class="meta">${esc(k)}: ${esc(v.length > 60 ? v.slice(0, 57) + '…' : v)}</div>`; }).join('');
+  return `<div class="card" data-gcid="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}">
+    <div class="thumb">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : 'No image'}</div>
+    <div class="cbody"><h3>${esc(r.name)}</h3>${r._cats.length ? `<div class="meta">${esc(r._cats.join(', '))}</div>` : ''}${pairs}</div></div>`;
+}
+function gcRender() {
+  if (currentView() !== 'gamecontent') return;
+  const res = $('catResults'), pager = $('catPager'), canEdit = adminToolsOn(), ok = GC.state === 'ok';
+  $('catAdd').hidden = !(canEdit && ok); $('catDownload').hidden = !(canEdit && ok && GC.exists);
+  document.querySelectorAll('#catSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === viewMode));
+  $('catPerPage').value = String(GC.perPage);
+  pager.hidden = true;
+  if (!ok) {
+    $('catCount').textContent = 'Game Content'; gcFacets();
+    res.className = 'grid';
+    res.innerHTML = GC.state === 'err' ? `<div class="empty">${esc(GC.msg)}<br><br><button class="btn" type="button" data-gc-retry>Try again</button></div>` : '<div class="empty">Loading…</div>';
+    return;
+  }
+  gcFacets();
+  const list = gcList(), filtered = !!($('q').value.trim() || GC.sel.size);
+  $('catCount').textContent = `Game Content (${list.length})`;
+  res.className = 'grid' + (viewMode === 'list' ? ' list' : '');
+  const sig = [$('q').value, $('catSort').value, [...GC.sel].sort().join(',')].join('|'); if (sig !== GC.lastSig) { GC.page = 1; GC.lastSig = sig; }
+  if (!list.length) {
+    res.innerHTML = filtered ? '<div class="empty">No listings match your filters.</div>'
+      : `<div class="empty">No game content yet.<br><small>${canEdit ? 'Add a listing, or start with a test listing to see how it works.' : ''}</small>${canEdit ? '<br><br><button class="btn primary" type="button" data-gc-test>Add a test listing</button>' : ''}</div>`;
+    return;
+  }
+  const pages = GC.perPage ? Math.ceil(list.length / GC.perPage) : 1;
+  GC.page = Math.min(Math.max(GC.page, 1), pages);
+  const from = GC.perPage ? (GC.page - 1) * GC.perPage : 0, to = GC.perPage ? Math.min(from + GC.perPage, list.length) : list.length;
+  res.innerHTML = list.slice(from, to).map(gcCardHTML).join('');
+  if (pages > 1) { pager.hidden = false; pager.innerHTML = pagerMarkup(pages, GC.page, from, to, list.length, 'data-gcpage'); }
+}
+
+// ---- A listing ----
+let gcOpenId = null;   // the listing shown in the pop-up (so the Edit button knows which one)
+function gcOpenDetail(id, keepScroll) {
+  const r = GC.rows.find(x => x.id === id); if (!r) return;
+  gcOpenId = id; GCF = null; editingId = null; currentDetail = null; detailStack = [];
+  $('dTitle').textContent = r.name; $('dBack').hidden = true; $('dEdit').hidden = !adminToolsOn();
+  galleryImgs = mediaOn() ? r._imgs : []; galleryIdx = 0;
+  const many = galleryImgs.length > 1;
+  const media = galleryImgs.length ? `<div class="gallery"><div class="main">
+        <img id="gMain" onload="fitMain(this)" src="${esc(galleryImgs[0])}" alt="${esc(r.name)}" title="Click to view full size">
+        ${many ? `<button class="nav prev" type="button" data-step="-1" aria-label="Previous image">‹</button><button class="nav next" type="button" data-step="1" aria-label="Next image">›</button><span class="counter" id="gCount">1 / ${galleryImgs.length}</span>` : ''}
+      </div>${many ? `<div class="thumbs">${galleryImgs.map((u, n) => `<button type="button" data-idx="${n}" class="${n === 0 ? 'on' : ''}" aria-label="Image ${n + 1}"><img loading="lazy" src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}</div>` : '';
+  const pairs = gcPairs(r);
+  $('dBody').className = 'dbody' + (galleryImgs.length ? '' : ' no-media');
+  $('dBody').innerHTML = media + `<div class="info">
+      <div class="sec"><h3>Information</h3>
+        ${pairs.length ? `<div class="info-grid">${pairs.map(([k, v]) => `<div class="pair"><b>${esc(k)}:</b><span style="white-space:pre-wrap">${esc(v)}</span></div>`).join('')}</div>` : '<p class="muted" style="margin:0">No fields filled in.</p>'}
+        ${r._cats.length ? `<div class="tags">${r._cats.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</div>
+      ${r.description && mediaOn() ? `<div class="sec"><h3>Lore</h3><div class="lore">${esc(r.description)}</div></div>` : ''}
+      ${r.note ? `<div class="sec"><h3>Note</h3><div class="notetxt">${esc(r.note)}</div></div>` : ''}
+    </div>`;
+  if (!$('dlg').open) $('dlg').showModal();
+  if (!keepScroll) $('dlg').scrollTop = 0;
+}
+
+// ---- The edit panel (same look as the miniature editor) ----
+let GCF = null;   // the open form: { id: 'new' | a listing id, vals: {column: text}, newText: {category: text}, shown: Set, pending: [new column names], declared: Map of new categories already dealt with }
+const gcMsg = t => { const m = $('gcMsg'); if (!m) return; m.textContent = t; m.hidden = !t; if (t) m.scrollIntoView({ block:'nearest' }); };
+function gcCatError(c) { return c.length > 40 ? `The category “${c.slice(0, 20)}…” is too long (40 letters at most).` : /[:,"\\]/.test(c) ? `The category “${c}” cannot contain a colon, comma, quote or backslash.` : ''; }
+function gcFieldError(f, cat, others) {
+  if (!f) return 'A field needs a name.';
+  if (f.length > 40) return `The field “${f.slice(0, 20)}…” is too long (40 letters at most).`;
+  if (/[:,";\\]/.test(f)) return `The field “${f}” cannot contain a colon, comma, semicolon, quote or backslash.`;
+  if (others.some(h => gcNorm(h) === gcNorm(`${cat}: ${f}`))) return `${cat} already has a field called “${f}”.`;
+  return '';
+}
+const gcKnown = c => GC.catMap.has(gcNorm(c)) || GCF.declared.has(gcNorm(c)) || GCF.pending.some(h => { const s = gcSplitCol(h); return s && gcNorm(s.cat) === gcNorm(c); });
+function gcCanon(c) { const s = GCF.pending.map(gcSplitCol).find(x => x && gcNorm(x.cat) === gcNorm(c)); return GC.catMap.get(gcNorm(c)) || GCF.declared.get(gcNorm(c)) || (s && s.cat) || c; }
+function gcFormHTML(r) {
+  const v = k => r ? String(r[k] ?? '') : '';
+  const cats = [...GC.catMap.values()].sort((a, b) => a.localeCompare(b));
+  return `<form class="eform" id="gcform" autocomplete="off">
+    ${r ? `<p class="eid">Id: <code>${esc(r.id)}</code> (fixed once saved)</p>`
+        : `<div class="egrid" style="margin-bottom:16px"><label class="fld wide"><span>Id</span><input id="gc_id" placeholder="Built from the name if left blank"><small>Letters, numbers and hyphens. Fixed once saved.</small></label></div>`}
+    <div class="egrid">
+      <label class="fld wide"><span>Name</span><input id="gc_name" value="${esc(v('name'))}"></label>
+      <label class="fld wide"><span>Category</span><input id="gcCat" list="dlGcCats" value="${esc(v('category'))}"><small>What kind of listing it is. Several allowed, separated by ;  A new category can have fields of its own, which become columns in the Game Content CSV.</small></label>
+      ${mediaOn() ? `<label class="fld wide"><span>Image URLs</span><input id="gc_image_url" value="${esc(v('image_url'))}"><small>Leave blank for no image. Otherwise: file names or full addresses, separated by ;</small></label>
+      <label class="fld wide"><span>Lore</span><textarea id="gc_description">${esc(v('description'))}</textarea><small>The story text</small></label>` : ''}
+      <label class="fld wide"><span>Note</span><textarea id="gc_note">${esc(v('note'))}</textarea><small>Anything worth knowing that has no field of its own</small></label>
+    </div>
+    <div id="gcDyn"></div>
+    <datalist id="dlGcCats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="panelmsg" id="gcMsg" hidden style="margin-top:18px"></div>
+    <div class="eactions">
+      <button class="btn primary" type="button" data-gc-act="save">${r ? 'Save changes' : 'Add listing'}</button>
+      <button class="btn" type="button" data-gc-act="cancel">Cancel</button>
+      ${r && canDelete() ? '<button class="linkbtn danger-link" type="button" data-gc-act="delete">Delete listing</button>' : ''}
+    </div>
+    <p class="editnote">Saving publishes to the live Game Content catalogue.</p>
+  </form>`;
+}
+function gcSyncVals() {   // remember what is typed in the fields below, so redrawing them loses nothing
+  document.querySelectorAll('#gcDyn [data-col]').forEach(el => { GCF.vals[el.dataset.col] = el.value; });
+  document.querySelectorAll('#gcDyn textarea[data-newcat]').forEach(el => { GCF.newText[el.dataset.newcat] = el.value; });
+}
+function gcRenderDyn(focusCol) {
+  if (!GCF || !$('gcDyn')) return;
+  gcSyncVals();
+  const row = GCF.id === 'new' ? null : GC.rows.find(r => r.id === GCF.id), cats = gcCats($('gcCat').value);
+  const sig = JSON.stringify([cats.map(c => [gcNorm(c), gcKnown(c)]), GCF.pending, [...GCF.declared.keys()]]);
+  if (sig === GCF.sig && !focusCol) return;   // nothing to change: do not redraw, so a field you are about to click is not replaced under you
+  GCF.sig = sig; GCF.shown = new Set();
+  $('gcDyn').innerHTML = cats.map(c => {
+    if (!gcKnown(c)) {
+      const k = gcNorm(c); GCF.shown.add(k);
+      return `<div class="gcnew"><b>New category: “${esc(c)}”</b>
+        <p>Which fields does it have? One per line, for example Speed. Each becomes a column in the Game Content CSV. Leave it empty if it has none; you can add fields later.</p>
+        <textarea data-newcat="${esc(k)}" rows="4" aria-label="Fields for ${esc(c)}">${esc(GCF.newText[k] || '')}</textarea>
+        <div style="margin-top:10px"><button class="btn" type="button" data-gc-act="mkfields" data-newcat="${esc(k)}">Create these fields</button></div></div>`;
+    }
+    const name = gcCanon(c), fields = gcFieldsOf(name, GCF.pending);
+    return `<div class="gcblock"><h3>${esc(name)} fields</h3>
+      ${fields.length ? `<div class="egrid">${fields.map(h => `<label class="fld wide"><span>${esc(gcSplitCol(h).field)}</span><textarea rows="2" data-col="${esc(h)}">${esc(h in GCF.vals ? GCF.vals[h] : row ? row[h] ?? '' : '')}</textarea></label>`).join('')}</div>` : '<p class="muted" style="margin:0 0 8px;font-size:14px">No fields yet.</p>'}
+      <div class="gcadd"><input data-addfield="${esc(name)}" maxlength="40" placeholder="New field for ${esc(name)}" aria-label="New field for ${esc(name)}"><button class="btn" type="button" data-gc-act="addfield" data-cat="${esc(name)}">Add field</button></div></div>`;
+  }).join('');
+  if (focusCol) { const el = [...document.querySelectorAll('#gcDyn [data-col]')].find(x => x.dataset.col === focusCol); if (el) el.focus(); }
+}
+function gcOpenEdit(id) {
+  const r = GC.rows.find(x => x.id === id); if (!r) return;
+  GCF = { id, vals:{}, newText:{}, shown:new Set(), pending:[], declared:new Map() }; gcOpenId = id;
+  $('dTitle').textContent = 'Edit: ' + r.name; $('dBack').hidden = true; $('dEdit').hidden = true;
+  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = gcFormHTML(r); gcRenderDyn(); $('dlg').scrollTop = 0;
+}
+function gcOpenAdd() {
+  GCF = { id:'new', vals:{}, newText:{}, shown:new Set(), pending:[], declared:new Map() }; gcOpenId = null; editingId = null; currentDetail = null; detailStack = [];
+  $('dTitle').textContent = 'Add listing'; $('dBack').hidden = true; $('dEdit').hidden = true;
+  $('dBody').className = 'dbody no-media'; $('dBody').innerHTML = gcFormHTML(null);
+  if (GC.sel.size === 1) { $('gcCat').value = GC.catMap.get([...GC.sel][0]) || ''; gcRenderDyn(); }   // adding while one category is filtered: start in that category
+  if (!$('dlg').open) $('dlg').showModal();
+  $('dlg').scrollTop = 0; $('gc_name').focus();
+}
+function gcAddField(cat) {
+  const inp = [...document.querySelectorAll('#gcDyn [data-addfield]')].find(x => x.dataset.addfield === cat); if (!inp) return;
+  const f = inp.value.trim().replace(/\s+/g, ' '), e = gcFieldError(f, cat, [...GC.cols, ...GCF.pending]);
+  if (e) return gcMsg(e);
+  gcMsg(''); const h = `${cat}: ${f}`; GCF.pending.push(h); GCF.vals[h] = ''; gcRenderDyn(h);
+}
+function gcMakeFields(c) {   // turn the lines typed for a new category into columns; returns an error message, or ''
+  const k = gcNorm(c), lines = String(GCF.newText[k] || '').split('\n').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean), added = [];
+  for (const f of lines) { const e = gcFieldError(f, c, [...GC.cols, ...GCF.pending, ...added]); if (e) return e; added.push(`${c}: ${f}`); }
+  if (GC.cols.length + GCF.pending.length + added.length > 200) return 'That is too many columns for one CSV (200 at most).';
+  added.forEach(h => { GCF.pending.push(h); GCF.vals[h] = ''; });
+  GCF.declared.set(k, c);   // a category with no fields needs nothing in the file
+  return '';
+}
+async function gcSave() {
+  if (!GCF) return;
+  gcSyncVals();
+  const adding = GCF.id === 'new', old = adding ? null : GC.rows.find(r => r.id === GCF.id);
+  const g = k => $('gc_' + k) ? $('gc_' + k).value.trim() : String(old ? old[k] ?? '' : '');
+  const name = g('name').replace(/\s+/g, ' '), cats = gcCats($('gcCat').value), err = [];
+  if (!name) err.push('Name is required.');
+  cats.forEach(c => { const e = gcCatError(c); if (e) err.push(e); });
+  const idIn = adding ? $('gc_id').value.trim() : '';
+  if (idIn && !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(idIn)) err.push('Id can only use letters, numbers, hyphens and underscores.');
+  if (err.length) return gcMsg(err.join(' '));
+  const unknown = cats.filter(c => !gcKnown(c));
+  if (unknown.some(c => !GCF.shown.has(gcNorm(c)))) {   // typed a new category and pressed Add straight away: show the fields question first
+    gcRenderDyn(); return gcMsg(`“${unknown[0]}” is a new category. List its fields below (or leave it empty), then press ${adding ? 'Add listing' : 'Save changes'} again.`);
+  }
+  for (const c of unknown) { const e = gcMakeFields(c); if (e) return gcMsg(e); }
+  const category = cats.map(gcCanon).join('; '), newCols = [...GCF.pending], vals = { ...GCF.vals };
+  const image_url = g('image_url'), description = g('description'), note = g('note');
+  gcRenderDyn(); gcMsg('');
+  const mutate = (rows, cols) => {
+    newCols.forEach(h => { if (!cols.some(c => gcNorm(c) === gcNorm(h))) cols.push(h); });
+    const dyn = cols.filter(c => !GC_BASE.includes(c));
+    if (adding) {
+      let id = idIn || slug(name) || 'listing'; const used = new Set(rows.map(r => r.id));
+      if (idIn && used.has(id)) throw new Error(`The id “${id}” is already used; type a different id.`);
+      if (!idIn) { const base = id; let n = 2; while (used.has(id)) id = base + '-' + n++; }
+      const row = { id, name, category, image_url, description, note }; dyn.forEach(c => { row[c] = String(vals[c] ?? '').trim(); });
+      rows.push(row); return { rows, cols, id };
+    }
+    const i = rows.findIndex(r => r.id === GCF.id); if (i < 0) throw new Error('This listing was deleted by someone else.');
+    const row = { ...rows[i], name, category, image_url, description, note }; dyn.forEach(c => { if (c in vals) row[c] = String(vals[c]).trim(); else if (!(c in row)) row[c] = ''; });
+    rows[i] = row; return { rows, cols, id: GCF.id };
+  };
+  const btn = document.querySelector('[data-gc-act="save"]'); if (btn) btn.disabled = true;
+  toast('Saving…', 'busy');
+  try { const out = await gcCommit(mutate); toast(adding ? 'Listing added to Game Content.' : 'Saved to Game Content.', 'ok'); gcRender(); gcOpenDetail(out.id, true); }
+  catch (e) { hideToast(); if (btn) btn.disabled = false; gcMsg(e.message || String(e)); }
+}
+async function gcDelete(id) {
+  if (!canDelete()) return;
+  toast('Deleting…', 'busy');
+  try { await gcCommit((rows, cols) => ({ rows: rows.filter(r => r.id !== id), cols })); GCF = null; gcOpenId = null; $('dlg').close(); gcRender(); toast('Listing deleted.', 'ok'); }
+  catch (e) { toast('Could not delete: ' + (e.message || e), 'err'); }
+}
+async function gcAddTest() {
+  toast('Adding…', 'busy');
+  try {
+    await gcCommit((rows, cols) => {
+      if (rows.some(r => r.id === 'test-listing')) return { rows, cols };
+      const h = 'Test: Sample field'; if (!cols.includes(h)) cols.push(h);
+      const row = { id:'test-listing', name:'Test listing', category:'Test', image_url:'', description:'Sample lore text. Delete this listing when real ones exist.', note:'A test listing, made to try the editor.' }; cols.forEach(c => { if (!(c in row)) row[c] = ''; }); row[h] = 'Sample value';
+      rows.push(row); return { rows, cols };
+    });
+    toast('Test listing added.', 'ok'); gcRender();
+  } catch (e) { toast('Could not add it: ' + (e.message || e), 'err'); }
+}
+function gcDownload() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([toCSV(GC.rows, GC.cols)], { type:'text/csv;charset=utf-8' }));
+  a.download = 'kdm-game-content.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('catResults').addEventListener('click', e => {
+  if (e.target.closest('[data-gc-retry]')) return gcLoad();
+  if (e.target.closest('[data-gc-test]')) return gcAddTest();
+  const c = e.target.closest('.card[data-gcid]'); if (c) gcOpenDetail(c.dataset.gcid);
+});
+$('catResults').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-gcid]')) { e.preventDefault(); gcOpenDetail(e.target.dataset.gcid); }
+});
+$('catPager').addEventListener('click', e => {
+  const b = e.target.closest('[data-gcpage]'); if (!b || b.disabled) return;
+  GC.page = parseInt(b.dataset.gcpage, 10); gcRender(); document.querySelector('#catView .toolbar').scrollIntoView({ block:'start' });
+});
+$('catFacets').addEventListener('change', e => {
+  const cb = e.target.closest('input[data-gckey]'); if (!cb) return;
+  cb.checked ? GC.sel.add(cb.dataset.gckey) : GC.sel.delete(cb.dataset.gckey); gcRender();
+});
+$('catReset').onclick = () => { if (currentView() !== 'gamecontent') return; $('q').value = ''; GC.sel.clear(); gcRender(); };
+$('catSort').addEventListener('change', gcRender);
+$('catPerPage').addEventListener('change', () => { GC.perPage = parseInt($('catPerPage').value, 10); GC.page = 1; try { localStorage.setItem('kdmGcPerPage', String(GC.perPage)); } catch {} gcRender(); });
+$('catSeg').addEventListener('click', () => gcRender());   // the shared grid / list buttons already set viewMode
+$('q').addEventListener('input', gcRender);
+$('catAdd').onclick = gcOpenAdd;
+$('catDownload').onclick = gcDownload;
+$('dBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-gc-act]'); if (!b || !GCF) return;
+  const act = b.dataset.gcAct;
+  if (act === 'save') gcSave();
+  if (act === 'cancel') { if (GCF.id === 'new') { GCF = null; $('dlg').close(); } else gcOpenDetail(GCF.id, true); }
+  if (act === 'delete') { const r = GC.rows.find(x => x.id === GCF.id); if (r) askConfirm({ title:'Delete this listing?', text:`“${r.name}” will be removed from Game Content.`, note:'The server keeps a backup of the file before every save, so an admin can restore it if this was a mistake.', ok:'Delete listing', run: () => gcDelete(r.id) }); }
+  if (act === 'addfield') gcAddField(b.dataset.cat);
+  if (act === 'mkfields') { gcSyncVals(); const k = b.dataset.newcat, c = gcCats($('gcCat').value).find(x => gcNorm(x) === k); const m = c ? gcMakeFields(c) : ''; if (m) return gcMsg(m); gcMsg(''); gcRenderDyn(); }
+});
+$('dBody').addEventListener('change', e => { if (GCF && e.target.id === 'gcCat') { clearTimeout(gcDynTimer); gcRenderDyn(); } });
+let gcDynTimer = 0;
+$('dBody').addEventListener('input', e => { if (GCF && e.target.id === 'gcCat') { clearTimeout(gcDynTimer); gcDynTimer = setTimeout(() => { if (GCF) gcRenderDyn(); }, 350); } });   // the fields for a category show up a moment after you stop typing
+$('dBody').addEventListener('keydown', e => {
+  if (!GCF || e.key !== 'Enter') return;
+  if (e.target.matches('[data-addfield]')) { e.preventDefault(); return gcAddField(e.target.dataset.addfield); }
+  if (e.target.matches('#gcform input')) { e.preventDefault(); gcSave(); }
+});
+$('dlg').addEventListener('close', () => { GCF = null; gcOpenId = null; });
 
 acctReady = true;
 renderAcct();
