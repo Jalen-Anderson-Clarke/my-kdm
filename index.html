@@ -886,7 +886,7 @@
   <div class="hwrap">
     <a class="logo" href="#/"><span>Archive of Death</span></a>
     <nav class="links">
-      <a data-route="home" class="on" href="#/">Home</a><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="updates" id="navUpdates" href="#/updates" hidden>Updates</a><span id="navHobbyWrap" hidden><button type="button" class="ddbtn" id="navHobby" data-route="hobby" aria-haspopup="true" aria-expanded="false" aria-controls="hobbyMenu">Hobby<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
+      <a data-route="home" id="navMini" class="on" href="#/">Miniatures</a><span id="navCatWrap" hidden><button type="button" class="ddbtn" id="navCat" data-route="catalogue" aria-haspopup="true" aria-expanded="false" aria-controls="catMenu">Catalogue<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><a data-route="collection" href="#/collection">My collection</a><a data-route="market" id="navMarket" href="#/market" hidden>Market<span class="navdot" id="navDot"></span></a><a data-route="updates" id="navUpdates" href="#/updates" hidden>Updates</a><span id="navHobbyWrap" hidden><button type="button" class="ddbtn" id="navHobby" data-route="hobby" aria-haspopup="true" aria-expanded="false" aria-controls="hobbyMenu">Hobby<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span><a data-route="about" id="navAbout" href="#/about" hidden>About</a>
     </nav>
     <label class="search">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -963,6 +963,26 @@
 
     <div id="results" class="grid"></div>
     <nav class="pager" id="pager" aria-label="Pages" hidden></nav>
+  </main>
+</div>
+
+<div class="shell" id="catView" hidden>
+  <aside id="catSidebar">
+    <div class="ahead">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <span>Filters</span>
+      <button class="clear" id="catReset" type="button">Clear all</button>
+    </div>
+    <div id="catFacets"><p class="muted" style="margin:0 0 14px;font-size:14px">Filters will appear here once the fields for this catalogue are set up.</p></div>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <div class="count" id="catCount"></div>
+      <button class="fbtn" id="catOpenFilters" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Filters
+      </button>
+    </div>
+    <div id="catResults" class="grid"></div>
   </main>
 </div>
 
@@ -1092,6 +1112,7 @@
 <dialog id="hobForm" aria-labelledby="hobFormTitle"><div id="hobFormBody"></div></dialog>
 <dialog id="updDlg" aria-labelledby="updTitle"><div id="updBody"></div></dialog>
 <dialog id="updForm" aria-labelledby="updFormTitle"><div id="updFormBody"></div></dialog>
+<div class="ddmenu" id="catMenu" role="menu" aria-label="Catalogue" hidden><a role="menuitem" data-route="home" href="#/">Miniatures</a><a role="menuitem" data-route="art" href="#/art">Art</a><a role="menuitem" data-route="gamecontent" href="#/game-content">Game Content</a></div>
 <div class="ddmenu" id="hobbyMenu" role="menu" aria-label="Hobby" hidden><a role="menuitem" data-route="artists" id="ddArtists" href="#/artists">Artists</a><a role="menuitem" data-route="guides" id="ddGuides" href="#/build-guides">Build Guides</a><a role="menuitem" data-route="paint" id="ddPaint" href="#/painting">Painting</a></div>
 <dialog id="dlg">
   <div class="dhead">
@@ -1965,6 +1986,22 @@ $('lgOut').addEventListener('click', () => { $('legalDlg').close(); location.has
 
 // ---- Hobby pages: Build Guides and Painting (tutorials + gallery). Posts live in Supabase (supabase/migrate-hobby.sql) ----
 const HOBBY_PUBLIC = false;   // false: only admins see the Hobby pages while they are being built. true: everyone, with members submitting gallery pieces for approval
+// Art and Game Content: more catalogues in the same format as Miniatures. Admin-only while they are being built.
+const CATALOGUES_PUBLIC = false;
+const cataloguesOn = () => acctOn() && (CATALOGUES_PUBLIC || adminToolsOn()) && settings.catalogues !== false;
+const CATALOGUES = {
+  art:         { title:'Art',          noun:'art listing',          nouns:'art listings',          search:'Search art…',          hash:'#/art' },
+  gamecontent: { title:'Game Content', noun:'game content listing', nouns:'game content listings', search:'Search game content…', hash:'#/game-content' },
+};
+const catRows = { art: [], gamecontent: [] };   // the listings arrive once the fields are defined
+function renderCat(v) {
+  const c = CATALOGUES[v]; if (!c) return;
+  const n = catRows[v].length;
+  $('catCount').textContent = `${n} ${n === 1 ? c.noun : c.nouns}`;
+  $('catResults').innerHTML = n ? '' : `<div class="empty">No ${esc(c.nouns)} yet.<br><small>This page is ready. The fields and the listings come next.</small></div>`;
+  $('catSidebar').classList.remove('open');
+}
+$('catOpenFilters').onclick = () => $('catSidebar').classList.toggle('open');
 const hobbyOn = () => acctOn() && (HOBBY_PUBLIC || adminToolsOn()) && settings.hobby !== false;
 const hob = { posts:[], mine:[], loaded:false, error:'', uid:null };
 let hobPromise = null;
@@ -2235,20 +2272,24 @@ document.addEventListener('input', e => { if (e.target.id === 'hobSearch') { hob
 document.addEventListener('input', e => { if (e.target.id === 'hfListing' && (!e.inputType || e.inputType === 'insertReplacementText') && hf.names.has(e.target.value.trim())) hfAddListing(); });
 
 
-const hobMenu = $('hobbyMenu'), hobBtn = $('navHobby');
-function hobMenuClose() { hobMenu.hidden = true; hobBtn.setAttribute('aria-expanded', 'false'); }
-hobBtn.addEventListener('click', e => {
-  e.stopPropagation();
-  if (!hobMenu.hidden) return hobMenuClose();
-  const r = hobBtn.getBoundingClientRect(); hobMenu.hidden = false;
-  hobMenu.style.top = r.bottom + 'px'; hobMenu.style.left = Math.max(8, Math.min(r.left, innerWidth - hobMenu.offsetWidth - 8)) + 'px';
-  hobBtn.setAttribute('aria-expanded', 'true');
-});
-document.addEventListener('click', e => { if (!hobMenu.hidden && !hobMenu.contains(e.target) && !hobBtn.contains(e.target)) hobMenuClose(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !hobMenu.hidden) { hobMenuClose(); hobBtn.focus(); } });
-hobMenu.addEventListener('click', hobMenuClose);
-window.addEventListener('hashchange', hobMenuClose); window.addEventListener('resize', hobMenuClose);
-document.querySelector('.links').addEventListener('scroll', hobMenuClose, { passive:true });
+// The drop-down menus in the top bar (Catalogue, Hobby)
+function wireMenu(btn, menu) {
+  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!menu.hidden) return close();
+    document.querySelectorAll('.ddmenu').forEach(m => { if (m !== menu) m.hidden = true; });
+    const r = btn.getBoundingClientRect(); menu.hidden = false;
+    menu.style.top = r.bottom + 'px'; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+  });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
+  menu.addEventListener('click', close);
+  window.addEventListener('hashchange', close); window.addEventListener('resize', close);
+  document.querySelector('.links').addEventListener('scroll', close, { passive:true });
+}
+wireMenu($('navHobby'), $('hobbyMenu')); wireMenu($('navCat'), $('catMenu'));
 
 // ---- Updates archive: short summaries of Kingdom Death Kickstarter updates. Posts live in Supabase (supabase/migrate-archive.sql) ----
 // Each post is our own short summary plus a link to the original update. The full text of an update is never copied here.
@@ -2783,7 +2824,7 @@ const adminPanelOn = () => acctOn() && isAdmin();   // the Admin panel is for ad
 const aboutOn = () => adminToolsOn() && settings.about !== false;   // the About page is for admins only while it is being written, and admins can hide it in Settings
 const pendingIn = () => mkt.offers.filter(o => o.dir === 'received' && o.status === 'pending').length;
 function syncNav() {
-  $('navMarket').hidden = !marketOn(); { $('legalLinks').hidden = !legalOn(); const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn(); $('navUpdates').hidden = !updatesOn();
+  $('navMarket').hidden = !marketOn(); { $('legalLinks').hidden = !legalOn(); const hobOn = hobbyOn(), artOn = artistsOn(); $('navHobbyWrap').hidden = !(hobOn || artOn); $('ddArtists').hidden = !artOn; $('ddGuides').hidden = !hobOn; $('ddPaint').hidden = !hobOn; } $('navAbout').hidden = !aboutOn(); $('navUpdates').hidden = !updatesOn(); { const cats = cataloguesOn(); $('navCatWrap').hidden = !cats; $('navMini').hidden = cats; }
   const n = marketOn() ? pendingIn() : 0; $('navDot').textContent = n ? String(n) : '';
 }
 const syncEditUI = () => { $('addListing').hidden = !editToolsOn(); syncNav(); };
@@ -2955,6 +2996,11 @@ function renderSettings() {
         <button class="switch" type="button" role="switch" aria-checked="${hobbyOn()}" aria-labelledby="hobbyLabel" data-set="hobby"></button>
       </div>` : ''}
       ${acctOn() && adminToolsOn() ? `<div class="srow">
+        <div class="stext"><b id="catLabel">Show the Art and Game Content catalogues</b>
+          <span>Two more catalogues in the Catalogue menu, next to Miniatures. Only admins see them for now, while they are being built. Turn it off to hide them; nothing is deleted.</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="${cataloguesOn()}" aria-labelledby="catLabel" data-set="catalogues"></button>
+      </div>` : ''}
+      ${acctOn() && adminToolsOn() ? `<div class="srow">
         <div class="stext"><b id="updLabel">Show the Updates page</b>
           <span>Short summaries of Kickstarter updates. Only admins see it for now, while it is being built. Turn it off to hide it from the menu; the posts are kept.</span></div>
         <button class="switch" type="button" role="switch" aria-checked="${updatesOn()}" aria-labelledby="updLabel" data-set="updates"></button>
@@ -2994,6 +3040,7 @@ $('settingsView').addEventListener('click', e => {
   if (b.dataset.set === 'confirmRemove') settings.confirmRemove = !confirmRemoveOn();
   if (b.dataset.set === 'hobby') { settings.hobby = settings.hobby === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'updates') { settings.updates = settings.updates === false; saveSettings(); syncNav(); }
+  if (b.dataset.set === 'catalogues') { settings.catalogues = settings.catalogues === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'about') { settings.about = settings.about === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'artists') { settings.artists = settings.artists === false; saveSettings(); syncNav(); }
   if (b.dataset.set === 'market') { settings.market = settings.market === false; saveSettings(); syncNav(); if (!marketOn() && currentView() === 'market') location.replace('#/'); }
@@ -3024,6 +3071,8 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 // ---- Simple hash routing: #/ = catalogue, #/artists = artists page ----
 function currentView() {
   const h = location.hash;
+  if (/^#\/art(\/|$)/.test(h)) return 'art';
+  if (/^#\/game-content(\/|$)/.test(h)) return 'gamecontent';
   return h.startsWith('#/updates') ? 'updates' : h.startsWith('#/build-guides') ? 'guides' : h.startsWith('#/painting') ? 'paint' : h.startsWith('#/admin') ? 'admin' : h.startsWith('#/about') ? 'about' : h.startsWith('#/artists') ? 'artists' : h.startsWith('#/market-rules') ? 'rules' : h.startsWith('#/terms') ? 'terms' : h.startsWith('#/privacy') ? 'privacy' : h.startsWith('#/market') ? 'market' : h.startsWith('#/collection') ? 'collection' : h.startsWith('#/settings') ? 'settings' : h.startsWith('#/u/') ? 'profile' : 'home';
 }
 let prevView = '';
@@ -3031,6 +3080,7 @@ function route() {
   const v = currentView();
   if ((v === 'guides' || v === 'paint') && !hobbyOn()) { location.replace('#/'); return; }
   if (v === 'updates' && !updatesOn()) { location.replace('#/'); return; }
+  if ((v === 'art' || v === 'gamecontent') && !cataloguesOn()) { location.replace('#/'); return; }
   if (v === 'admin' && !adminPanelOn()) { location.replace('#/'); return; }
   if (v === 'about' && !aboutOn()) { location.replace('#/'); return; }
   if (v === 'artists' && !artistsOn()) { location.replace('#/'); return; }
@@ -3038,6 +3088,8 @@ function route() {
   if ((v === 'terms' || v === 'privacy' || v === 'rules') && !legalOn()) { location.replace('#/'); return; }
   if (v !== 'market') { $('listDlg').close(); $('lstDlg').close(); }
   $('catalogue').hidden = v !== 'home';
+  $('catView').hidden = !CATALOGUES[v];
+  $('q').placeholder = CATALOGUES[v] ? CATALOGUES[v].search : 'Search releases…'; $('q').setAttribute('aria-label', $('q').placeholder);
   $('marketView').hidden = v !== 'market';
   $('artistsView').hidden = v !== 'artists';
   $('aboutView').hidden = v !== 'about';
@@ -3055,9 +3107,11 @@ function route() {
   $('profileView').hidden = v !== 'profile';
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === v));
   $('navHobby').classList.toggle('on', ['artists', 'guides', 'paint'].includes(v));
+  $('navCat').classList.toggle('on', v === 'home' || !!CATALOGUES[v]);
   if (!(v === 'market' && prevView === 'market')) window.scrollTo(0, 0);   // opening a listing on top of the Market should not jump the page
   prevView = v; syncEditUI(); syncHeart();
   if (v === 'home') render();
+  if (CATALOGUES[v]) renderCat(v);
   if (v === 'market') openMarket();
   if (v === 'terms' || v === 'privacy' || v === 'rules') renderLegal(v);
   maybeGate();
@@ -3070,7 +3124,7 @@ function route() {
   if (v === 'profile') openProfile();
 }
 window.addEventListener('hashchange', route);
-$('q').addEventListener('input', () => { if (currentView() !== 'home') location.hash = '#/'; });
+$('q').addEventListener('input', () => { if (!CATALOGUES[currentView()] && currentView() !== 'home') location.hash = '#/'; });   // on the Art and Game Content pages the search stays there
 function saveFavs() { try { localStorage.setItem('kdmFavs', JSON.stringify([...favs])); } catch {} if (acctReady) acctLocalChanged(); }
 
 // ---- Collection actions ----
@@ -3731,6 +3785,7 @@ function renderAcct() {
   if (currentView() === 'admin' && !adminPanelOn()) { route(); return; }
   if ((currentView() === 'guides' || currentView() === 'paint') && !hobbyOn()) { route(); return; }
   if (currentView() === 'updates' && !updatesOn()) { route(); return; }
+  if (CATALOGUES[currentView()] && !cataloguesOn()) { route(); return; }
   if (currentView() === 'settings') renderSettings();
   if (currentView() === 'collection') renderCollection();
   if (currentView() === 'profile') openProfile();
