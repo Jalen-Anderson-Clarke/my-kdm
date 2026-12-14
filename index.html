@@ -2829,10 +2829,30 @@ function toast(text, kind, action) {
   const b = $('toastBtn'); b.hidden = !action; if (action) { b.textContent = action.label; b.onclick = action.run; }
   if (kind === 'ok') toastTimer = setTimeout(hideToast, action ? 9000 : 2200);
 }
+// The Worker sends image_url and description to admins only (everyone else gets the file without those two columns).
+// So the request carries the admin's sign-in, and we remember which kind of copy came back; a save says so too (X-Catalogue), which is what lets an admin change images and lore.
+let catalogueFull = false;
+const wantsFullCatalogue = () => acctOn() ? isAdmin() : !!editKey;
+async function catalogueHeaders() {
+  try {
+    if (acctOn() ? isAdmin() : !!editKey) return { 'Authorization': 'Bearer ' + (acctOn() ? await ensureToken() : editKey) };
+  } catch {}
+  return {};
+}
+async function fetchCatalogue() {
+  const r = await fetch(apiCsv(), { cache:'no-store', headers: await catalogueHeaders() });
+  if (!r.ok) throw new Error(r.status);
+  apiEtag = r.headers.get('ETag') || ''; catalogueFull = r.headers.get('X-Catalogue') === 'full';
+  return r;
+}
 async function pullLatest() {
-  const r = await fetch(apiCsv(), { cache:'no-store' });
-  if (!r.ok) throw new Error('Could not load the latest catalogue (' + r.status + ').');
-  apiEtag = r.headers.get('ETag') || ''; baseRows = parseCSV(await r.text()); rebuild();
+  let r; try { r = await fetchCatalogue(); } catch (e) { throw new Error('Could not load the latest catalogue (' + (e.message || e) + ').'); }
+  baseRows = parseCSV(await r.text()); rebuild();
+}
+// After signing in or out, or a change of role: reload so admins get the images and lore and everyone else does not.
+async function syncCatalogueAccess() {
+  if (liveState !== 'live' || publishing || wantsFullCatalogue() === catalogueFull) return;
+  try { await pullLatest(); } catch {}
 }
 // Work out what is still unpublished, given what the server now holds (used if you edited while a save was in flight).
 function rebaseOnto(sent, desired) {
@@ -2855,7 +2875,7 @@ async function publish() {
     if (!apiEtag) throw new Error("this page isn't connected to the live catalogue. Reload it and try again");
     for (let attempt = 0; attempt < 2; attempt++) {
       const sent = effectiveRows().map(r => ({ ...r, id: rowKey(r) })), snapshot = JSON.stringify([edits, added, deleted]);
-      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + (isStaff() ? await ensureToken() : editKey), 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag }, body: toCSV(sent, csvColumns()) });
+      const res = await fetch(apiCsv(), { method:'PUT', headers: { 'Authorization': 'Bearer ' + (isStaff() ? await ensureToken() : editKey), 'Content-Type': 'text/csv; charset=utf-8', 'If-Match': apiEtag, 'X-Catalogue': catalogueFull ? 'full' : 'public' }, body: toCSV(sent, csvColumns()) });
       if (res.status === 412) { await pullLatest(); continue; }   // someone saved first: take their version, keep our changes on top, try again
       if (!res.ok) { let m = ''; try { m = (await res.json()).error; } catch {} throw new Error(m || ('server said ' + res.status)); }
       apiEtag = (await res.json()).etag || res.headers.get('ETag') || '';
@@ -3626,7 +3646,7 @@ function authError(err) {
   return m;
 }
 async function afterSignIn() {   // everything that follows a successful sign-in, however it happened
-  renderAcct(); refreshViews();
+  renderAcct(); refreshViews(); syncCatalogueAccess();
   if (session) await linkAndSync();
   refreshOffers();
   if (isStaff() && liveState === 'live') publish();
@@ -3757,7 +3777,7 @@ async function acctSignOut(force) {
   session = null; saveSession();
   coll = {}; favs = new Set(); meta = { uid:'', coll:{}, favs:{} }; persistLocal();
   syncInfo.state = 'idle'; syncInfo.at = 0; hideToast();
-  renderAcct(); refreshViews();
+  renderAcct(); refreshViews(); syncCatalogueAccess();
 }
 
 // -- syncing --
@@ -3850,7 +3870,7 @@ async function acctStart() {   // once the catalogue has loaded
 }
 async function refreshRole() {   // e.g. you were just made an admin: pick it up when you come back to the tab
   if (!session) return; const was = session.role;
-  try { await loadProfile(); if (session && session.role !== was) { renderAcct(); refreshViews(); } } catch {}
+  try { await loadProfile(); if (session && session.role !== was) { renderAcct(); refreshViews(); syncCatalogueAccess(); } } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncNow(); refreshRole(); } });
 window.addEventListener('online', () => syncNow());
@@ -4546,9 +4566,8 @@ fetch('artists.csv', { cache:'no-cache' })
 Promise.resolve()
   .then(() => {
     if (!liveOn()) return fetch(CSV_URL, { cache:'no-cache' });
-    return fetch(apiCsv(), { cache:'no-store' }).then(r => {
-      if (!r.ok) throw new Error(r.status);
-      apiEtag = r.headers.get('ETag') || ''; liveState = apiEtag ? 'live' : 'offline'; return r;
+    return fetchCatalogue().then(r => {
+      liveState = apiEtag ? 'live' : 'offline'; return r;
     }).catch(() => { liveState = 'offline'; return fetch(CSV_URL, { cache:'no-cache' }); });   // can't reach it: show the copy that shipped with the site
   })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
