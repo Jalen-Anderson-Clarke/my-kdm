@@ -1032,6 +1032,7 @@
       </div>
       <button class="btn" id="catTemplate" type="button" hidden>Import template</button>
       <button class="btn" id="catImport" type="button" hidden>Import CSV</button>
+      <button class="btn" id="catFoundIn" type="button" hidden title="Turn the old “Found in: …” notes into Included in links">Match “Found in” notes</button>
       <input type="file" id="gcFile" accept=".csv,text/csv" hidden>
       <button class="btn" id="catDownload" type="button" hidden>Download CSV</button>
       <button class="btn" id="catAdd" type="button" hidden>+ Add listing</button>
@@ -2095,7 +2096,7 @@ function renderCat(v) {   // Game Content has its own code (below); Art is still
   const c = CATALOGUES[v]; if (!c) return;
   $('catTools').hidden = v !== 'gamecontent'; $('catSidebar').classList.remove('open');
   if (v === 'gamecontent') { if (GC.state === 'idle') gcLoad(); else gcRender(); return; }
-  $('catAdd').hidden = true; $('catDownload').hidden = true; $('catImport').hidden = true; $('catTemplate').hidden = true;
+  $('catAdd').hidden = true; $('catDownload').hidden = true; $('catImport').hidden = true; $('catTemplate').hidden = true; $('catFoundIn').hidden = true;
   $('catFacets').innerHTML = '<p class="muted" style="margin:0 0 14px;font-size:14px">Filters will appear here once the fields for this catalogue are set up.</p>';
   $('catCount').textContent = `0 ${c.nouns}`;
   $('catResults').className = 'grid';
@@ -4874,7 +4875,7 @@ function gcCardHTML(r) {
 function gcRender() {
   if (currentView() !== 'gamecontent') return;
   const res = $('catResults'), pager = $('catPager'), canEdit = adminToolsOn(), ok = GC.state === 'ok';
-  $('catAdd').hidden = !(canEdit && ok); $('catDownload').hidden = !(canEdit && ok && GC.exists); $('catImport').hidden = $('catTemplate').hidden = !(canEdit && ok);
+  $('catAdd').hidden = !(canEdit && ok); $('catDownload').hidden = !(canEdit && ok && GC.exists); $('catImport').hidden = $('catTemplate').hidden = !(canEdit && ok); $('catFoundIn').hidden = !(canEdit && ok && GC.rows.some(r => gcFoundRe.test(r.note || '')));
   document.querySelectorAll('#catSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === viewMode));
   $('catPerPage').value = String(GC.perPage);
   pager.hidden = true;
@@ -4967,7 +4968,7 @@ function gcFormHTML(r) {
       ${mediaOn() ? `<label class="fld wide"><span>Image URLs</span><input id="gc_image_url" value="${esc(v('image_url'))}"><small>Leave blank for no image. Otherwise: file names or full addresses, separated by ;</small></label>
       <label class="fld wide"><span>Lore</span><textarea id="gc_description">${esc(v('description'))}</textarea><small>The story text. Markdown works: **bold**, *italic*, - lists, > quotes, [links](https://…)</small></label>
       <label class="fld wide"><span>Card text</span><textarea id="gc_card_text" rows="6">${esc(v('card_text'))}</textarea><small>The rules text printed on the card. Markdown works. Admins only: nobody else is ever sent it.</small></label>` : ''}
-      <label class="fld wide"><span>Note</span><textarea id="gc_note">${esc(v('note'))}</textarea><small>Anything worth knowing that has no field of its own. Markdown works.</small></label>
+      ${v('note') ? `<label class="fld wide"><span>Old note</span><textarea id="gc_note">${esc(v('note'))}</textarea><small>Notes are gone: say which box it comes in with Included in, and put the rest in Lore. Clear this when you have moved it.</small></label>` : ''}
       ${GC_LINKS.map(l => `<div class="fld wide gcpick" data-pick="${l.k}"><span>${l.label}</span>
         <div class="gcchips" data-chips="${l.k}"></div>
         <div class="pickwrap"><input data-pickin="${l.k}" placeholder="${l.src === 'rel' ? 'Search Miniatures releases by name…' : 'Search listings by name…'}" aria-label="${l.label}: search" autocomplete="off"><div class="pickmenu" data-menu="${l.k}" role="listbox" hidden></div></div>
@@ -5124,7 +5125,7 @@ async function gcAddTest() {
     await gcCommit((rows, cols) => {
       if (rows.some(r => r.id === 'test-listing')) return { rows, cols };
       const h = 'Test: Sample field'; if (!cols.includes(h)) cols.push(h);
-      const row = { id:'test-listing', name:'Test listing', category:'Test', image_url:'', description:'Sample lore text. Delete this listing when real ones exist.', note:'A test listing, made to try the editor.' }; cols.forEach(c => { if (!(c in row)) row[c] = ''; }); row[h] = 'Sample value';
+      const row = { id:'test-listing', name:'Test listing', category:'Test', image_url:'', description:'Sample lore text. Delete this listing when real ones exist.' }; cols.forEach(c => { if (!(c in row)) row[c] = ''; }); row[h] = 'Sample value';
       rows.push(row); return { rows, cols };
     });
     toast('Test listing added.', 'ok'); gcRender();
@@ -5169,9 +5170,9 @@ $('catDownload').onclick = gcDownload;
 // A blank id is built from the monster, category and name. Columns must be base columns or "Category: Field".
 const gcColOk = h => GC_BASE.includes(h) || (() => { const x = gcSplitCol(h); return !!x && !gcCatError(x.cat) && !!x.field && x.field.length <= 40 && !/[:,";\\]/.test(x.field); })();
 function gcTemplateCols() {
-  const cols = [...GC_BASE];
+  const cols = GC_BASE.filter(c => c !== 'note');   // the old note column still imports, but a new file does not need it
   Object.entries(GC_STARTER).forEach(([c, d]) => d.fields.forEach(f => cols.push(`${c}: ${f}`)));
-  GC.cols.forEach(c => { if (!cols.some(x => gcNorm(x) === gcNorm(c))) cols.push(c); });
+  GC.cols.forEach(c => { if (c !== 'note' && !cols.some(x => gcNorm(x) === gcNorm(c))) cols.push(c); });
   return cols;
 }
 function gcTemplate() {
@@ -5232,6 +5233,44 @@ async function gcImport(file) {
     catch (e) { toast('Could not import: ' + (e.message || e), 'err'); }
   } });
 }
+// ---- One-off: turn old "Found in: <box>" notes into Included in links ----
+const gcFoundRe = /^\s*found in\s*:\s*/i;
+const gcRelKey = s => String(s || '').toLowerCase().replace(/[’‘`']/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+function gcFoundApply(rows) {   // returns the rows with Included in filled from the notes, and what happened
+  const boxes = new Map(), all = new Map();
+  items.forEach(it => { const k = gcRelKey(it.name); if (!k) return; (all.get(k) || all.set(k, []).get(k)).push(it); if (it._isSet || /box set/i.test(it.category || '')) (boxes.get(k) || boxes.set(k, []).get(k)).push(it); });
+  const find = name => {   // one release or null; boxes first, and "Gambler's Chest" finds "Gambler's Chest Expansion"
+    const k = gcRelKey(name); if (!k) return null;
+    for (const pool of [boxes, all]) for (const key of [k, k + ' expansion']) { const l = pool.get(key); if (l && l.length === 1) return l[0]; }
+    return null;
+  };
+  const stat = { cards: 0, links: 0, cleared: 0, kept: 0, miss: new Map() };
+  const out = rows.map(r => {
+    const note = String(r.note || ''); if (!gcFoundRe.test(note)) return r;
+    const rest = note.replace(gcFoundRe, '').trim(), ids = [], left = [];
+    rest.split(/;|\n/).map(x => x.trim()).filter(Boolean).forEach(tok => {
+      let hit = find(tok), parts = [tok];
+      if (hit) ids.push(hit.id);
+      else { parts = tok.split(/\s*(?:,|\band\b|&|\/)\s*/).filter(Boolean); const found = parts.map(find); if (parts.length > 1 && found.every(Boolean)) found.forEach(h => ids.push(h.id)); else { left.push(tok); stat.miss.set(tok, (stat.miss.get(tok) || 0) + 1); } }
+    });
+    if (!ids.length && left.length === rest.split(/;|\n/).filter(x => x.trim()).length) { stat.kept++; return r; }
+    const have = String(r.included_in || '').split(';').map(x => x.trim()).filter(Boolean), merged = [...new Set([...have, ...ids])];
+    stat.cards++; stat.links += merged.length - have.length; if (!left.length) stat.cleared++; else stat.kept++;
+    return { ...r, included_in: merged.join('; '), note: left.length ? 'Found in: ' + left.join('; ') : '' };
+  });
+  return { rows: out, stat };
+}
+function gcFoundIn() {
+  const { stat } = gcFoundApply(GC.rows.map(r => ({ ...r }))), miss = [...stat.miss].sort((a, b) => b[1] - a[1]);
+  const missText = miss.length ? `No release found for: ${miss.slice(0, 12).map(([n, c]) => `${n} (${c})`).join(', ')}${miss.length > 12 ? `, and ${miss.length - 12} more` : ''}. Those notes stay as they are.` : '';
+  if (!stat.cards) return toast(miss.length ? 'No box names matched a Miniatures release. ' + missText : 'There are no “Found in” notes to match.', 'err');
+  askConfirm({ title:'Match “Found in” notes?', text:`${stat.cards} card${stat.cards === 1 ? '' : 's'} will get an Included in link (${stat.links} link${stat.links === 1 ? '' : 's'}), and ${stat.cleared} note${stat.cleared === 1 ? '' : 's'} will be cleared.`, note: [missText, 'The server keeps a backup of the file before saving.'].filter(Boolean).join(' '), ok:'Match notes', run: async () => {
+    toast('Matching…', 'busy');
+    try { await gcCommit((rows, cols) => ({ rows: gcFoundApply(rows).rows, cols })); toast(`Done: ${stat.cards} cards linked.`, 'ok'); gcRender(); }
+    catch (e) { toast('Could not save: ' + (e.message || e), 'err'); }
+  } });
+}
+$('catFoundIn').onclick = gcFoundIn;
 $('catTemplate').onclick = gcTemplate;
 $('catImport').onclick = () => $('gcFile').click();
 $('gcFile').addEventListener('change', () => { const f = $('gcFile').files[0]; $('gcFile').value = ''; if (f) gcImport(f); });
