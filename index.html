@@ -1124,6 +1124,8 @@ let session = null;      // { access_token, refresh_token, expires_at, user:{id,
 try { session = JSON.parse(localStorage.getItem('kdmSession') || 'null'); } catch {}
 const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
 const isAdmin = () => !!(session && session.role === 'admin');
+// Images and lore are admin-only for now: everyone else sees the site as if image_url and the Lore were empty. (With accounts switched off there are no roles, so everything shows.)
+const mediaOn = () => !acctOn() || isAdmin();
 const isStaff = () => !!(session && (session.role === 'admin' || session.role === 'support'));   // support can add and edit catalogue listings; only admins can delete them
 // Images live in a Cloudflare R2 bucket. A short name in image_url, like "estate-hero-male.webp", is looked up there.
 // A full https:// address, or a path starting with ./ or /, is used as written. Later: swap this for your custom domain.
@@ -1256,6 +1258,7 @@ function priceFor(it, m, ed) {   // an edition tag wins over a material tag, the
   return km in p.map ? p.map[km] : p.def;
 }
 function imagesFor(it, m, ed) {   // images tagged for this material or edition, then untagged ones; falls back to everything
+  if (!mediaOn()) return [];
   const keys = [normMat(m), ed || ''].filter(Boolean);
   const out = [...it._imgs.filter(x => x.mat && keys.includes(x.mat)), ...it._imgs.filter(x => !x.mat)].map(x => x.url);
   return out.length ? out : it._images;
@@ -1287,7 +1290,8 @@ function prepare(rows) {
     it._runMat = pickRunMat(it);
     it._year = (r.release_date || '').slice(0, 4);
     // Search only what people can see. The id, the parent ids in contained_in, the set group and the image file name are internal, so a changed title never still matches its old id.
-    const HIDDEN = ['id', 'contained_in', 'set_group', 'image_url'];
+    const HIDDEN = ['id', 'contained_in', 'set_group', 'image_url', 'description'];   // the Lore is searched only for admins (see _lore)
+    it._lore = String(r.description || '').toLowerCase();
     it._search = Object.entries(r).filter(([k]) => !HIDDEN.includes(k)).map(([, v]) => v).join(' ').toLowerCase();
     return it;
   });
@@ -1334,7 +1338,7 @@ function buildSidebar() {
 
 function matches(it) {
   const q = $('q').value.trim().toLowerCase();
-  if (q && !q.split(/\s+/).every(w => it._search.includes(w))) return false;
+  if (q) { const hay = it._lore && mediaOn() ? it._search + ' ' + it._lore : it._search; if (!q.split(/\s+/).every(w => hay.includes(w))) return false; }
   for (const f of FACETS) {
     const chosen = sel[f.key]; if (!chosen.size) continue;
     if (!valuesFor(it, f.key).some(v => chosen.has(v))) return false;   // OR within a facet, AND across facets
@@ -1612,7 +1616,7 @@ function openDetail(id, mat, keepScroll, ed) {   // mat / ed: material and editi
       </div>
       ${contents}
       ${included}
-      ${it.description ? `<div class="sec"><h3>Lore</h3><div class="lore">${esc(it.description)}</div></div>` : ''}
+      ${it.description && mediaOn() ? `<div class="sec"><h3>Lore</h3><div class="lore">${esc(it.description)}</div></div>` : ''}
       ${it.note ? `<div class="sec"><h3>Note</h3><div class="notetxt">${esc(it.note)}</div></div>` : ''}
       ${src}
     </div>`;
@@ -2649,6 +2653,7 @@ const countText = () => [editCount() && `${editCount()} listing${editCount() ===
 const editToolsOn = () => acctOn() ? isStaff() : settings.editTools !== false;   // with accounts on, admins and support edit
 const canDelete = () => acctOn() ? isAdmin() : editToolsOn();   // with accounts on, only admins delete (checked before showing the button and again in askDelete/deleteListing)
 const adminToolsOn = () => acctOn() ? isAdmin() : editToolsOn();   // for tabs that stay admin-only
+const MEDIA_FIELDS = ['image_url', 'description'];   // admin-only: support members do not see these in the editor, and saving leaves them as they are
 const EDIT_FIELDS = [
   { k:'name', label:'Name', wide:true },
   { k:'category', label:'Category', hint:'What it is. Several allowed, separated by ;  e.g. Game Scale; Promotional' },
@@ -2677,7 +2682,7 @@ function formHTML(it) {   // it === null: a new listing
     ${it ? `<p class="eid">Id: <code>${esc(it.id)}</code> (fixed, because your collection and sets refer to it)</p>`
          : `<div class="egrid" style="margin-bottom:16px"><label class="fld wide"><span>Id</span><input data-f="id" placeholder="Built from the name if left blank">
               <small>Letters, numbers and hyphens. Fixed once saved, because your collection and sets refer to it.</small></label></div>`}
-    <div class="egrid">${EDIT_FIELDS.map(f => `
+    <div class="egrid">${EDIT_FIELDS.filter(f => mediaOn() || !MEDIA_FIELDS.includes(f.k)).map(f => `
       <label class="fld ${f.wide ? 'wide' : ''}"><span>${f.label}</span>
         ${f.area ? `<textarea data-f="${f.k}">${esc(val(f.k))}</textarea>`
                  : `<input data-f="${f.k}" value="${esc(val(f.k))}" ${f.list ? `list="${f.list}"` : ''}>`}
@@ -2709,6 +2714,7 @@ function saveEdit() {
   const it = adding ? null : items.find(i => i._id === editingId); if (!adding && !it) return;
   const base = (it && baseRows.find(r => rowKey(r) === it.id)) || {};
   const v = {}; document.querySelectorAll('#eform [data-f]').forEach(el => { v[el.dataset.f] = el.value.trim(); });
+  EDIT_FIELDS.forEach(f => { if (!(f.k in v)) v[f.k] = it ? String(it[f.k] ?? '') : ''; });   // fields hidden from this editor keep their current value
   const err = [];
   if (!v.name) err.push('Name is required.');
   if (v.first_run && !v.first_run.split(';').every(t => /^\s*([^|;]+\|)?\s*\d+\s*$/.test(t))) err.push('First Run size should be a number like 500, or per material like 500; Deathgrey|250.');
@@ -3620,7 +3626,7 @@ function authError(err) {
   return m;
 }
 async function afterSignIn() {   // everything that follows a successful sign-in, however it happened
-  renderAcct();
+  renderAcct(); refreshViews();
   if (session) await linkAndSync();
   refreshOffers();
   if (isStaff() && liveState === 'live') publish();
@@ -3844,7 +3850,7 @@ async function acctStart() {   // once the catalogue has loaded
 }
 async function refreshRole() {   // e.g. you were just made an admin: pick it up when you come back to the tab
   if (!session) return; const was = session.role;
-  try { await loadProfile(); if (session && session.role !== was) renderAcct(); } catch {}
+  try { await loadProfile(); if (session && session.role !== was) { renderAcct(); refreshViews(); } } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncNow(); refreshRole(); } });
 window.addEventListener('online', () => syncNow());
